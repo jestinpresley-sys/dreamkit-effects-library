@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DreamKit Stamp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: bureaucratic comedy; the answer is no, emphatically, twice.
+   IDEA: a big rubber stamp swings down from above the page, slams onto it with a thud and a squash, and lifts off to leave a red verdict in smudgy ink. Then, just to be sure, a second smaller stamp comes down at a crooked angle.
+   PICTURE: the page itself, stamped.
+   COLOUR and TYPE: plain form paper and ink; a wooden stamp with a red rubber base; stamp-pad red ink; Source Serif story, IBM Plex Mono for the stamp letters, Space Grotesk titles, Inter UI.
+   LAYOUT: one centred book stage, controls under it, a short how-it-works band. */
+:root{color-scheme:light dark;--bg:light-dark(#e8e5df,#0b0a09);--ink:light-dark(#1d1b18,#ecebe7);--muted:light-dark(#68625a,#a8a39b);--accent:#d21f2a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+button{font:inherit;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{max-width:760px;margin:0 auto;padding-bottom:0}
+.top h1{font:700 clamp(28px,4.8vw,42px)/1.08 'Space Grotesk',sans-serif;margin:0 0 10px;text-wrap:balance}
+.top p{margin:0;color:var(--muted);max-width:60ch}
+.sample{font-size:13px;color:var(--muted);margin-top:6px}
+
+.wrap{max-width:760px;margin:0 auto;padding-top:20px}
+.stage{position:relative;height:clamp(460px,70vh,620px);border-radius:3px;overflow:hidden;background:#f6f4ee}
+.page{position:absolute;inset:0;z-index:1;overflow-y:auto;color:#23262b;padding:clamp(26px,6vw,64px) clamp(22px,7vw,72px) 46vh;
+  background:repeating-linear-gradient(0deg,transparent 0 30px,rgba(80,120,170,.08) 30px 31px),linear-gradient(180deg,#fdfcf8,#f4f1e8)}
+.page .ch{font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.1em;color:#7d8189;margin:0 0 18px}
+.page h2{font:700 clamp(26px,4.4vw,34px)/1.1 'Space Grotesk',sans-serif;margin:0 0 22px}
+.page p{font:18px/1.7 'Source Serif 4',Georgia,serif;margin:0 0 1.1em;max-width:62ch}
+.page p.big{color:#14110d}
+.page .form{font:500 14px/1.6 'IBM Plex Mono',monospace;border:1.5px solid #9aa3ad;padding:12px 14px;margin:0 0 1.2em;background:rgba(255,255,255,.55);color:#2f3a46}
+.page .form b{color:#11161c}
+.fx{display:inline-block;width:1px;height:1em;vertical-align:middle}
+.fx.show{width:auto;height:auto;font:600 11.5px/1 Inter,sans-serif;font-style:normal;color:var(--accent);border:1px dashed var(--accent);border-radius:4px;padding:3px 6px;margin-left:6px}
+
+.marks{position:absolute;left:0;top:0;width:100%;height:0;z-index:2;pointer-events:none}
+.mark{position:absolute;color:#d21f2a;font:700 clamp(40px,11vw,64px)/1 'IBM Plex Mono',monospace;letter-spacing:.1em;padding:10px 20px 8px;
+  border:6px double #d21f2a;border-radius:10px;mix-blend-mode:multiply;white-space:nowrap;opacity:0;
+  -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='90'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='2' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.4 1.75'/%3E%3C/filter%3E%3Crect width='240' height='90' filter='url(%23n)'/%3E%3C/svg%3E");
+  mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='90'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='2' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.4 1.75'/%3E%3C/filter%3E%3Crect width='240' height='90' filter='url(%23n)'/%3E%3C/svg%3E")}
+.mark.small{font-size:clamp(22px,6vw,32px);border-width:4px;padding:6px 12px 4px}
+.mark .dot{position:absolute;border-radius:50%;background:#d21f2a}
+
+/* the stamp itself: a wooden knob and neck on a block with a red rubber face */
+.stamper{position:absolute;z-index:4;left:0;top:0;pointer-events:none;opacity:0;filter:drop-shadow(0 14px 16px rgba(0,0,0,.35))}
+.stamper .knob{width:44%;aspect-ratio:1;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d9a46a,#9b6230 60%,#5e3916)}
+.stamper .neck{width:20%;height:46px;margin:-6px auto 0;background:linear-gradient(90deg,#6b4220,#b67a42 45%,#6b4220)}
+.stamper .block{height:30px;border-radius:5px;background:linear-gradient(180deg,#b67a42,#7d4c22);box-shadow:inset 0 2px 0 rgba(255,255,255,.25)}
+.stamper .rubber{height:9px;border-radius:0 0 4px 4px;background:#b3161f}
+.shadow{position:absolute;z-index:3;left:0;top:0;pointer-events:none;opacity:0;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.3),rgba(0,0,0,0))}
+
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.controls .primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.status{font-size:14px;color:var(--muted);margin-left:auto}
+@media(max-width:600px){.status{margin-left:0;width:100%}}
+
+.how{max-width:760px;margin:0 auto;padding-top:8px}
+.how h2{font:700 22px/1.2 'Space Grotesk',sans-serif;margin:0 0 12px}
+.how ol{margin:0 0 18px;padding-left:1.2em}
+.how li{margin-bottom:8px}
+pre.code{overflow-x:auto;background:light-dark(#fff,#111317);border:1px solid light-dark(#d6dae0,#262a31);border-radius:8px;padding:14px 16px;font:13.5px/1.6 ui-monospace,Menlo,monospace;margin:0}
+</style>
+</head>
+<body>
+
+<header class="band top">
+  <h1>A big stamp slams down: DENIED</h1>
+  <p>Scroll through the story. At the marked line a rubber stamp swings down from above, slams onto the page with a thud and a squash, and lifts off to leave a red verdict in smudgy ink. Then, just to be sure, a second smaller stamp comes down crooked.</p>
+  <p class="sample">Sample story text for the demo.</p>
+</header>
+
+<main class="band wrap">
+  <div class="stage" id="stage">
+    <article class="page" id="page" tabindex="0" aria-label="Story page, scroll to read">
+      <p class="ch">CHAPTER 3 · MAPLE COURT HOMEOWNERS' ASSOCIATION</p>
+      <h2>Request No. 47</h2>
+      <p>Kevin had been trying to paint his front door purple for two and a half years. He had submitted forty-six requests. He had attended nineteen meetings. He had brought muffins to eleven of them.</p>
+      <p>Request number forty-seven was his masterpiece. Color swatches. A petition signed by both neighbors. A twelve-page appendix on the history of purple doors in Western architecture.</p>
+      <div class="form"><b>EXTERIOR CHANGE REQUEST</b><br>Resident: K. Okafor, No. 14<br>Change: Front door, from "Builder Beige" to "Royal Aubergine"<br>Attachments: 14</div>
+      <p>He slid it across the table. Mrs. Pemberton, president for twenty-two years, adjusted her glasses.</p>
+      <p class="big">She read it once, slowly, every page. Then she reached for her stamp.<span class="fx" id="stamp-marker" data-effect="stamp" data-effect-text="DENIED|AGAIN"></span></p>
+      <p>The thud echoed off the walls of the community center. Somewhere in the back row, someone's grandmother gasped.</p>
+      <p>"Same time next month?" Kevin asked.</p>
+      <p>"I'll bring the stamp," said Mrs. Pemberton.</p>
+    </article>
+    <div class="shadow" id="shadow"></div>
+    <div class="stamper" id="stamper"><div class="knob"></div><div class="neck"></div><div class="block"></div><div class="rubber"></div></div>
+  </div>
+
+  <div class="controls">
+    <button class="primary" id="jump" type="button">Scroll to the verdict</button>
+    <button id="replay" type="button">Replay</button>
+    <button id="sound" type="button" aria-pressed="false">Sound: off</button>
+    <button id="mark" type="button" aria-pressed="false">Show marker</button>
+    <span class="status" id="status" role="status">Waiting for the reader to reach the marked line</span>
+  </div>
+</main>
+
+<section class="band how">
+  <h2>How it works</h2>
+  <ol>
+    <li><strong>Marker.</strong> An invisible tag sits on the line where she reaches for the stamp. It carries the words for the big stamp and the second one.</li>
+    <li><strong>Wind-up.</strong> A wooden rubber stamp lowers into view above the page and hangs there for a beat, its shadow sharpening on the paper.</li>
+    <li><strong>Slam.</strong> It comes down hard: the stamp squashes, the page jolts, and a few specks of ink fly out.</li>
+    <li><strong>The mark.</strong> The stamp lifts away and leaves the verdict in red, double-bordered and patchy like real rubber-stamp ink, tilted the way a hand would leave it.</li>
+    <li><strong>One more.</strong> A beat later the stamp comes down again, smaller and crooked, with the second word. Both marks stay on the page and scroll with it.</li>
+  </ol>
+  <pre class="code"><code>&lt;p&gt;…Then she reached for her stamp.&lt;span data-effect="stamp" data-effect-text="DENIED|AGAIN"&gt;&lt;/span&gt;&lt;/p&gt;</code></pre>
+</section>
+
+<script>
+{
+const stage = document.getElementById('stage');
+const page = document.getElementById('page');
+const stamper = document.getElementById('stamper'), shadow = document.getElementById('shadow');
+const status = document.getElementById('status');
+const soundBtn = document.getElementById('sound'), markBtn = document.getElementById('mark');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const markerEl = () => document.getElementById('stamp-marker');
+let fired = false, audio = null, anims = [], timers = [], marks = null;
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+// sound: a heavy rubber thud, and a little squeak as it lifts
+function noiseBuf(sec, shape) { const n = Math.floor(audio.sampleRate * sec), b = audio.createBuffer(1, n, audio.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * shape(i / n); return b; }
+function thud(v) {
+  if (!audio) return;
+  const t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain();
+  o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + .18);
+  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + .3);
+  o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .31);
+  const n = audio.createBufferSource(), lp = audio.createBiquadFilter(), ng = audio.createGain();
+  n.buffer = noiseBuf(.1, x => Math.pow(1 - x, 4)); lp.type = 'lowpass'; lp.frequency.value = 1800; ng.gain.value = v * .7;
+  n.connect(lp).connect(ng).connect(audio.destination); n.start(t);
+}
+function squeak() {
+  if (!audio) return;
+  const t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain();
+  o.type = 'triangle'; o.frequency.setValueAtTime(900, t); o.frequency.linearRampToValueAtTime(1400, t + .08);
+  g.gain.setValueAtTime(.04, t); g.gain.exponentialRampToValueAtTime(.0005, t + .1);
+  o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .11);
+}
+
+// one stamp: lower into view, hang, slam, leave the mark, lift away
+function stampOnce(word, at, small, done) {
+  // make the mark first, hidden, so we know its size
+  const mark = document.createElement('div'); mark.className = 'mark' + (small ? ' small' : '');
+  mark.textContent = word;
+  marks.appendChild(mark);
+  const mw = mark.offsetWidth, mh = mark.offsetHeight;
+  const ang = small ? rnd(4, 9) : rnd(-11, -6);
+  const sx = at.x - mw / 2, syPage = page.scrollTop + at.y - mh / 2;
+  Object.assign(mark.style, { left: sx + 'px', top: syPage + 'px', transform: `rotate(${ang}deg)` });
+  // ink specks around the edge
+  for (let i = 0; i < 7; i++) { const d = document.createElement('span'); d.className = 'dot'; const r = rnd(1.5, 4); Object.assign(d.style, { width: r + 'px', height: r + 'px', left: rnd(-14, mw + 8) + 'px', top: (Math.random() < .5 ? rnd(-14, -4) : rnd(mh + 2, mh + 12)) + 'px' }); mark.appendChild(d); }
+
+  // the stamp, sized to its mark
+  const bw = mw + 20;
+  stamper.style.width = bw + 'px';
+  const sh = stamper.offsetHeight;
+  const left = at.x - bw / 2, top = at.y + mh / 2 - sh + 4;
+  Object.assign(stamper.style, { left: left + 'px', top: top + 'px', opacity: 1, transformOrigin: '50% 100%' });
+  Object.assign(shadow.style, { left: (at.x - bw * .65) + 'px', top: (at.y - mh * .7) + 'px', width: bw * 1.3 + 'px', height: mh * 1.4 + 'px' });
+  const rot = `rotate(${ang}deg)`;
+  // lower and hang, then slam
+  anims.push(stamper.animate([
+    { transform: `translateY(${-top - sh - 20}px) ${rot}` },
+    { transform: `translateY(-70px) ${rot}`, offset: .45 },
+    { transform: `translateY(-80px) ${rot}`, offset: .6 },
+    { transform: `translateY(-86px) ${rot}`, offset: .86 },
+    { transform: `translateY(0) ${rot} scale(1.06,.9)`, offset: .95 },
+    { transform: `translateY(0) ${rot} scale(1)` }
+  ], { duration: small ? 900 : 1500, easing: 'cubic-bezier(.3,.2,.4,1)', fill: 'forwards' }));
+  anims.push(shadow.animate([{ opacity: 0, transform: 'scale(1.6)' }, { opacity: .5, transform: 'scale(1.25)', offset: .6 }, { opacity: .6, transform: 'scale(1.2)', offset: .86 }, { opacity: .9, transform: 'scale(1)', offset: .95 }, { opacity: .9, transform: 'scale(1)' }], { duration: small ? 900 : 1500, fill: 'forwards' }));
+  const hit = (small ? 900 : 1500) * .95;
+  later(() => {
+    if (!fired) return;
+    thud(small ? .5 : .85);
+    mark.style.opacity = 1;
+    anims.push(page.animate([{ transform: 'scale(.992) translateY(2px)' }, { transform: 'scale(1.003)' }, { transform: 'none' }], { duration: 260, easing: 'ease-out' }));
+    anims.push(stage.animate([{ transform: `translate(${rnd(-3, 3)}px,4px)` }, { transform: 'translate(0,-1px)' }, { transform: 'none' }], { duration: 220 }));
+    status.textContent = word;
+  }, hit);
+  // lift away
+  later(() => {
+    if (!fired) return;
+    squeak();
+    anims.push(stamper.animate([{ transform: `translateY(0) ${rot}` }, { transform: `translateY(-30px) ${rot}`, offset: .3 }, { transform: `translateY(${-top - sh - 40}px) ${rot}` }], { duration: 600, easing: 'cubic-bezier(.5,0,.8,.5)', fill: 'forwards' }));
+    anims.push(shadow.animate([{ opacity: .9, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.6)' }], { duration: 500, fill: 'forwards' }));
+    later(() => { stamper.style.opacity = 0; done && done(); }, 620);
+  }, hit + 420);
+}
+
+function play() {
+  if (fired) return;
+  fired = true;
+  page.scrollTo({ top: page.scrollTop, behavior: 'auto' });
+  const [big, small] = (markerEl().dataset.effectText || 'DENIED').split('|');
+  marks = document.createElement('div'); marks.className = 'marks'; page.appendChild(marks);
+  const W = stage.clientWidth, H = stage.clientHeight;
+  const first = { x: W * .5, y: H * .38 }, second = { x: W * rnd(.58, .66), y: H * .56 };
+  if (reduce) {
+    [[big, first, false], [small, second, true]].forEach(([w, at, s]) => { if (!w) return; const m = document.createElement('div'); m.className = 'mark' + (s ? ' small' : ''); m.textContent = w; marks.appendChild(m); Object.assign(m.style, { left: at.x - m.offsetWidth / 2 + 'px', top: page.scrollTop + at.y - m.offsetHeight / 2 + 'px', transform: `rotate(${s ? 6 : -8}deg)`, opacity: 1 }); });
+    status.textContent = big; return;
+  }
+  page.style.overflowY = 'hidden';
+  status.textContent = 'She reaches for the stamp';
+  stampOnce(big, first, false, () => {
+    if (!small) return finish();
+    later(() => stampOnce(small, second, true, finish), 500);
+  });
+}
+function finish() { page.style.overflowY = ''; status.textContent = 'Keep reading'; }
+
+function reset() {
+  fired = false;
+  timers.forEach(clearTimeout); timers = [];
+  anims.forEach(a => a.cancel()); anims = [];
+  if (marks) { marks.remove(); marks = null; }
+  stamper.style.opacity = 0; shadow.style.opacity = 0;
+  page.style.overflowY = '';
+  page.scrollTop = 0;
+  io.disconnect(); const m = markerEl(); if (m) io.observe(m);
+  status.textContent = 'Waiting for the reader to reach the marked line';
+}
+
+const io = new IntersectionObserver(entries => {
+  for (const e of entries) if (e.isIntersecting) play();
+}, { root: page, rootMargin: '0px 0px -35% 0px', threshold: 1 });
+io.observe(markerEl());
+
+document.getElementById('jump').addEventListener('click', () => {
+  if (fired) reset();
+  const m = markerEl();
+  const top = m.getBoundingClientRect().top - page.getBoundingClientRect().top + page.scrollTop;
+  const from = page.scrollTop, to = top - page.clientHeight * .55, t1 = performance.now();
+  if (reduce) { page.scrollTop = to; play(); return; }
+  const step = now => { const k = Math.min(1, (now - t1) / 800), e = 1 - Math.pow(1 - k, 3); if (!fired) page.scrollTop = from + (to - from) * e; if (k < 1 && !fired) requestAnimationFrame(step); else if (!fired) play(); };
+  requestAnimationFrame(step);
+});
+document.getElementById('replay').addEventListener('click', reset);
+soundBtn.addEventListener('click', async () => {
+  try {
+    if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') await audio.resume();
+    const on = soundBtn.getAttribute('aria-pressed') !== 'true';
+    soundBtn.setAttribute('aria-pressed', String(on));
+    soundBtn.textContent = on ? 'Sound: on' : 'Sound: off';
+    if (!on) { await audio.close(); audio = null; }
+  } catch (err) { soundBtn.textContent = 'Sound unavailable'; }
+});
+markBtn.addEventListener('click', () => {
+  const m = markerEl();
+  if (!m) return;
+  const on = !m.classList.contains('show');
+  m.classList.toggle('show', on);
+  m.textContent = on ? 'stamp marker' : '';
+  markBtn.setAttribute('aria-pressed', String(on));
+  markBtn.textContent = on ? 'Hide marker' : 'Show marker';
+});
+}
+</script>
+</body>
+</html>

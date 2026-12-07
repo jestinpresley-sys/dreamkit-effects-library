@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DreamKit Record Scratch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: comic timing; the whole room stops.
+   IDEA: the story has music playing. At the awkward line the needle scratches, the page jerks, and everything freezes like the freeze frame in a comedy: colour drains, the camera snaps in on the line, and a narrator's caption slides in with an arrow pointing at it. Then the record spins back up and the story carries on.
+   PICTURE: the page itself, frozen mid-moment.
+   COLOUR and TYPE: warm page and ink; on the freeze, washed-out cool tones with a bright yellow caption card; Source Serif story, Inter bold for the caption, Caveat for the scrawled arrow note, Space Grotesk titles.
+   LAYOUT: one centred book stage, controls under it, a short how-it-works band. */
+:root{color-scheme:light dark;--bg:light-dark(#e8e5df,#0b0a09);--ink:light-dark(#1d1b18,#ecebe7);--muted:light-dark(#68625a,#a8a39b);--accent:#d63b2f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+button{font:inherit;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{max-width:760px;margin:0 auto;padding-bottom:0}
+.top h1{font:700 clamp(28px,4.8vw,42px)/1.08 'Space Grotesk',sans-serif;margin:0 0 10px;text-wrap:balance}
+.top p{margin:0;color:var(--muted);max-width:60ch}
+.sample{font-size:13px;color:var(--muted);margin-top:6px}
+
+.wrap{max-width:760px;margin:0 auto;padding-top:20px}
+.stage{position:relative;height:clamp(460px,70vh,620px);border-radius:3px;overflow:hidden;background:#f1e8d6}
+.page{position:absolute;inset:0;z-index:1;overflow-y:auto;color:#2a241d;padding:clamp(56px,8vw,72px) clamp(22px,7vw,72px) 46vh;
+  background:radial-gradient(120% 80% at 0% 0%,rgba(200,120,60,.08),transparent 60%),linear-gradient(180deg,#fbf3e4,#f1e6d0)}
+.page .ch{font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.1em;color:#8a7b66;margin:0 0 18px}
+.page h2{font:700 clamp(26px,4.4vw,34px)/1.1 'Space Grotesk',sans-serif;margin:0 0 22px}
+.page p{font:18px/1.7 'Source Serif 4',Georgia,serif;margin:0 0 1.1em;max-width:62ch}
+.page p.big{color:#14110d}
+.page .line{transition:background-color .2s}
+.page.frozen .line{background:rgba(255,214,0,.35);box-shadow:0 0 0 3px rgba(255,214,0,.35)}
+.fx{display:inline-block;width:1px;height:1em;vertical-align:middle}
+.fx.show{width:auto;height:auto;font:600 11.5px/1 Inter,sans-serif;font-style:normal;color:var(--accent);border:1px dashed var(--accent);border-radius:4px;padding:3px 6px;margin-left:6px}
+
+/* the "now playing" chip with a spinning record */
+.np{position:absolute;z-index:4;top:12px;right:12px;display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;background:rgba(30,22,16,.86);color:#f4ece0;font:600 12.5px/1 Inter,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.np .rec{width:26px;height:26px;border-radius:50%;flex:none;
+  background:radial-gradient(circle,#e04a3a 0 22%,#111 23% 26%,transparent 27%),repeating-radial-gradient(circle,#191919 0 1.5px,#262626 1.5px 3px);
+  box-shadow:inset 0 0 0 1px #000}
+.np .rec::after{content:"";display:block;width:100%;height:100%;border-radius:50%;background:linear-gradient(120deg,transparent 40%,rgba(255,255,255,.25) 50%,transparent 60%)}
+.np .bars{display:flex;gap:2px;align-items:flex-end;height:12px}
+.np .bars i{width:3px;background:#f4ece0;border-radius:1px;animation:eq .9s ease-in-out infinite}
+.np .bars i:nth-child(2){animation-delay:-.3s}.np .bars i:nth-child(3){animation-delay:-.6s}
+@keyframes eq{0%,100%{height:3px}50%{height:12px}}
+.np.stopped .bars i{animation-play-state:paused;height:3px}
+.np .lbl b{color:#ffcf5a}
+
+.tint{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;background:radial-gradient(80% 70% at 50% 50%,rgba(140,180,210,.12),rgba(40,60,80,.35));mix-blend-mode:multiply}
+.frame{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;box-shadow:inset 0 0 0 10px #fff,inset 0 0 0 12px rgba(0,0,0,.15)}
+.cap{position:absolute;z-index:5;left:14px;max-width:min(80%,360px);opacity:0;pointer-events:none}
+.cap .card{background:#ffd600;color:#111;font:800 clamp(15px,3.6vw,18px)/1.3 Inter,sans-serif;padding:10px 14px 11px;box-shadow:4px 4px 0 #111;border:2px solid #111;transform:rotate(-1.5deg)}
+.cap .card small{display:block;font:700 11px/1 'IBM Plex Mono',monospace;letter-spacing:.12em;margin-bottom:6px;opacity:.7}
+.cap svg{position:absolute;overflow:visible}
+.cap svg path{fill:none;stroke:#111;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.flash{position:absolute;inset:0;z-index:6;pointer-events:none;opacity:0;background:#fff}
+
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.controls .primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.status{font-size:14px;color:var(--muted);margin-left:auto}
+@media(max-width:600px){.status{margin-left:0;width:100%}}
+
+.how{max-width:760px;margin:0 auto;padding-top:8px}
+.how h2{font:700 22px/1.2 'Space Grotesk',sans-serif;margin:0 0 12px}
+.how ol{margin:0 0 18px;padding-left:1.2em}
+.how li{margin-bottom:8px}
+pre.code{overflow-x:auto;background:light-dark(#fff,#111317);border:1px solid light-dark(#d6dae0,#262a31);border-radius:8px;padding:14px 16px;font:13.5px/1.6 ui-monospace,Menlo,monospace;margin:0}
+</style>
+</head>
+<body>
+
+<header class="band top">
+  <h1>Record scratch, freeze frame, "wait, what"</h1>
+  <p>Scroll through the story. Music is playing. At the awkward line the needle scratches, the page jerks, and everything freezes like a comedy freeze frame: colour drains, the view snaps in on the line, and a narrator's caption slides in pointing at it. Then the record spins back up.</p>
+  <p class="sample">Sample story text for the demo.</p>
+</header>
+
+<main class="band wrap">
+  <div class="stage" id="stage">
+    <article class="page" id="page" tabindex="0" aria-label="Story page, scroll to read">
+      <p class="ch">CHAPTER 2 · THE RECEPTION</p>
+      <h2>A Few Words</h2>
+      <p>The band had just started the third slow song of the night, and the dance floor was full of aunts. Mia and Theo were swaying in the middle of it, matching rings catching the fairy lights.</p>
+      <p>Then Theo's best friend Graham stood up at the head table, tapped his glass with a fork, and the whole room turned to look at him.</p>
+      <p>Graham had not been asked to give a speech. Graham had been asked, specifically and in writing, not to give a speech.</p>
+      <p>"I'll keep it short," he said, raising his glass. "To the happy couple."</p>
+      <p class="big"><span class="line" id="awk">"And to Mia's first husband, who sadly couldn't make it tonight."</span><span class="fx" id="scratch-marker" data-effect="record-scratch" data-target="awk" data-effect-text="Yep. That's Graham.|And no, nobody knew about the first husband. Including Theo."></span></p>
+      <p>Two hundred people turned, very slowly, to look at the bride.</p>
+      <p>Mia took a long sip of her champagne. "It was eleven days," she said. "In Las Vegas. It doesn't count."</p>
+      <p>"It counts a little," said her mother.</p>
+    </article>
+    <div class="tint" id="tint"></div>
+    <div class="frame" id="frame"></div>
+    <div class="np" id="np"><span class="rec" id="rec"></span><span class="bars"><i></i><i></i><i></i></span><span class="lbl">Now playing · <b>Slow Dance No. 3</b></span></div>
+    <div class="cap" id="cap" aria-live="polite"></div>
+    <div class="flash" id="flash"></div>
+  </div>
+
+  <div class="controls">
+    <button class="primary" id="jump" type="button">Scroll to the toast</button>
+    <button id="replay" type="button">Replay</button>
+    <button id="sound" type="button" aria-pressed="false">Sound: off</button>
+    <button id="mark" type="button" aria-pressed="false">Show marker</button>
+    <span class="status" id="status" role="status">Music playing</span>
+  </div>
+</main>
+
+<section class="band how">
+  <h2>How it works</h2>
+  <ol>
+    <li><strong>Music.</strong> A small "now playing" chip with a spinning record sits in the corner the whole time, so the reader feels the room has music in it.</li>
+    <li><strong>Marker.</strong> An invisible tag sits on the awkward line. It says which words to point at and what the narrator says.</li>
+    <li><strong>Scratch.</strong> The needle drags: the record jerks backwards, the music bars drop, and the page jolts sideways with a smear.</li>
+    <li><strong>Freeze frame.</strong> A white flash, then everything stops dead: the colour washes out to a cool still, the view snaps in on the line, the line gets highlighted, and a yellow narrator's caption slides in with an arrow pointing at it.</li>
+    <li><strong>Back on.</strong> After a couple of seconds the caption slides away, the colour snaps back, and the record spins up from slow to full speed as the story carries on.</li>
+  </ol>
+  <pre class="code"><code>&lt;span class="line" id="awk"&gt;"And to Mia's first husband…"&lt;/span&gt;&lt;span data-effect="record-scratch"
+   data-target="awk" data-effect-text="Yep. That's Graham.|And no, nobody knew…"&gt;&lt;/span&gt;</code></pre>
+</section>
+
+<script>
+{
+const stage = document.getElementById('stage');
+const page = document.getElementById('page');
+const tint = document.getElementById('tint'), frameEl = document.getElementById('frame'), flash = document.getElementById('flash');
+const np = document.getElementById('np'), rec = document.getElementById('rec'), cap = document.getElementById('cap');
+const status = document.getElementById('status');
+const soundBtn = document.getElementById('sound'), markBtn = document.getElementById('mark');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const markerEl = () => document.getElementById('scratch-marker');
+let fired = false, audio = null, anims = [], timers = [], spin = null, music = null;
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+
+// the record spins all the time; its playback rate is the record speed
+function startSpin() {
+  spin = rec.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(360deg)' }], { duration: 1800, iterations: Infinity });
+}
+if (!reduce) startSpin();
+function rampRate(from, to, ms) {
+  const t0 = performance.now();
+  const step = now => { const k = Math.min(1, (now - t0) / ms); if (spin) spin.playbackRate = from + (to - from) * k * k; if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+
+// sound: a soft loop of chords, the scratch, and silence
+function startMusic() {
+  if (!audio || music) return;
+  const t = audio.currentTime, g = audio.createGain(), lp = audio.createBiquadFilter();
+  lp.type = 'lowpass'; lp.frequency.value = 1400; g.gain.value = .05;
+  const chords = [[261.6, 329.6, 392], [220, 261.6, 329.6], [174.6, 220, 261.6], [196, 246.9, 293.7]];
+  const oscs = [];
+  for (let bar = 0; bar < 64; bar++) chords[bar % 4].forEach(f => {
+    const o = audio.createOscillator(), og = audio.createGain(), s = t + bar * 1.6;
+    o.type = 'triangle'; o.frequency.value = f; og.gain.setValueAtTime(0, s); og.gain.linearRampToValueAtTime(.5, s + .2); og.gain.linearRampToValueAtTime(0, s + 1.6);
+    o.connect(og).connect(lp); o.start(s); o.stop(s + 1.62); oscs.push(o);
+  });
+  lp.connect(g).connect(audio.destination);
+  music = { g, lp, oscs, stop(sec) { try { g.gain.setTargetAtTime(0, audio.currentTime, sec || .02); } catch (e) {} } };
+}
+function stopMusic(sec) { if (music) { music.stop(sec); music = null; } }
+function scratchSound() {
+  if (!audio) return;
+  const t = audio.currentTime, n = audio.createBufferSource(), len = Math.floor(audio.sampleRate * .45), b = audio.createBuffer(1, len, audio.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  n.buffer = b;
+  const bp = audio.createBiquadFilter(), g = audio.createGain();
+  bp.type = 'bandpass'; bp.Q.value = 3;
+  // two quick drags of the needle: forward, back
+  bp.frequency.setValueAtTime(600, t); bp.frequency.exponentialRampToValueAtTime(3200, t + .12); bp.frequency.exponentialRampToValueAtTime(500, t + .3); bp.frequency.exponentialRampToValueAtTime(2400, t + .42);
+  g.gain.setValueAtTime(.6, t); g.gain.setValueAtTime(.6, t + .38); g.gain.linearRampToValueAtTime(0, t + .45);
+  n.connect(bp).connect(g).connect(audio.destination); n.start(t);
+}
+function snap() {
+  if (!audio) return;
+  const t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain();
+  o.frequency.setValueAtTime(1200, t); o.frequency.exponentialRampToValueAtTime(400, t + .04);
+  g.gain.setValueAtTime(.15, t); g.gain.exponentialRampToValueAtTime(.001, t + .06);
+  o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .07);
+}
+
+function showCaption(target, text) {
+  const [head, body] = text.split('|');
+  cap.innerHTML = `<div class="card"><small>FREEZE FRAME</small><span class="h"></span><br><span class="b" style="font-weight:600"></span></div>`;
+  cap.querySelector('.h').textContent = head || '';
+  cap.querySelector('.b').textContent = body || '';
+  // put the card above or below the line, whichever has more room
+  const sr = stage.getBoundingClientRect(), tr = target.getBoundingClientRect();
+  const below = tr.top - sr.top < sr.height / 2;
+  cap.style.top = ''; cap.style.bottom = '';
+  if (below) cap.style.top = (tr.bottom - sr.top + 46) + 'px'; else cap.style.bottom = (sr.bottom - tr.top + 46) + 'px';
+  // a scrawled arrow from the card to the line
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('width', 60); svg.setAttribute('height', 46);
+  svg.style.left = '40%'; if (below) svg.style.top = '-46px'; else svg.style.bottom = '-46px';
+  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  p.setAttribute('d', below ? 'M10 44 C 6 26, 22 16, 34 6 M24 5 L35 5 L33 16' : 'M10 2 C 6 20, 22 30, 34 40 M24 41 L35 41 L33 30');
+  svg.appendChild(p); cap.appendChild(svg);
+  cap.style.opacity = 1;
+  anims.push(cap.animate([{ transform: 'translateX(-120%) rotate(-6deg)' }, { transform: 'translateX(6px) rotate(1deg)', offset: .75 }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2,.9,.3,1)', fill: 'forwards' }));
+  const L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = L;
+  anims.push(p.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: 320, delay: 300, fill: 'forwards' }));
+}
+
+function play() {
+  if (fired) return;
+  fired = true;
+  const m = markerEl(), target = document.getElementById(m.dataset.target), text = m.dataset.effectText || 'Wait, what?';
+  page.scrollTo({ top: page.scrollTop, behavior: 'auto' });
+  if (reduce) { page.classList.add('frozen'); np.classList.add('stopped'); showCaption(target, text); status.textContent = 'Freeze frame'; return; }
+  page.style.overflowY = 'hidden';
+
+  // the needle drags
+  status.textContent = 'Scratch';
+  scratchSound(); stopMusic(.01);
+  np.classList.add('stopped');
+  if (spin) spin.pause();
+  anims.push(rec.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-140deg)', offset: .5 }, { transform: 'rotate(-60deg)' }], { duration: 420, easing: 'ease-out', fill: 'forwards', composite: 'add' }));
+  anims.push(page.animate([
+    { transform: 'none', filter: 'none' },
+    { transform: 'translateX(-14px) skewX(4deg)', filter: 'blur(1.5px)', offset: .25 },
+    { transform: 'translateX(10px) skewX(-3deg)', filter: 'blur(1px)', offset: .55 },
+    { transform: 'translateX(-4px)', filter: 'none', offset: .8 },
+    { transform: 'none', filter: 'none' }
+  ], { duration: 420, easing: 'linear' }));
+
+  // freeze frame
+  later(() => {
+    if (!fired) return;
+    status.textContent = 'Freeze frame';
+    snap();
+    const sr = stage.getBoundingClientRect(), tr = target.getBoundingClientRect();
+    page.style.transformOrigin = `${tr.left - sr.left + tr.width / 2}px ${tr.top - sr.top + tr.height / 2}px`;
+    page.style.transform = 'scale(1.08)';
+    page.style.filter = 'saturate(.25) contrast(1.15) brightness(1.04)';
+    page.classList.add('frozen');
+    tint.style.opacity = 1; frameEl.style.opacity = 1;
+    anims.push(flash.animate([{ opacity: .9 }, { opacity: 0 }], { duration: 160 }));
+    later(() => showCaption(target, text), 250);
+  }, 440);
+
+  // back on
+  later(() => {
+    if (!fired) return;
+    status.textContent = 'And we\'re back';
+    anims.push(cap.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateX(-120%) rotate(-6deg)', opacity: 0 }], { duration: 280, easing: 'ease-in', fill: 'forwards' }));
+    page.style.transition = 'transform .35s cubic-bezier(.3,.8,.3,1), filter .35s';
+    page.style.transform = ''; page.style.filter = '';
+    page.classList.remove('frozen');
+    tint.style.transition = frameEl.style.transition = 'opacity .3s';
+    tint.style.opacity = 0; frameEl.style.opacity = 0;
+    rec.getAnimations().forEach(a => { if (a !== spin) a.cancel(); });
+    if (spin) { spin.playbackRate = .1; spin.play(); rampRate(.1, 1, 1200); }
+    later(() => { np.classList.remove('stopped'); startMusic(); }, 600);
+    later(() => { page.style.transition = ''; page.style.overflowY = ''; tint.style.transition = frameEl.style.transition = ''; status.textContent = 'Keep reading'; }, 700);
+  }, 440 + 3300);
+}
+
+function reset() {
+  fired = false;
+  timers.forEach(clearTimeout); timers = [];
+  anims.forEach(a => a.cancel()); anims = [];
+  page.style.cssText = ''; page.classList.remove('frozen');
+  tint.style.cssText = ''; frameEl.style.cssText = ''; cap.style.opacity = 0; cap.innerHTML = '';
+  np.classList.remove('stopped');
+  if (spin) { spin.playbackRate = 1; spin.play(); }
+  if (audio && !music) startMusic();
+  page.scrollTop = 0;
+  io.disconnect(); const m = markerEl(); if (m) io.observe(m);
+  status.textContent = 'Music playing';
+}
+
+const io = new IntersectionObserver(entries => {
+  for (const e of entries) if (e.isIntersecting) play();
+}, { root: page, rootMargin: '0px 0px -35% 0px', threshold: 1 });
+io.observe(markerEl());
+
+document.getElementById('jump').addEventListener('click', () => {
+  if (fired) reset();
+  const m = markerEl();
+  const top = m.getBoundingClientRect().top - page.getBoundingClientRect().top + page.scrollTop;
+  const from = page.scrollTop, to = top - page.clientHeight * .45, t1 = performance.now();
+  if (reduce) { page.scrollTop = to; play(); return; }
+  const step = now => { const k = Math.min(1, (now - t1) / 800), e = 1 - Math.pow(1 - k, 3); if (!fired) page.scrollTop = from + (to - from) * e; if (k < 1 && !fired) requestAnimationFrame(step); else if (!fired) play(); };
+  requestAnimationFrame(step);
+});
+document.getElementById('replay').addEventListener('click', reset);
+soundBtn.addEventListener('click', async () => {
+  try {
+    if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') await audio.resume();
+    const on = soundBtn.getAttribute('aria-pressed') !== 'true';
+    soundBtn.setAttribute('aria-pressed', String(on));
+    soundBtn.textContent = on ? 'Sound: on' : 'Sound: off';
+    if (on && !np.classList.contains('stopped')) startMusic();
+    if (!on) { stopMusic(.1); await audio.close(); audio = null; }
+  } catch (err) { soundBtn.textContent = 'Sound unavailable'; }
+});
+markBtn.addEventListener('click', () => {
+  const m = markerEl();
+  if (!m) return;
+  const on = !m.classList.contains('show');
+  m.classList.toggle('show', on);
+  m.textContent = on ? 'record-scratch marker' : '';
+  markBtn.setAttribute('aria-pressed', String(on));
+  markBtn.textContent = on ? 'Hide marker' : 'Show marker';
+});
+}
+</script>
+</body>
+</html>

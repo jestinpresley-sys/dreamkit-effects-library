@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DreamKit Water Damage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet, heavy grief; nothing loud happens, everything just gives way.
+   IDEA: as the character breaks down, drops land on the page and soak in. The wet patches spread and join, the paper buckles under them, the words inside go soft and wavy, and the ink starts to run down the page in thin streaks. When it dries, the tide lines and the warped words stay.
+   PICTURE: the page itself, soaked and ruined.
+   COLOUR and TYPE: warm book paper and ink; wet paper darker and greyer, ink bleeding blue-grey, brown tide lines; Source Serif story, Space Grotesk titles, Inter UI.
+   LAYOUT: one centred book stage, controls under it, a short how-it-works band. */
+:root{color-scheme:light dark;--bg:light-dark(#e8e5df,#0b0a09);--ink:light-dark(#1d1b18,#ecebe7);--muted:light-dark(#68625a,#a8a39b);--accent:#3d5a80}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+button{font:inherit;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{max-width:760px;margin:0 auto;padding-bottom:0}
+.top h1{font:700 clamp(28px,4.8vw,42px)/1.08 'Space Grotesk',sans-serif;margin:0 0 10px;text-wrap:balance}
+.top p{margin:0;color:var(--muted);max-width:60ch}
+.sample{font-size:13px;color:var(--muted);margin-top:6px}
+
+.wrap{max-width:760px;margin:0 auto;padding-top:20px}
+.stage{position:relative;height:clamp(460px,70vh,620px);border-radius:3px;overflow:hidden;background:#e9dfc8}
+.page{position:absolute;inset:0;z-index:1;overflow-y:auto;color:#2a241d;padding:clamp(26px,6vw,64px) clamp(22px,7vw,72px) 46vh;
+  background:radial-gradient(120% 80% at 0% 0%,rgba(120,90,40,.08),transparent 60%),linear-gradient(180deg,#f3ecdd,#e9dfc8)}
+.page .ch{font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.1em;color:#8a7b66;margin:0 0 18px}
+.page h2{font:700 clamp(26px,4.4vw,34px)/1.1 'Space Grotesk',sans-serif;margin:0 0 22px}
+.page p{font:18px/1.7 'Source Serif 4',Georgia,serif;margin:0 0 1.1em;max-width:62ch}
+.page p.big{font-style:italic;color:#14110d}
+.fx{display:inline-block;width:1px;height:1em;vertical-align:middle}
+.fx.show{width:auto;height:auto;font:600 11.5px/1 Inter,sans-serif;font-style:normal;color:var(--accent);border:1px dashed var(--accent);border-radius:4px;padding:3px 6px;margin-left:6px}
+
+/* the wet copy of the page: buckled, darker, ink soft and blue-grey; only shown where the paper is wet */
+.wet{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.wet .page{position:absolute;inset:0;overflow:hidden;color:#34364a;filter:url(#soak);
+  background:radial-gradient(120% 80% at 0% 0%,rgba(90,80,60,.10),transparent 60%),linear-gradient(180deg,#ddd2ba,#d3c6aa)}
+.wet .page p.big{color:#2a2c40}
+.marks{position:absolute;left:0;top:0;width:100%;z-index:3;pointer-events:none}
+.marks canvas{position:absolute;left:0;top:0;width:100%;height:100%}
+.marks .tide{mix-blend-mode:multiply}
+.marks .run{mix-blend-mode:multiply}
+
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.controls .primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.status{font-size:14px;color:var(--muted);margin-left:auto}
+@media(max-width:600px){.status{margin-left:0;width:100%}}
+
+.how{max-width:760px;margin:0 auto;padding-top:8px}
+.how h2{font:700 22px/1.2 'Space Grotesk',sans-serif;margin:0 0 12px}
+.how ol{margin:0 0 18px;padding-left:1.2em}
+.how li{margin-bottom:8px}
+pre.code{overflow-x:auto;background:light-dark(#fff,#111317);border:1px solid light-dark(#d6dae0,#262a31);border-radius:8px;padding:14px 16px;font:13.5px/1.6 ui-monospace,Menlo,monospace;margin:0}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="soak" x="-5%" y="-5%" width="110%" height="115%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="2" seed="7" result="n"/>
+    <feDisplacementMap id="soakWarp" in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G" result="warped"/>
+    <feGaussianBlur id="soakRun" in="warped" stdDeviation="0.4 0.4" result="soft"/>
+    <feOffset in="soft" dy="0" id="soakDrop" result="down"/>
+    <feMerge><feMergeNode in="down"/><feMergeNode in="soft"/></feMerge>
+  </filter>
+</svg>
+
+<header class="band top">
+  <h1>The page soaks through and the ink runs</h1>
+  <p>Scroll through the story. As the character breaks down, drops land on the page and soak in. The wet patches spread and join, the paper buckles, the words go soft and wavy, and the ink runs down the page in thin streaks. When it dries, the tide lines and the warped words stay.</p>
+  <p class="sample">Sample story text for the demo.</p>
+</header>
+
+<main class="band wrap">
+  <div class="stage" id="stage">
+    <article class="page" id="page" tabindex="0" aria-label="Story page, scroll to read">
+      <p class="ch">CHAPTER 18</p>
+      <h2>What She Left</h2>
+      <p>The letter was in the kitchen drawer, under the takeout menus and the spare batteries, where her mother kept everything she did not want to throw away and did not want to look at.</p>
+      <p>June knew the handwriting before she unfolded it. Slanted, careful, a little shaky at the end of each line, the way it had been for the last two years.</p>
+      <p>She read it standing up. Then she read it again sitting down, on the kitchen floor, with her back against the cabinet, because her legs had decided that for her.</p>
+      <p>"I'm sorry I never said it out loud. I was proud of you every single day. I just didn't know how to be the kind of mother who says so."</p>
+      <p class="big">June held the letter against her chest and cried until the paper was soaked through.<span class="fx" id="water-marker" data-effect="water-damage" data-drops="3"></span></p>
+      <p>When she finally looked at it again, the words had run together into soft gray rivers. Half of them were gone. It didn't matter. She knew every line already.</p>
+      <p>She folded it carefully along its old creases and put it in her wallet, behind her license, where she would carry it every day.</p>
+    </article>
+    <div class="wet" id="wet"></div>
+    <div class="marks" id="marks"><canvas class="tide" id="tide"></canvas><canvas class="run" id="run"></canvas></div>
+  </div>
+
+  <div class="controls">
+    <button class="primary" id="jump" type="button">Scroll to the breakdown</button>
+    <button id="replay" type="button">Replay</button>
+    <button id="sound" type="button" aria-pressed="false">Sound: off</button>
+    <button id="mark" type="button" aria-pressed="false">Show marker</button>
+    <span class="status" id="status" role="status">Waiting for the reader to reach the marked line</span>
+  </div>
+</main>
+
+<section class="band how">
+  <h2>How it works</h2>
+  <ol>
+    <li><strong>Marker.</strong> An invisible tag sits on the line where the character breaks down. It says how many drops fall.</li>
+    <li><strong>Drops.</strong> Drops land on the page one after another, a second or so apart, each leaving a small ring.</li>
+    <li><strong>Soak.</strong> Each wet patch spreads out in an uneven shape and the patches join. Inside them the paper goes darker and greyer, and the words buckle and go soft as the paper cockles.</li>
+    <li><strong>Ink runs.</strong> Thin blue-grey streaks start to crawl down from the wet words, each with a bead of ink at the tip.</li>
+    <li><strong>Dries.</strong> Brown tide lines are left where each patch stopped spreading. The warped words, streaks and stains stay on the page and scroll with it.</li>
+  </ol>
+  <pre class="code"><code>&lt;p&gt;…cried until the paper was soaked through.&lt;span data-effect="water-damage" data-drops="3"&gt;&lt;/span&gt;&lt;/p&gt;</code></pre>
+</section>
+
+<script>
+{
+const stage = document.getElementById('stage');
+const page = document.getElementById('page');
+const wet = document.getElementById('wet'), marks = document.getElementById('marks');
+const tide = document.getElementById('tide'), tctx = tide.getContext('2d');
+const run = document.getElementById('run'), rctx = run.getContext('2d');
+const warp = document.getElementById('soakWarp'), soften = document.getElementById('soakRun'), drop = document.getElementById('soakDrop');
+const status = document.getElementById('status');
+const soundBtn = document.getElementById('sound'), markBtn = document.getElementById('mark');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const markerEl = () => document.getElementById('water-marker');
+let fired = false, audio = null, timers = [], raf = 0, W = 0, H = 0, dpr = 1, clone = null, st0 = 0, t0 = 0;
+let seeds = [], GW = 0, GH = 0, streaks = [], rings = [];
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+const rnd = (a, b) => a + Math.random() * (b - a);
+const small = document.createElement('canvas'), smallT = document.createElement('canvas');
+
+function size() {
+  W = stage.clientWidth; H = stage.clientHeight; dpr = Math.min(2, devicePixelRatio || 1);
+  marks.style.height = H + 'px';
+  [tide, run].forEach(c => { c.width = W * dpr; c.height = H * dpr; c.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0); });
+}
+
+function noise2(N) {
+  const g = Array.from({ length: N * N }, () => Math.random());
+  return (u, v) => {
+    const x = u * (N - 1), y = v * (N - 1), xi = Math.min(N - 2, Math.floor(x)), yi = Math.min(N - 2, Math.floor(y)), fx = x - xi, fy = y - yi;
+    const s = t => t * t * (3 - 2 * t), a = g[yi * N + xi], b = g[yi * N + xi + 1], c = g[(yi + 1) * N + xi], d = g[(yi + 1) * N + xi + 1];
+    return (a + (b - a) * s(fx)) * (1 - s(fy)) + (c + (d - c) * s(fx)) * s(fy);
+  };
+}
+
+// how far each spot of paper is from each drop, as a share of how far that drop's water can reach.
+// The edges come from a smooth field, so they stay smooth at any size.
+let qs = [], F = null;
+function buildGrid() {
+  GW = 96; GH = Math.round(GW * H / W);
+  const n1 = noise2(8), n2 = noise2(19);
+  qs = seeds.map(() => new Float32Array(GW * GH));
+  F = new Float32Array(GW * GH);
+  for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
+    const x = (i + .5) / GW * W, y = (j + .5) / GH * H, n = n1(i / GW, j / GH) * .65 + n2(i / GW, j / GH) * .35;
+    seeds.forEach((s, k) => {
+      const dx = x - s.x, dy = (y - s.y) * .85, d = Math.hypot(dx, dy) / (.55 + n * .9);
+      qs[k][j * GW + i] = Math.pow(d / s.R, 1.6);
+    });
+  }
+}
+// F > 0 is wet; the bigger it is, the longer it has been wet
+function field(t) {
+  const ps = seeds.map(s => Math.max(0, Math.min(1, (t - s.t) / s.dur)));
+  for (let k = 0; k < F.length; k++) { let f = -1; for (let s = 0; s < seeds.length; s++) if (ps[s] > 0) f = Math.max(f, ps[s] - qs[s][k]); F[k] = f; }
+}
+function sampleF(x, y) {
+  const gx = Math.max(0, Math.min(GW - 1.001, x / W * GW - .5)), gy = Math.max(0, Math.min(GH - 1.001, y / H * GH - .5));
+  const i = Math.floor(gx), j = Math.floor(gy), fx = gx - i, fy = gy - j;
+  const a = F[j * GW + i], b = F[j * GW + i + 1], c = F[(j + 1) * GW + i], d = F[(j + 1) * GW + i + 1];
+  return (a + (b - a) * fx) * (1 - fy) + (c + (d - c) * fx) * fy;
+}
+
+function drawWet(t) {
+  field(t);
+  const HW = Math.round(W / 2), HH = Math.round(H / 2);
+  small.width = smallT.width = HW; small.height = smallT.height = HH;
+  const m = small.getContext('2d'), tt = smallT.getContext('2d');
+  const mi = m.createImageData(HW, HH), ti = tt.createImageData(HW, HH);
+  for (let y = 0; y < HH; y++) for (let x = 0; x < HW; x++) {
+    const f = sampleF(x * 2 + 1, y * 2 + 1), k = (y * HW + x) * 4;
+    if (f > -0.03) {
+      // soft inside, crisp at the edge
+      mi.data[k + 3] = 255 * Math.max(0, Math.min(1, (f + .004) / .05));
+      // tide line: a thin brown band right at the edge
+      const band = Math.exp(-Math.pow((f - .004) / .009, 2));
+      if (band > .02) { ti.data[k] = 118; ti.data[k + 1] = 84; ti.data[k + 2] = 44; ti.data[k + 3] = 175 * band; }
+    }
+  }
+  m.putImageData(mi, 0, 0); tt.putImageData(ti, 0, 0);
+  const url = small.toDataURL();
+  wet.style.webkitMaskImage = wet.style.maskImage = `url(${url})`;
+  wet.style.webkitMaskSize = wet.style.maskSize = `${W}px ${H}px`;
+  tctx.clearRect(0, 0, W, H); tctx.imageSmoothingEnabled = true; tctx.filter = 'blur(.6px)'; tctx.drawImage(smallT, 0, 0, W, H); tctx.filter = 'none';
+  // drop rings
+  for (const r of rings) {
+    const a = t - r.t; if (a < 0 || a > 1.2) continue;
+    tctx.strokeStyle = `rgba(90,80,70,${(1 - a / 1.2) * .5})`; tctx.lineWidth = 1.5;
+    tctx.beginPath(); tctx.arc(r.x, r.y, 6 + a * 40, 0, Math.PI * 2); tctx.stroke();
+  }
+}
+
+// ink streaks crawling down from wet words
+function spawnStreak(t) {
+  for (let tries = 0; tries < 20; tries++) {
+    const x = rnd(0, W), y = rnd(0, H * .8);
+    if (sampleF(x, y) > .12) {
+      // only start under actual words
+      const el = document.elementFromPoint(stage.getBoundingClientRect().left + x, stage.getBoundingClientRect().top + y);
+      if (!el || el.tagName !== 'P') continue;
+      streaks.push({ x, y, len: 0, max: rnd(30, 110), v: rnd(10, 26), w: rnd(1, 2.4), wob: rnd(0, 6) });
+      return;
+    }
+  }
+}
+function drawStreaks(dt) {
+  rctx.clearRect(0, 0, W, H);
+  for (const s of streaks) {
+    // a streak slows as it leaves the wet paper
+    const onWet = s.y + s.len < H && sampleF(s.x, s.y + s.len) > 0;
+    if (s.len < s.max) s.len += s.v * dt * (onWet ? 1 : .25);
+    const g = rctx.createLinearGradient(0, s.y, 0, s.y + s.len);
+    g.addColorStop(0, 'rgba(60,64,100,.05)'); g.addColorStop(.5, 'rgba(60,64,100,.32)'); g.addColorStop(1, 'rgba(50,54,92,.55)');
+    rctx.strokeStyle = g; rctx.lineWidth = s.w; rctx.lineCap = 'round';
+    rctx.beginPath(); rctx.moveTo(s.x, s.y);
+    for (let y = 0; y <= s.len; y += 4) rctx.lineTo(s.x + Math.sin((s.y + y) * .08 + s.wob) * 1.2, s.y + y);
+    rctx.stroke();
+    rctx.fillStyle = 'rgba(48,52,90,.55)';
+    rctx.beginPath(); rctx.ellipse(s.x + Math.sin((s.y + s.len) * .08 + s.wob) * 1.2, s.y + s.len, s.w * 1.1, s.w * 1.5, 0, 0, Math.PI * 2); rctx.fill();
+  }
+}
+
+// keep the wet layer and marks lined up with the words while the reader scrolls
+function sync() {
+  if (!clone) return;
+  clone.scrollTop = page.scrollTop;
+  const off = -(page.scrollTop - st0);
+  wet.style.webkitMaskPosition = wet.style.maskPosition = `0 ${off}px`;
+  marks.style.transform = `translateY(${off}px)`;
+}
+page.addEventListener('scroll', sync, { passive: true });
+
+let last = 0, lastMask = 0, nextStreak = 0;
+function frame(now) {
+  const t = (now - t0) / 1000, dt = Math.min(.05, (now - last) / 1000); last = now;
+  const end = Math.max(...seeds.map(s => s.t + s.dur)) + 1;
+  if (t < end + .5 && now - lastMask > 50) { drawWet(t); lastMask = now; }
+  // the paper buckles and the ink softens as it soaks
+  const k = Math.min(1, t / end);
+  warp.setAttribute('scale', (2 + 12 * k).toFixed(2));
+  soften.setAttribute('stdDeviation', `${(.3 + .6 * k).toFixed(2)} ${(.4 + 1.6 * k).toFixed(2)}`);
+  drop.setAttribute('dy', (1.5 * k).toFixed(2));
+  if (t > 1.6 && t < end + 2 && now > nextStreak) { spawnStreak(t); nextStreak = now + rnd(220, 520); }
+  drawStreaks(dt);
+  if (t < end + 8) raf = requestAnimationFrame(frame);
+  else { raf = 0; status.textContent = 'Dried. Keep reading'; }
+}
+
+// sound: soft drops, and the paper giving as it soaks
+function plink() {
+  if (!audio) return;
+  const t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(rnd(900, 1300), t); o.frequency.exponentialRampToValueAtTime(rnd(1800, 2400), t + .06);
+  g.gain.setValueAtTime(.08, t); g.gain.exponentialRampToValueAtTime(.0005, t + .18);
+  o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .2);
+  const n = audio.createBufferSource(), len = Math.floor(audio.sampleRate * .05), b = audio.createBuffer(1, len, audio.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+  const lp = audio.createBiquadFilter(), ng = audio.createGain(); lp.type = 'lowpass'; lp.frequency.value = 1200; ng.gain.value = .2;
+  n.buffer = b; n.connect(lp).connect(ng).connect(audio.destination); n.start(t);
+}
+
+function play() {
+  if (fired) return;
+  fired = true;
+  size();
+  st0 = page.scrollTop;
+  const n = Math.max(1, parseInt(markerEl().dataset.drops || '3', 10));
+  seeds = Array.from({ length: n }, (_, i) => ({
+    x: W * rnd(.25, .75), y: H * rnd(.25, .65), t: i * rnd(.8, 1.2) + .1,
+    R: Math.min(W, H) * rnd(.28, .42), dur: rnd(4.5, 6.5)
+  }));
+  rings = seeds.map(s => ({ x: s.x, y: s.y, t: s.t }));
+  buildGrid();
+  clone = page.cloneNode(true); clone.removeAttribute('id'); clone.removeAttribute('tabindex'); clone.setAttribute('aria-hidden', 'true');
+  wet.appendChild(clone); clone.scrollTop = page.scrollTop;
+  sync();
+  if (reduce) {
+    drawWet(99); warp.setAttribute('scale', 12); soften.setAttribute('stdDeviation', '.8 1.8');
+    status.textContent = 'Soaked'; return;
+  }
+  status.textContent = 'The first drop';
+  seeds.forEach((s, i) => later(() => { plink(); if (i === seeds.length - 1) status.textContent = 'Soaking through'; }, s.t * 1000));
+  later(() => { if (fired) status.textContent = 'The ink runs'; }, 3200);
+  t0 = performance.now(); last = t0; nextStreak = t0 + 1600;
+  raf = requestAnimationFrame(frame);
+}
+
+function reset() {
+  fired = false;
+  cancelAnimationFrame(raf); raf = 0;
+  timers.forEach(clearTimeout); timers = [];
+  if (clone) { clone.remove(); clone = null; }
+  wet.style.webkitMaskImage = wet.style.maskImage = '';
+  marks.style.transform = '';
+  streaks = []; rings = []; seeds = [];
+  if (W) { tctx.clearRect(0, 0, W, H); rctx.clearRect(0, 0, W, H); }
+  warp.setAttribute('scale', 0); soften.setAttribute('stdDeviation', '.4 .4'); drop.setAttribute('dy', 0);
+  page.scrollTop = 0;
+  io.disconnect(); const m = markerEl(); if (m) io.observe(m);
+  status.textContent = 'Waiting for the reader to reach the marked line';
+}
+
+const io = new IntersectionObserver(entries => {
+  for (const e of entries) if (e.isIntersecting) play();
+}, { root: page, rootMargin: '0px 0px -35% 0px', threshold: 1 });
+io.observe(markerEl());
+
+document.getElementById('jump').addEventListener('click', () => {
+  if (fired) reset();
+  const m = markerEl();
+  const top = m.getBoundingClientRect().top - page.getBoundingClientRect().top + page.scrollTop;
+  const from = page.scrollTop, to = top - page.clientHeight * .5, t1 = performance.now();
+  if (reduce) { page.scrollTop = to; play(); return; }
+  const step = now => { const k = Math.min(1, (now - t1) / 800), e = 1 - Math.pow(1 - k, 3); if (!fired) page.scrollTop = from + (to - from) * e; if (k < 1 && !fired) requestAnimationFrame(step); else if (!fired) play(); };
+  requestAnimationFrame(step);
+});
+document.getElementById('replay').addEventListener('click', reset);
+soundBtn.addEventListener('click', async () => {
+  try {
+    if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') await audio.resume();
+    const on = soundBtn.getAttribute('aria-pressed') !== 'true';
+    soundBtn.setAttribute('aria-pressed', String(on));
+    soundBtn.textContent = on ? 'Sound: on' : 'Sound: off';
+    if (!on) { await audio.close(); audio = null; }
+  } catch (err) { soundBtn.textContent = 'Sound unavailable'; }
+});
+markBtn.addEventListener('click', () => {
+  const m = markerEl();
+  if (!m) return;
+  const on = !m.classList.contains('show');
+  m.classList.toggle('show', on);
+  m.textContent = on ? 'water-damage marker' : '';
+  markBtn.setAttribute('aria-pressed', String(on));
+  markBtn.textContent = on ? 'Hide marker' : 'Show marker';
+});
+}
+</script>
+</body>
+</html>

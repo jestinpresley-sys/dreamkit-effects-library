@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DreamKit Crumple</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a flash of frustration, then a quiet change of heart.
+   IDEA: the character gives up on what she has written. The page wrinkles in her grip, balls up, and is thrown away into the dark corner. A beat later it comes back and is smoothed out flat again, but the creases stay.
+   PICTURE: the page itself, crushed into a ball and opened again.
+   COLOUR and TYPE: warm writing paper and ink on a dark wooden desk; crease highlights and shadows; Source Serif story, Space Grotesk titles, Inter UI.
+   LAYOUT: one centred book stage, controls under it, a short how-it-works band. */
+:root{color-scheme:light dark;--bg:light-dark(#e8e5df,#0b0a09);--ink:light-dark(#1d1b18,#ecebe7);--muted:light-dark(#68625a,#a8a39b);--accent:#8a5a2b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+button{font:inherit;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{max-width:760px;margin:0 auto;padding-bottom:0}
+.top h1{font:700 clamp(28px,4.8vw,42px)/1.08 'Space Grotesk',sans-serif;margin:0 0 10px;text-wrap:balance}
+.top p{margin:0;color:var(--muted);max-width:60ch}
+.sample{font-size:13px;color:var(--muted);margin-top:6px}
+
+.wrap{max-width:760px;margin:0 auto;padding-top:20px}
+.stage{position:relative;height:clamp(460px,70vh,620px);border-radius:3px;overflow:hidden;perspective:900px;
+  background:repeating-linear-gradient(92deg,rgba(0,0,0,.06) 0 2px,transparent 2px 9px),radial-gradient(120% 90% at 40% 40%,#5a3b23,#2c1b10 70%,#1a0f08)}
+.page{position:absolute;inset:0;z-index:1;overflow-y:auto;color:#2a241d;padding:clamp(26px,6vw,64px) clamp(22px,7vw,72px) 46vh;
+  background:radial-gradient(120% 80% at 0% 0%,rgba(120,90,40,.06),transparent 60%),linear-gradient(180deg,#fbf6ea,#f1e8d4)}
+.page .ch{font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.1em;color:#8a7b66;margin:0 0 18px}
+.page h2{font:700 clamp(26px,4.4vw,34px)/1.1 'Space Grotesk',sans-serif;margin:0 0 22px}
+.page p{font:18px/1.7 'Source Serif 4',Georgia,serif;margin:0 0 1.1em;max-width:62ch;position:relative;z-index:1}
+.page p.big{font-style:italic;color:#14110d}
+.fx{display:inline-block;width:1px;height:1em;vertical-align:middle}
+.fx.show{width:auto;height:auto;font:600 11.5px/1 Inter,sans-serif;font-style:normal;color:var(--accent);border:1px dashed var(--accent);border-radius:4px;padding:3px 6px;margin-left:6px}
+
+.ball{position:absolute;inset:0;z-index:2;pointer-events:none;transform-style:preserve-3d}
+.tile{position:absolute;overflow:hidden;backface-visibility:visible;will-change:transform}
+.tile .page{position:absolute;overflow:hidden}
+.tile .sh{position:absolute;inset:0;z-index:5;opacity:0}
+canvas.creases{position:absolute;left:0;width:100%;z-index:2;pointer-events:none;mix-blend-mode:multiply}
+canvas.grip{position:absolute;inset:0;z-index:3;width:100%;height:100%;pointer-events:none;opacity:0;mix-blend-mode:multiply}
+
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.controls .primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.status{font-size:14px;color:var(--muted);margin-left:auto}
+@media(max-width:600px){.status{margin-left:0;width:100%}}
+
+.how{max-width:760px;margin:0 auto;padding-top:8px}
+.how h2{font:700 22px/1.2 'Space Grotesk',sans-serif;margin:0 0 12px}
+.how ol{margin:0 0 18px;padding-left:1.2em}
+.how li{margin-bottom:8px}
+pre.code{overflow-x:auto;background:light-dark(#fff,#111317);border:1px solid light-dark(#d6dae0,#262a31);border-radius:8px;padding:14px 16px;font:13.5px/1.6 ui-monospace,Menlo,monospace;margin:0}
+</style>
+</head>
+<body>
+
+<header class="band top">
+  <h1>The page balls up, gets thrown away, then comes back</h1>
+  <p>Scroll through the story. At the marked line the page wrinkles in the character's grip, crushes into a ball and is thrown into the dark corner. A beat later it comes back and is smoothed flat again, but the creases stay.</p>
+  <p class="sample">Sample story text for the demo.</p>
+</header>
+
+<main class="band wrap">
+  <div class="stage" id="stage">
+    <article class="page" id="page" tabindex="0" aria-label="Story page, scroll to read">
+      <p class="ch">CHAPTER 12 · 3:40 A.M.</p>
+      <h2>Draft Nine</h2>
+      <p>Dear Sam. That was as far as the first eight drafts had gotten before Ruth tore them up. The ninth had gotten further. A whole page.</p>
+      <p>I know I should have come to the funeral. I know you waited at the door for me. I know there is no reason good enough, and I am not going to pretend there is.</p>
+      <p>She read it back and hated every word. It sounded like an excuse dressed up as an apology. It sounded like her.</p>
+      <p class="big">She crushed the page in her fist and threw it at the wastebasket.<span class="fx" id="crumple-marker" data-effect="crumple" data-return="true"></span></p>
+      <p>It missed. It always missed. It rolled under the desk and lay there, a small white knot in the dark.</p>
+      <p>She sat looking at it for a long time. Then she got down on the floor, fished it out, and smoothed it flat against the desk with both hands, pressing out the creases one by one.</p>
+      <p>It was not a good letter. But it was the only one where she had said she was sorry. She signed it, and folded it, and found a stamp.</p>
+    </article>
+    <div class="ball" id="ball"></div>
+    <canvas class="grip" id="grip" aria-hidden="true"></canvas>
+  </div>
+
+  <div class="controls">
+    <button class="primary" id="jump" type="button">Scroll to the throw</button>
+    <button id="replay" type="button">Replay</button>
+    <button id="sound" type="button" aria-pressed="false">Sound: off</button>
+    <button id="mark" type="button" aria-pressed="false">Show marker</button>
+    <span class="status" id="status" role="status">Waiting for the reader to reach the marked line</span>
+  </div>
+</main>
+
+<section class="band how">
+  <h2>How it works</h2>
+  <ol>
+    <li><strong>Marker.</strong> An invisible tag sits on the line where she crushes the page. It says whether the page comes back.</li>
+    <li><strong>Grip.</strong> The page draws in a little and wrinkles start to show, the way paper creases before it folds.</li>
+    <li><strong>Crush.</strong> The page is cut into about fifty pieces that fold in toward the middle at different angles, each lit or shadowed, until they pack into a lumpy ball of paper. The words are still on the pieces.</li>
+    <li><strong>Throw.</strong> The ball is flung off into the corner, spinning, and lands with a soft bounce out of sight. The desk is left empty for a moment.</li>
+    <li><strong>Smoothed out.</strong> The ball rolls back in, opens up and is pressed flat again, with a little spring. The creases stay on the page and scroll with the text.</li>
+  </ol>
+  <pre class="code"><code>&lt;p&gt;She crushed the page in her fist…&lt;span data-effect="crumple" data-return="true"&gt;&lt;/span&gt;&lt;/p&gt;</code></pre>
+</section>
+
+<script>
+{
+const stage = document.getElementById('stage');
+const page = document.getElementById('page');
+const ball = document.getElementById('ball'), grip = document.getElementById('grip'), gctx = grip.getContext('2d');
+const status = document.getElementById('status');
+const soundBtn = document.getElementById('sound'), markBtn = document.getElementById('mark');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const markerEl = () => document.getElementById('crumple-marker');
+let fired = false, audio = null, anims = [], timers = [], W = 0, H = 0, dpr = 1, creases = null, creaseLines = [];
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+function size() {
+  W = stage.clientWidth; H = stage.clientHeight; dpr = Math.min(2, devicePixelRatio || 1);
+  grip.width = W * dpr; grip.height = H * dpr; gctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+// crease lines: jagged straight-ish folds, each drawn as a shadow with a highlight beside it
+function makeLines() {
+  creaseLines = [];
+  for (let i = 0; i < 26; i++) {
+    const a = rnd(0, Math.PI), cx = rnd(0, W), cy = rnd(0, H), L = rnd(80, 320);
+    const pts = []; const n = 5;
+    for (let k = 0; k <= n; k++) { const t = k / n - .5; pts.push([cx + Math.cos(a) * L * t + rnd(-6, 6), cy + Math.sin(a) * L * t + rnd(-6, 6)]); }
+    creaseLines.push(pts);
+  }
+}
+function drawCreases(c, strength) {
+  c.clearRect(0, 0, W, H);
+  creaseLines.forEach((pts, i) => {
+    const s = strength * (i % 3 ? .7 : 1);
+    [[0, 0, `rgba(90,70,40,${.28 * s})`, 1.4], [1.2, 1.2, `rgba(255,255,255,${.7 * s})`, 1]].forEach(([ox, oy, col, lw]) => {
+      c.strokeStyle = col; c.lineWidth = lw; c.beginPath();
+      pts.forEach((p, k) => k ? c.lineTo(p[0] + ox, p[1] + oy) : c.moveTo(p[0] + ox, p[1] + oy)); c.stroke();
+    });
+    // a soft shaded facet beside some creases
+    if (i % 4 === 0) {
+      const p0 = pts[0], p1 = pts[pts.length - 1], g = c.createLinearGradient(p0[0], p0[1] - 30, p0[0], p0[1] + 30);
+      g.addColorStop(0, 'rgba(120,95,60,0)'); g.addColorStop(.5, `rgba(120,95,60,${.08 * s})`); g.addColorStop(1, 'rgba(120,95,60,0)');
+      c.fillStyle = g; c.beginPath(); c.moveTo(p0[0], p0[1]); c.lineTo(p1[0], p1[1]); c.lineTo(p1[0] + 20, p1[1] + 40); c.lineTo(p0[0] + 20, p0[1] + 40); c.closePath(); c.fill();
+    }
+  });
+}
+
+// sound: paper crinkle, a throw, a soft landing
+function noiseBuf(sec, shape) { const n = Math.floor(audio.sampleRate * sec), b = audio.createBuffer(1, n, audio.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * shape(i / n); return b; }
+function crinkle(sec, v) {
+  if (!audio) return;
+  const t = audio.currentTime, n = audio.createBufferSource(), hp = audio.createBiquadFilter(), g = audio.createGain();
+  n.buffer = noiseBuf(sec, x => (Math.random() < .08 ? 1 : .12) * Math.sin(x * Math.PI)); hp.type = 'highpass'; hp.frequency.value = 1800; g.gain.value = v;
+  n.connect(hp).connect(g).connect(audio.destination); n.start(t);
+}
+function whoosh() {
+  if (!audio) return;
+  const t = audio.currentTime, n = audio.createBufferSource(), bp = audio.createBiquadFilter(), g = audio.createGain();
+  n.buffer = noiseBuf(.35, x => Math.sin(x * Math.PI)); bp.type = 'bandpass'; bp.frequency.setValueAtTime(500, t); bp.frequency.exponentialRampToValueAtTime(1800, t + .3); g.gain.value = .25;
+  n.connect(bp).connect(g).connect(audio.destination); n.start(t);
+}
+function tap(v) {
+  if (!audio) return;
+  const t = audio.currentTime, n = audio.createBufferSource(), lp = audio.createBiquadFilter(), g = audio.createGain();
+  n.buffer = noiseBuf(.06, x => Math.pow(1 - x, 3)); lp.type = 'lowpass'; lp.frequency.value = 1400; g.gain.value = v;
+  n.connect(lp).connect(g).connect(audio.destination); n.start(t);
+}
+
+function play() {
+  if (fired) return;
+  fired = true;
+  size(); makeLines();
+  const st = page.scrollTop;
+  page.scrollTo({ top: st, behavior: 'auto' });
+  const comesBack = markerEl().dataset.return !== 'false';
+
+  if (reduce) { status.textContent = 'Crumpled and smoothed'; leaveCreases(st); return; }
+  page.style.overflowY = 'hidden';
+
+  // grip: the page draws in and starts to wrinkle
+  status.textContent = 'Her grip tightens';
+  crinkle(.5, .25);
+  drawCreases(gctx, 1);
+  anims.push(grip.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, fill: 'forwards' }));
+  anims.push(page.animate([{ transform: 'none' }, { transform: 'scale(.95) rotate(-.6deg)' }], { duration: 500, easing: 'ease-in', fill: 'forwards' }));
+
+  // cut into tiles that will fold into the ball
+  const cols = 6, rows = Math.round(cols * H / W * .9), tw = W / cols, th = H / rows;
+  const R = Math.min(W, H) * .15, C = { x: W / 2, y: H / 2 };
+  const tiles = [];
+  later(() => {
+    if (!fired) return;
+    status.textContent = 'Crushed';
+    crinkle(.9, .5);
+    const frag = document.createDocumentFragment();
+    const creaseURL = grip.toDataURL();
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+      const t = document.createElement('div'); t.className = 'tile';
+      Object.assign(t.style, { left: i * tw + 'px', top: j * th + 'px', width: (tw + .8) + 'px', height: (th + .8) + 'px' });
+      const pc = page.cloneNode(true); pc.removeAttribute('id'); pc.removeAttribute('tabindex'); pc.setAttribute('aria-hidden', 'true');
+      Object.assign(pc.style, { width: W + 'px', height: H + 'px', left: -i * tw + 'px', top: -j * th + 'px', transform: 'none' });
+      t.appendChild(pc);
+      const gc = document.createElement('div');
+      gc.style.cssText = `position:absolute;inset:0;z-index:4;mix-blend-mode:multiply;background:url(${creaseURL}) no-repeat ${-i * tw}px ${-j * th}px/${W}px ${H}px`;
+      t.appendChild(gc);
+      const sh = document.createElement('div'); sh.className = 'sh'; t.appendChild(sh);
+      frag.appendChild(t);
+      // where this piece ends up on the ball: wrap the grid round a sphere, front side facing the reader
+      const u = (i + .5) / cols, v = (j + .5) / rows;
+      const lon = (u - .5) * Math.PI * 1.6, lat = (v - .5) * Math.PI * .95;
+      const rr = R * rnd(.8, 1.1);
+      const px = C.x + Math.sin(lon) * Math.cos(lat) * rr, py = C.y + Math.sin(lat) * rr, pz = Math.cos(lon) * Math.cos(lat) * rr;
+      const cx = i * tw + tw / 2, cy = j * th + th / 2;
+      tiles.push({ t, pc, sh, dx: px - cx, dy: py - cy, dz: pz, rx: -lat * 57 + rnd(-35, 35), ry: lon * 57 + rnd(-35, 35), rz: rnd(-70, 70), s: rnd(.5, .68), lit: Math.random() });
+    }
+    // a lumpy paper core so the ball reads as solid between the folded pieces
+    const core = document.createElement('div');
+    core.style.cssText = `position:absolute;left:${C.x - R * 1.05}px;top:${C.y - R * 1.05}px;width:${R * 2.1}px;height:${R * 2.1}px;border-radius:46% 54% 50% 50% / 52% 46% 54% 48%;
+      background:radial-gradient(circle at 35% 30%,#fffaf0,#e9dcc2 45%,#bfae8f 80%,#8f7d60);box-shadow:inset -10px -14px 24px rgba(70,50,25,.35),0 14px 30px rgba(0,0,0,.45);transform:translateZ(-${R * .4}px)`;
+    ball.appendChild(core);
+    anims.push(core.animate([{ transform: `translateZ(-${R * .4}px) scale(2.2)`, opacity: 0 }, { transform: `translateZ(-${R * .4}px) scale(1)`, opacity: 1 }], { duration: 650, delay: 150, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }));
+    tiles.core = core;
+    ball.appendChild(frag);
+    tiles.forEach(p => p.pc.scrollTop = st);
+    page.style.visibility = 'hidden'; grip.style.opacity = 0; grip.getAnimations().forEach(a => a.cancel());
+    tiles.forEach((p, k) => {
+      const delay = Math.hypot(p.dx, p.dy) * .25 * rnd(.6, 1);
+      p.t.style.transformOrigin = '50% 50%';
+      p.a = p.t.animate([
+        { transform: 'scale(.95)' },
+        { transform: `translate3d(${p.dx * .55}px,${p.dy * .55}px,${p.dz * .4}px) rotateX(${p.rx * .5}deg) rotateY(${p.ry * .5}deg) rotateZ(${p.rz * .5}deg) scale(${.7})`, offset: .45 },
+        { transform: `translate3d(${p.dx}px,${p.dy}px,${p.dz}px) rotateX(${p.rx}deg) rotateY(${p.ry}deg) rotateZ(${p.rz}deg) scale(${p.s})` }
+      ], { duration: 650, delay, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
+      anims.push(p.a);
+      p.sh.style.background = p.lit > .5 ? `rgba(255,255,255,${(p.lit - .5) * .5})` : `rgba(60,40,20,${(.5 - p.lit) * .7})`;
+      anims.push(p.sh.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay, fill: 'forwards' }));
+    });
+  }, 500);
+
+  // throw it into the corner
+  later(() => {
+    if (!fired) return;
+    status.textContent = 'Thrown away';
+    whoosh();
+    ball.style.transformOrigin = `${C.x}px ${C.y}px`;
+    anims.push(ball.animate([
+      { transform: 'none' },
+      { transform: `translate(${-W * .05}px,${-H * .06}px) scale(1.05) rotate(-20deg)`, offset: .15 },
+      { transform: `translate(${W * .42}px,${H * .05}px) scale(.62) rotate(260deg)`, offset: .7 },
+      { transform: `translate(${W * .62}px,${H * .38}px) scale(.5) rotate(420deg)` }
+    ], { duration: 750, easing: 'cubic-bezier(.3,.1,.5,1)', fill: 'forwards' }));
+    later(() => tap(.35), 720); later(() => tap(.15), 880);
+  }, 1500);
+
+  if (!comesBack) return;
+
+  // a beat on the empty desk, then it rolls back in and is pressed flat
+  later(() => {
+    if (!fired) return;
+    status.textContent = 'She goes back for it';
+    crinkle(.6, .2);
+    ball.getAnimations().forEach(a => a.cancel());
+    anims.push(ball.animate([
+      { transform: `translate(${W * .62}px,${H * .38}px) scale(.5) rotate(420deg)` },
+      { transform: `translate(${W * .2}px,${H * .12}px) scale(.85) rotate(120deg)`, offset: .6 },
+      { transform: 'none' }
+    ], { duration: 900, easing: 'cubic-bezier(.25,.8,.3,1)', fill: 'forwards' }));
+  }, 3300);
+
+  later(() => {
+    if (!fired) return;
+    status.textContent = 'Smoothed out';
+    crinkle(1.1, .35);
+    if (tiles.core) { tiles.core.getAnimations().forEach(a => a.cancel()); anims.push(tiles.core.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.8)' }], { duration: 500, fill: 'forwards' })); }
+    tiles.forEach(p => {
+      const cur = getComputedStyle(p.t).transform;
+      p.t.getAnimations().forEach(a => a.cancel());
+      const delay = (1 - Math.hypot(p.dx, p.dy) / Math.hypot(W, H)) * 200 * rnd(.6, 1);
+      anims.push(p.t.animate([
+        { transform: cur },
+        { transform: `translate3d(${p.dx * .25}px,${p.dy * .25}px,${p.dz * .2}px) rotateX(${p.rx * .2}deg) rotateY(${p.ry * .2}deg) rotateZ(${p.rz * .15}deg) scale(.85)`, offset: .5 },
+        { transform: 'scale(1.01)', offset: .85 },
+        { transform: 'none' }
+      ], { duration: 950, delay, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'forwards' }));
+      p.sh.getAnimations().forEach(a => a.cancel()); p.sh.style.opacity = 1;
+      anims.push(p.sh.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 900, delay, fill: 'forwards' }));
+    });
+    later(() => {
+      if (!fired) return;
+      ball.innerHTML = '';
+      page.getAnimations().forEach(a => a.cancel());
+      page.style.visibility = ''; page.style.overflowY = '';
+      leaveCreases(st);
+      // hands pressing it flat
+      anims.push(page.animate([{ transform: 'scale(1.006)' }, { transform: 'none' }], { duration: 300, easing: 'ease-out' }));
+      tap(.2);
+      status.textContent = 'Keep reading';
+    }, 1250);
+  }, 4300);
+}
+
+// the creases stay pressed into the page, a little softer than when it was crushed
+function leaveCreases(st) {
+  creases = document.createElement('canvas'); creases.className = 'creases';
+  creases.width = W * dpr; creases.height = H * dpr; creases.style.top = st + 'px'; creases.style.height = H + 'px';
+  const c = creases.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (!creaseLines.length) makeLines();
+  drawCreases(c, .75);
+  page.appendChild(creases);
+}
+
+function reset() {
+  fired = false;
+  timers.forEach(clearTimeout); timers = [];
+  anims.forEach(a => a.cancel()); anims = [];
+  ball.getAnimations().forEach(a => a.cancel());
+  ball.innerHTML = '';
+  if (creases) { creases.remove(); creases = null; }
+  grip.style.opacity = 0; if (W) gctx.clearRect(0, 0, W, H);
+  page.style.visibility = ''; page.style.overflowY = '';
+  page.scrollTop = 0;
+  io.disconnect(); const m = markerEl(); if (m) io.observe(m);
+  status.textContent = 'Waiting for the reader to reach the marked line';
+}
+
+const io = new IntersectionObserver(entries => {
+  for (const e of entries) if (e.isIntersecting) play();
+}, { root: page, rootMargin: '0px 0px -35% 0px', threshold: 1 });
+io.observe(markerEl());
+
+document.getElementById('jump').addEventListener('click', () => {
+  if (fired) reset();
+  const m = markerEl();
+  const top = m.getBoundingClientRect().top - page.getBoundingClientRect().top + page.scrollTop;
+  const from = page.scrollTop, to = top - page.clientHeight * .5, t1 = performance.now();
+  if (reduce) { page.scrollTop = to; play(); return; }
+  const step = now => { const k = Math.min(1, (now - t1) / 800), e = 1 - Math.pow(1 - k, 3); if (!fired) page.scrollTop = from + (to - from) * e; if (k < 1 && !fired) requestAnimationFrame(step); else if (!fired) play(); };
+  requestAnimationFrame(step);
+});
+document.getElementById('replay').addEventListener('click', reset);
+soundBtn.addEventListener('click', async () => {
+  try {
+    if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') await audio.resume();
+    const on = soundBtn.getAttribute('aria-pressed') !== 'true';
+    soundBtn.setAttribute('aria-pressed', String(on));
+    soundBtn.textContent = on ? 'Sound: on' : 'Sound: off';
+    if (!on) { await audio.close(); audio = null; }
+  } catch (err) { soundBtn.textContent = 'Sound unavailable'; }
+});
+markBtn.addEventListener('click', () => {
+  const m = markerEl();
+  if (!m) return;
+  const on = !m.classList.contains('show');
+  m.classList.toggle('show', on);
+  m.textContent = on ? 'crumple marker' : '';
+  markBtn.setAttribute('aria-pressed', String(on));
+  markBtn.textContent = on ? 'Hide marker' : 'Show marker';
+});
+}
+</script>
+</body>
+</html>

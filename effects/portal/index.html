@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DreamKit Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: wonder with a pull of danger.
+   IDEA: the middle of the page starts to turn; the words are dragged into the spiral, and it tears open onto another world.
+   PICTURE: the page itself, with a swirling ring of light at its centre and a luminous impossible landscape behind it.
+   COLOUR and TYPE: vellum, ink, portal cyan and violet, the other world's dusk pinks and aurora greens; Cinzel for titles, EB Garamond for story, Inter for UI.
+   LAYOUT: one centred book stage, controls under it, a short how-it-works band. */
+:root{color-scheme:light dark;--bg:light-dark(#e2e1e8,#09080f);--ink:light-dark(#1e1c28,#ecebf4);--muted:light-dark(#646178,#a8a5bb);--accent:#6c4bd6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+button{font:inherit;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{max-width:760px;margin:0 auto;padding-bottom:0}
+.top h1{font:700 clamp(28px,4.8vw,42px)/1.08 Cinzel,Georgia,serif;margin:0 0 10px;text-wrap:balance}
+.top p{margin:0;color:var(--muted);max-width:60ch}
+.sample{font-size:13px;color:var(--muted);margin-top:6px}
+</style>
+<header class="band top">
+  <h1>The middle of the page opens into another world</h1>
+  <p>Scroll through the story. At the marked line the center of the page starts to turn. The words nearby are dragged into the spiral, then it tears open into a glowing ring with another world shining through.</p>
+  <p class="sample">Sample story text for the demo.</p>
+</header>
+
+<style>
+.wrap{max-width:760px;margin:0 auto;padding-top:20px}
+.stage{position:relative;height:clamp(460px,70vh,620px);border-radius:3px;overflow:hidden;background:#07060c}
+.world{position:absolute;inset:-4%;z-index:0}
+.world svg{width:100%;height:100%;display:block}
+.page{position:absolute;inset:0;z-index:1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .24 0 0 0 0 .18 0 0 0 .12 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(120% 90% at 50% 40%,#efe8da 0%,#e1d6c1 70%,#c9bb9f 100%);background-color:#e7decb;color:#241c18;overflow-y:auto;box-shadow:inset 0 0 90px rgba(70,50,30,.25);padding:clamp(26px,6vw,64px) clamp(22px,7vw,72px) 46vh;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.page .ch{font:500 12px/1 Cinzel,serif;letter-spacing:.12em;color:#776652;margin:0 0 18px}
+.page h2{font:700 clamp(26px,4.4vw,36px)/1.1 Cinzel,Georgia,serif;margin:0 0 22px;color:#3a2a1c}
+.page p{font:18.5px/1.7 'EB Garamond',Georgia,serif;margin:0 0 1.1em;max-width:62ch}
+.page p.big{font-style:italic;font-size:21px}
+.w{white-space:nowrap}
+.c{display:inline-block}
+.c.gone{visibility:hidden}
+.fx{display:inline-block;width:1px;height:1em;vertical-align:middle}
+.fx.show{width:auto;height:auto;font:600 11.5px/1 Inter,sans-serif;font-style:normal;color:var(--accent);border:1px dashed var(--accent);border-radius:4px;padding:3px 6px;margin-left:6px}
+.tint{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 46%,rgba(110,80,220,.35),rgba(20,16,40,.5) 70%);mix-blend-mode:multiply}
+.swarm{position:absolute;inset:0;z-index:3;pointer-events:none}
+.swarm span{position:absolute;left:0;top:0;font:18.5px/1 'EB Garamond',Georgia,serif;color:#241c18;will-change:transform,opacity;transform-origin:50% 50%}
+canvas.rim{position:absolute;inset:0;z-index:4;width:100%;height:100%;pointer-events:none}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.controls .primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.status{font-size:14px;color:var(--muted);margin-left:auto}
+@media(max-width:600px){.status{margin-left:0;width:100%}}
+</style>
+<main class="band wrap">
+  <div class="stage" id="stage">
+    <div class="world" id="world" aria-hidden="true">
+      <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1236"/><stop offset=".45" stop-color="#3b1f6e"/><stop offset=".75" stop-color="#c0608e"/><stop offset="1" stop-color="#f6c38c"/></linearGradient>
+          <radialGradient id="moon" cx="40%" cy="40%" r="60%"><stop offset="0" stop-color="#fff7ea"/><stop offset=".8" stop-color="#e9d6f0"/><stop offset="1" stop-color="#c9b4e6"/></radialGradient>
+          <radialGradient id="moonglow"><stop offset="0" stop-color="#f3e6ff" stop-opacity=".5"/><stop offset="1" stop-color="#f3e6ff" stop-opacity="0"/></radialGradient>
+          <filter id="aur" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+          <filter id="soft"><feGaussianBlur stdDeviation="1.2"/></filter>
+        </defs>
+        <rect width="400" height="300" fill="url(#sky)"/>
+        <g id="stars" fill="#fff"></g>
+        <g filter="url(#aur)" opacity=".75" style="mix-blend-mode:screen">
+          <path d="M-20 70 C60 30 120 110 200 60 C270 20 330 90 420 40" stroke="#5ef2c3" stroke-width="18" fill="none"/>
+          <path d="M-20 100 C80 60 150 130 230 90 C300 60 350 120 420 80" stroke="#7aa6ff" stroke-width="12" fill="none" opacity=".7"/>
+        </g>
+        <circle cx="290" cy="78" r="70" fill="url(#moonglow)"/>
+        <circle cx="290" cy="78" r="30" fill="url(#moon)"/>
+        <circle cx="282" cy="72" r="5" fill="#d9c6e8" opacity=".6"/><circle cx="300" cy="88" r="3.5" fill="#d9c6e8" opacity=".5"/>
+        <circle cx="120" cy="56" r="9" fill="url(#moon)" opacity=".9"/>
+        <path d="M0 230 L40 200 L80 214 L130 176 L180 210 L230 188 L280 214 L330 182 L400 206 V300 H0Z" fill="#4a2a6a" opacity=".85"/>
+        <path d="M0 252 L60 228 L110 240 L170 216 L230 244 L300 222 L360 238 L400 230 V300 H0Z" fill="#2b1846"/>
+        <g>
+          <path d="M150 150 C170 138 230 138 250 150 C240 170 220 196 200 204 C180 196 160 170 150 150Z" fill="#1d1033"/>
+          <path d="M152 150 C175 142 225 142 248 150" stroke="#9ff0d0" stroke-width="1.4" fill="none" opacity=".7"/>
+          <path d="M168 146 l4 -14 l4 14 M182 146 l5 -20 l5 20 M218 146 l4 -16 l4 16" fill="#1d1033"/>
+          <circle cx="189" cy="130" r="5" fill="#9ff0d0" opacity=".25" filter="url(#soft)"/>
+          <path d="M236 160 C238 190 236 230 238 300" stroke="#e6f7ff" stroke-width="1.4" opacity=".8" fill="none"/>
+          <path d="M236 160 C238 190 236 230 238 300" stroke="#bfe9ff" stroke-width="5" opacity=".2" fill="none" filter="url(#soft)"/>
+        </g>
+        <g fill="#1d1033"><path d="M70 120 C78 114 98 114 104 120 C98 132 88 138 86 140 C82 136 74 130 70 120Z"/><path d="M320 140 C326 136 340 136 344 140 C340 148 334 152 332 152 C330 150 324 146 320 140Z"/></g>
+        <rect width="400" height="300" fill="#f6c38c" opacity=".06"/>
+      </svg>
+    </div>
+    <article class="page" id="page" tabindex="0" aria-label="Story page, scroll to read">
+      <p class="ch">BOOK TWO · THE THIN PLACES</p>
+      <h2>Where the Page Wears Through</h2>
+      <p>The librarian had warned her about the thin places. Books that had been read too many times, by too many people wanting too badly to be somewhere else.</p>
+      <p>This one had been read to pieces. The spine was soft as cloth. In the middle of the page the paper had worn so thin she could see lamplight through it, and something else, something that moved.</p>
+      <p>She should have closed it. She put her finger on the thinnest spot instead, right in the middle of a word, and felt it give, like the skin on warm milk.</p>
+      <p class="big">The middle of the page began to turn, slowly at first, and the words around her finger slid toward it like water toward a drain.<span class="fx" id="portal-marker" data-effect="portal"></span></p>
+      <p>On the other side it was evening, and someone was calling her name.</p>
+    </article>
+    <div class="tint" id="tint"></div>
+    <div class="swarm" id="swarm"></div>
+    <canvas class="rim" id="rim" aria-hidden="true"></canvas>
+  </div>
+
+  <div class="controls">
+    <button class="primary" id="jump" type="button">Scroll to the portal</button>
+    <button id="replay" type="button">Replay</button>
+    <button id="sound" type="button" aria-pressed="false">Sound: off</button>
+    <button id="mark" type="button" aria-pressed="false">Show marker</button>
+    <span class="status" id="status" role="status">Waiting for the reader to reach the marked line</span>
+  </div>
+</main>
+
+<style>
+.how{max-width:760px;margin:0 auto;padding-top:8px}
+.how h2{font:700 22px/1.2 Cinzel,Georgia,serif;margin:0 0 12px}
+.how ol{margin:0 0 18px;padding-left:1.2em}
+.how li{margin-bottom:8px}
+pre{overflow-x:auto;background:light-dark(#fff,#13111b);border:1px solid light-dark(#d8d6e0,#2a2838);border-radius:8px;padding:14px 16px;font:13.5px/1.6 ui-monospace,Menlo,monospace;margin:0}
+</style>
+<section class="band how">
+  <h2>How it works</h2>
+  <ol>
+    <li><strong>Marker.</strong> An invisible tag sits on the line where the page starts to turn.</li>
+    <li><strong>The pull.</strong> A point of violet light wakes at the center. Spiral arms of light start to turn around it, and the letters nearest the middle tear loose and spin inward, shrinking as they go.</li>
+    <li><strong>Tearing open.</strong> More and more of the page is dragged in, then the center opens: a ring of swirling cyan and violet light widens into a round window through the paper.</li>
+    <li><strong>The other world.</strong> Through it is somewhere else: a dusk sky with two moons, aurora, a floating island with a waterfall. The ring keeps turning, sparks circling it.</li>
+  </ol>
+  <pre><code>&lt;p&gt;…like water toward a drain.&lt;span data-effect="portal"&gt;&lt;/span&gt;&lt;/p&gt;</code></pre>
+</section>
+
+<script>
+{
+const stage = document.getElementById('stage');
+const page = document.getElementById('page');
+const marker = document.getElementById('portal-marker');
+const tint = document.getElementById('tint');
+const swarm = document.getElementById('swarm');
+const world = document.getElementById('world');
+const rim = document.getElementById('rim'), ctx = rim.getContext('2d');
+const status = document.getElementById('status');
+const soundBtn = document.getElementById('sound');
+const markBtn = document.getElementById('mark');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let fired = false, audio = null, anims = [], timers = [], raf = 0, t0 = 0, last = 0, W = 0, H = 0, dpr = 1, cx = 0, cy = 0, Rmax = 0;
+let hole = 0, glow = 0, sparks = [], original = new Map();
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+// stars for the other world
+let seed = 3; const sr = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+let st = ''; for (let i = 0; i < 70; i++) st += `<circle cx="${(sr() * 400).toFixed(1)}" cy="${(sr() * 150).toFixed(1)}" r="${(sr() * 1 + .3).toFixed(2)}" opacity="${(sr() * .6 + .3).toFixed(2)}"/>`;
+document.getElementById('stars').innerHTML = st;
+
+function splitLetters(p) {
+  const nodes = [...p.childNodes];
+  p.textContent = '';
+  for (const n of nodes) {
+    if (n.nodeType !== 3) { p.appendChild(n); continue; }
+    n.textContent.split(/(\s+)/).forEach(part => {
+      if (!part) return;
+      if (/^\s+$/.test(part)) { p.appendChild(document.createTextNode(part)); return; }
+      const w = document.createElement('span'); w.className = 'w';
+      for (const ch of part) { const c = document.createElement('span'); c.className = 'c'; c.textContent = ch; w.appendChild(c); }
+      p.appendChild(w);
+    });
+  }
+}
+
+function setup() {
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = stage.clientWidth; H = stage.clientHeight;
+  rim.width = W * dpr; rim.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  cx = W / 2; cy = H * .46; Rmax = Math.min(W, H) * .4;
+}
+
+function setHole(r) {
+  const m = r <= 0 ? 'none' : `radial-gradient(circle at ${cx}px ${cy}px, transparent ${r.toFixed(1)}px, rgba(0,0,0,.55) ${(r + 5).toFixed(1)}px, #000 ${(r + 16).toFixed(1)}px)`;
+  page.style.webkitMaskImage = m; page.style.maskImage = m;
+}
+
+function frame(now) {
+  const el = (now - t0) / 1000, dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
+  ctx.clearRect(0, 0, W, H);
+  ctx.globalCompositeOperation = 'lighter';
+  // spiral arms of light turning inward
+  const arms = 5, spin = el * 1.6, outer = Math.max(hole, 0) + 30 + glow * Rmax * .5;
+  for (let a = 0; a < arms; a++) {
+    for (let i = 0; i < 46; i++) {
+      const t = i / 46, rad = Math.max(hole, 2) + t * (outer - Math.max(hole, 2)) * 1.4, ang = spin + a * 2 * Math.PI / arms + t * 3.6;
+      const x = cx + Math.cos(ang) * rad, y = cy + Math.sin(ang) * rad * .96, al = glow * (1 - t) * .5;
+      if (al <= .01) continue;
+      const g = ctx.createRadialGradient(x, y, 0, x, y, 9 + t * 10);
+      g.addColorStop(0, `rgba(${a % 2 ? '180,150,255' : '120,235,255'},${al.toFixed(3)})`); g.addColorStop(1, 'rgba(100,120,255,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 9 + t * 10, 0, 6.283); ctx.fill();
+    }
+  }
+  // the burning ring at the edge of the hole
+  if (hole > 1) {
+    for (let k = 0; k < 3; k++) {
+      ctx.beginPath(); ctx.arc(cx, cy, hole + 2 + k * 2, 0, 6.283);
+      ctx.strokeStyle = ['rgba(235,250,255,.9)', 'rgba(120,230,255,.5)', 'rgba(170,120,255,.35)'][k];
+      ctx.lineWidth = [2.2, 7, 16][k]; ctx.stroke();
+    }
+    if (Math.random() < .9) for (let i = 0; i < 3; i++) { const a = Math.random() * 6.283; sparks.push({ a, r: hole + rnd(0, 18), va: rnd(1.5, 3.4), vr: rnd(-8, 8), s: rnd(.8, 2.2), life: 0, max: rnd(.6, 1.4) }); }
+  } else if (glow > 0) {
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, 30 + glow * 60);
+    g.addColorStop(0, `rgba(240,240,255,${(glow * .9).toFixed(3)})`); g.addColorStop(.4, `rgba(150,110,255,${(glow * .5).toFixed(3)})`); g.addColorStop(1, 'rgba(90,60,200,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, 30 + glow * 60, 0, 6.283); ctx.fill();
+  }
+  for (const s of sparks) {
+    s.life += dt; s.a += s.va * dt; s.r += s.vr * dt;
+    const k = s.life / s.max, x = cx + Math.cos(s.a) * s.r, y = cy + Math.sin(s.a) * s.r;
+    ctx.fillStyle = `rgba(220,245,255,${(1 - k).toFixed(3)})`; ctx.fillRect(x, y, s.s, s.s);
+  }
+  sparks = sparks.filter(s => s.life < s.max);
+  ctx.globalCompositeOperation = 'source-over';
+  world.style.transform = `scale(${(1.08 - .08 * Math.min(1, hole / Rmax)).toFixed(4)}) rotate(${(Math.sin(el * .3) * .6).toFixed(2)}deg)`;
+  raf = requestAnimationFrame(frame);
+}
+
+// letters inside the reach of the pull tear loose and spiral into the center
+function pullLetters(reach, max) {
+  const s = stage.getBoundingClientRect();
+  const letters = [...page.querySelectorAll('.c:not(.gone)')].map(c => {
+    const r = c.getBoundingClientRect(), x = r.left - s.left + r.width / 2, y = r.top - s.top + r.height / 2;
+    return { c, r, x, y, d: Math.hypot(x - cx, y - cy) };
+  }).filter(o => o.d < reach && /\S/.test(o.c.textContent)).sort((a, b) => a.d - b.d).slice(0, max);
+  letters.forEach((o, i) => {
+    const el = document.createElement('span');
+    el.textContent = o.c.textContent;
+    el.style.fontSize = getComputedStyle(o.c).fontSize; el.style.fontStyle = getComputedStyle(o.c).fontStyle;
+    swarm.appendChild(el);
+    o.c.classList.add('gone');
+    const a0 = Math.atan2(o.y - cy, o.x - cx), frames = [];
+    for (let k = 0; k <= 8; k++) {
+      const t = k / 8, rad = o.d * (1 - t) ** 1.4, ang = a0 + t * Math.PI * 2.4;
+      frames.push({ transform: `translate(${(cx + Math.cos(ang) * rad - o.r.width / 2).toFixed(1)}px, ${(cy + Math.sin(ang) * rad - o.r.height / 2).toFixed(1)}px) rotate(${(t * 540).toFixed(0)}deg) scale(${(1 - t * .9).toFixed(2)})`, opacity: t > .8 ? (1 - t) * 5 : 1 });
+    }
+    anims.push(el.animate(frames, { duration: rnd(1300, 2100), delay: i * 9, easing: 'cubic-bezier(.4,0,.8,.6)', fill: 'forwards' }));
+  });
+}
+
+// sound
+function noise(dur) {
+  const rate = audio.sampleRate, buf = audio.createBuffer(1, Math.floor(rate * dur), rate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const s = audio.createBufferSource(); s.buffer = buf; return s;
+}
+function suction(at, dur) {
+  if (!audio) return;
+  const t = audio.currentTime + at, n = noise(dur), bp = audio.createBiquadFilter(), g = audio.createGain();
+  bp.type = 'bandpass'; bp.Q.value = 2.5; bp.frequency.setValueAtTime(200, t); bp.frequency.exponentialRampToValueAtTime(2400, t + dur * .8);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.35, t + dur * .7); g.gain.linearRampToValueAtTime(0, t + dur);
+  n.connect(bp).connect(g).connect(audio.destination); n.start(t);
+  const o = audio.createOscillator(), og = audio.createGain(), lp = audio.createBiquadFilter();
+  o.type = 'sawtooth'; o.frequency.setValueAtTime(40, t); o.frequency.exponentialRampToValueAtTime(110, t + dur);
+  lp.type = 'lowpass'; lp.frequency.value = 400;
+  og.gain.setValueAtTime(0, t); og.gain.linearRampToValueAtTime(.2, t + dur * .8); og.gain.linearRampToValueAtTime(0, t + dur);
+  o.connect(lp).connect(og).connect(audio.destination); o.start(t); o.stop(t + dur);
+}
+function open(at) {
+  if (!audio) return;
+  const t = audio.currentTime + at, n = noise(2), lp = audio.createBiquadFilter(), g = audio.createGain();
+  lp.type = 'lowpass'; lp.frequency.setValueAtTime(2500, t); lp.frequency.exponentialRampToValueAtTime(150, t + 2);
+  g.gain.setValueAtTime(.6, t); g.gain.exponentialRampToValueAtTime(.001, t + 2);
+  n.connect(lp).connect(g).connect(audio.destination); n.start(t);
+  [392, 493.9, 587.3, 740, 880, 1174.7].forEach((f, i) => { const o = audio.createOscillator(), og = audio.createGain(), tt = t + .2 + i * .16; o.type = 'sine'; o.frequency.value = f; og.gain.setValueAtTime(0, tt); og.gain.linearRampToValueAtTime(.05, tt + .03); og.gain.exponentialRampToValueAtTime(.0005, tt + 3); o.connect(og).connect(audio.destination); o.start(tt); o.stop(tt + 3.1); });
+  const pad = audio.createGain(), plp = audio.createBiquadFilter(); plp.type = 'lowpass'; plp.frequency.value = 1200;
+  pad.gain.setValueAtTime(0, t); pad.gain.linearRampToValueAtTime(.08, t + 2.5); pad.gain.linearRampToValueAtTime(.05, t + 10);
+  plp.connect(pad).connect(audio.destination);
+  [196, 293.7, 392, 493.9].forEach(f => [-6, 6].forEach(c => { const o = audio.createOscillator(); o.type = 'triangle'; o.frequency.value = f; o.detune.value = c; o.connect(plp); o.start(t); o.stop(t + 12); }));
+}
+
+function animateValue(from, to, dur, set, easeFn) {
+  const s0 = performance.now();
+  const step = () => { const k = Math.min(1, (performance.now() - s0) / dur), e = easeFn(k); set(from + (to - from) * e); if (k < 1 && fired) requestAnimationFrame(step); };
+  step();
+}
+const inOut = x => x < .5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2;
+
+function play() {
+  if (fired) return;
+  fired = true;
+  setup();
+  page.style.overflowY = 'hidden';
+  document.querySelectorAll('.page p').forEach(p => { original.set(p, p.innerHTML); splitLetters(p); });
+  if (reduce) { hole = Rmax; glow = 1; setHole(hole); t0 = performance.now(); raf = requestAnimationFrame(frame); return; }
+  status.textContent = 'The middle of the page starts to turn';
+  suction(0, 4.6);
+  anims.push(tint.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 3000, fill: 'forwards' }));
+  animateValue(0, 1, 2200, v => glow = v, inOut);
+  later(() => pullLetters(Rmax * .45, 40), 900);
+  later(() => { status.textContent = 'The words are pulled in'; pullLetters(Rmax * .8, 90); }, 2000);
+  later(() => pullLetters(Rmax * 1.05, 140), 3000);
+  later(() => {
+    status.textContent = 'It tears open';
+    open(0);
+    anims.push(stage.animate([{ transform: 'none' }, { transform: 'translate(-5px,3px)' }, { transform: 'translate(4px,-3px)' }, { transform: 'none' }], { duration: 360 }));
+    animateValue(0, Rmax, 2600, v => { hole = v; setHole(v); }, x => 1 - (1 - x) ** 3);
+    anims.push(tint.animate([{ opacity: 1 }, { opacity: .55 }], { duration: 2600, fill: 'forwards' }));
+    animateValue(1, .3, 3000, v => glow = v, inOut);
+  }, 4300);
+  later(() => { status.textContent = 'Someone is calling her name'; }, 7400);
+  t0 = performance.now();
+  raf = requestAnimationFrame(frame);
+}
+
+function reset() {
+  fired = false;
+  cancelAnimationFrame(raf); raf = 0; last = 0;
+  timers.forEach(clearTimeout); timers = [];
+  anims.forEach(a => a.cancel()); anims = [];
+  swarm.innerHTML = ''; sparks = []; hole = 0; glow = 0; setHole(0);
+  original.forEach((html, p) => { p.innerHTML = html; }); original.clear();
+  ctx.clearRect(0, 0, W, H);
+  world.style.transform = '';
+  page.style.overflowY = '';
+  page.scrollTop = 0;
+  io.disconnect(); io.observe(document.getElementById('portal-marker'));
+  status.textContent = 'Waiting for the reader to reach the marked line';
+}
+
+const io = new IntersectionObserver(entries => {
+  for (const e of entries) if (e.isIntersecting) play();
+}, { root: page, rootMargin: '0px 0px -35% 0px', threshold: 1 });
+io.observe(marker);
+
+document.getElementById('jump').addEventListener('click', () => {
+  if (fired) reset();
+  const m = document.getElementById('portal-marker');
+  page.scrollTo({ top: m.offsetTop - page.clientHeight * .5, behavior: reduce ? 'auto' : 'smooth' });
+  later(() => { if (!fired) play(); }, 1100);
+});
+document.getElementById('replay').addEventListener('click', reset);
+soundBtn.addEventListener('click', async () => {
+  try {
+    if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') await audio.resume();
+    const on = soundBtn.getAttribute('aria-pressed') !== 'true';
+    soundBtn.setAttribute('aria-pressed', String(on));
+    soundBtn.textContent = on ? 'Sound: on' : 'Sound: off';
+    if (!on) { await audio.close(); audio = null; }
+  } catch (err) { soundBtn.textContent = 'Sound unavailable'; }
+});
+markBtn.addEventListener('click', () => {
+  const m = document.getElementById('portal-marker');
+  const on = !m.classList.contains('show');
+  m.classList.toggle('show', on);
+  m.textContent = on ? 'portal marker' : '';
+  markBtn.setAttribute('aria-pressed', String(on));
+  markBtn.textContent = on ? 'Hide marker' : 'Show marker';
+});
+}
+</script>
+</body>
+</html>

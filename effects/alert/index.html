@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DreamKit System Alert</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@400;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sudden, loud, mechanical; the ship takes over.
+   IDEA: the station's emergency system seizes the page: lights cut to red, hazard bars clamp the top and bottom, a warning slams onto the screen and a countdown runs while the reader keeps reading.
+   PICTURE: the page bathed in rotating red light with an alert HUD over it.
+   COLOUR and TYPE: navy page with pale text; alarm red, hazard yellow-black; Space Grotesk titles, Source Serif story, IBM Plex Mono for the system, Inter UI.
+   LAYOUT: one centred book stage, controls under it, a short how-it-works band. */
+:root{color-scheme:light dark;--bg:light-dark(#e4e6ea,#06080c);--ink:light-dark(#1a1d22,#e9ecf0);--muted:light-dark(#5f6670,#a1a9b3);--accent:#e0242c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+button{font:inherit;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{max-width:760px;margin:0 auto;padding-bottom:0}
+.top h1{font:700 clamp(28px,4.8vw,42px)/1.08 'Space Grotesk',sans-serif;margin:0 0 10px;text-wrap:balance}
+.top p{margin:0;color:var(--muted);max-width:60ch}
+.sample{font-size:13px;color:var(--muted);margin-top:6px}
+
+.wrap{max-width:760px;margin:0 auto;padding-top:20px}
+.stage{position:relative;height:clamp(460px,70vh,620px);border-radius:3px;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#18233a 0%,#0d1424 55%,#080c16 100%)}
+.page{position:absolute;inset:0;z-index:1;color:#d9e2f2;overflow-y:auto;padding:clamp(26px,6vw,64px) clamp(22px,7vw,72px) 46vh;transition:filter .15s}
+.page .ch{font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#7d8fb0;margin:0 0 18px}
+.page h2{font:700 clamp(26px,4.4vw,36px)/1.1 'Space Grotesk',sans-serif;margin:0 0 22px;color:#f1f5fc}
+.page p{font:18px/1.7 'Source Serif 4',Georgia,serif;margin:0 0 1.1em;max-width:62ch}
+.page p.big{font-style:italic;font-size:20px;color:#fff}
+.fx{display:inline-block;width:1px;height:1em;vertical-align:middle}
+.fx.show{width:auto;height:auto;font:600 11.5px/1 Inter,sans-serif;font-style:normal;color:#ff6b70;border:1px dashed #ff6b70;border-radius:4px;padding:3px 6px;margin-left:6px}
+.layer{position:absolute;inset:0;pointer-events:none}
+
+/* red emergency light: a steady wash plus a beam sweeping round like a beacon */
+.red{z-index:2;opacity:0;background:rgba(255,20,30,.55);mix-blend-mode:multiply}
+.beacon{z-index:3;opacity:0;mix-blend-mode:screen;background:conic-gradient(from 0deg at 50% -10%,transparent 0deg,rgba(255,40,40,.55) 18deg,transparent 40deg,transparent 180deg,rgba(255,40,40,.4) 198deg,transparent 220deg);animation:spin 1.2s linear infinite;transform-origin:50% -10%;inset:-60%}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pulse{z-index:3;opacity:0;background:radial-gradient(closest-side,transparent 45%,rgba(255,0,20,.7));mix-blend-mode:screen}
+
+.bar{position:absolute;left:0;right:0;z-index:5;height:30px;
+  background:repeating-linear-gradient(-45deg,#ffcc00 0 16px,#141414 16px 32px);background-size:45.25px 45.25px;
+  box-shadow:0 0 0 2px #141414,0 0 24px rgba(255,40,40,.6);animation:slide .7s linear infinite paused}
+.bar.run{animation-play-state:running}
+@keyframes slide{to{background-position:45.25px 0}}
+.bar.t{top:0;transform:translateY(-110%)}
+.bar.b{bottom:0;transform:translateY(110%)}
+
+.panel{position:absolute;z-index:6;left:50%;top:50%;width:min(86%,440px);translate:-50% -50%;opacity:0;
+  background:rgba(14,4,6,.92);border:2px solid #ff2a33;box-shadow:0 0 0 1px rgba(255,42,51,.3),0 0 40px rgba(255,30,40,.55),inset 0 0 30px rgba(255,30,40,.25);
+  color:#ffd9da;font:600 13px/1.45 'IBM Plex Mono',monospace;letter-spacing:.06em;text-align:center;padding:16px 18px 18px}
+.panel .tag{display:inline-block;background:#ff2a33;color:#120203;font-weight:700;letter-spacing:.14em;padding:3px 10px;margin-bottom:10px}
+.panel .msg{white-space:pre-line;color:#ffb3b6;text-shadow:0 0 8px rgba(255,40,50,.7)}
+.panel .count{font:700 clamp(40px,9vw,58px)/1 'IBM Plex Mono',monospace;color:#ff3b43;text-shadow:0 0 18px rgba(255,40,50,.9);margin-top:10px;letter-spacing:.04em;display:none}
+.panel .lbl{display:none;font-size:11px;color:#ff8a8f;margin-top:4px;letter-spacing:.16em}
+.panel.blink{animation:blink .6s steps(2) infinite}
+@keyframes blink{50%{border-color:#5a0b10;box-shadow:0 0 0 1px rgba(255,42,51,.1),0 0 16px rgba(255,30,40,.3),inset 0 0 20px rgba(255,30,40,.1)}}
+.panel.compact{padding:8px 12px 10px}
+.panel.compact .tag{margin-bottom:4px;font-size:11px}
+.panel.compact .msg{display:none}
+.panel.compact .count,.panel.compact .lbl{display:block}
+.panel.compact .count{margin-top:2px;font-size:clamp(30px,7vw,40px)}
+.panel.sealed{border-color:#ffb000;box-shadow:0 0 30px rgba(255,170,0,.45)}
+.panel.sealed .tag{background:#ffb000}
+.panel.sealed .count{color:#ffc23d;text-shadow:0 0 16px rgba(255,180,0,.8);font-size:clamp(22px,5vw,28px)}
+.flash{z-index:7;opacity:0;background:#ff3a3a}
+
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.controls .primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.status{font-size:14px;color:var(--muted);margin-left:auto}
+@media(max-width:600px){.status{margin-left:0;width:100%}}
+
+.how{max-width:760px;margin:0 auto;padding-top:8px}
+.how h2{font:700 22px/1.2 'Space Grotesk',sans-serif;margin:0 0 12px}
+.how ol{margin:0 0 18px;padding-left:1.2em}
+.how li{margin-bottom:8px}
+pre.code{overflow-x:auto;background:light-dark(#fff,#111317);border:1px solid light-dark(#d6dae0,#262a31);border-radius:8px;padding:14px 16px;font:13.5px/1.6 ui-monospace,Menlo,monospace;margin:0}
+</style>
+</head>
+<body>
+
+<header class="band top">
+  <h1>A system alert takes over the page</h1>
+  <p>Scroll through the story. At the marked line the station's emergency system seizes the screen: the lights cut to red, hazard bars clamp down, a warning slams in, and a countdown runs while the reader keeps reading.</p>
+  <p class="sample">Sample story text for the demo.</p>
+</header>
+
+<main class="band wrap">
+  <div class="stage" id="stage">
+    <article class="page" id="page" tabindex="0" aria-label="Story page, scroll to read">
+      <p class="ch">HALCYON STATION · DECK 4 · HYDROPONICS</p>
+      <h2>Pressure</h2>
+      <p>Night shift on Deck 4 was the quietest job on the station. Nine hundred meters of lettuce, a coffee machine that only made one kind of coffee, and me.</p>
+      <p>I was halfway through my rounds when the floor shivered. Not much. The kind of shiver you feel when a supply shuttle docks a little too hard.</p>
+      <p>Except there was no shuttle due until Thursday.</p>
+      <p>Then I heard it: a thin, high whistle, coming from somewhere behind the tomato racks. The sound air makes when it is leaving.</p>
+      <p class="big">Every light on the deck went red at once.<span class="fx" id="alert-marker" data-effect="system-alert" data-effect-text="HULL BREACH · DECK 4\nEMERGENCY BULKHEADS ENGAGING\nEVACUATE IMMEDIATELY" data-count="10"></span></p>
+      <p>I ran. The nearest door was the east bulkhead, forty meters away, past the racks and the hiss and the leaves already shaking in the wind.</p>
+      <p>Thirty meters. The air was thinner now, sharp in my throat. My ears popped once, then again.</p>
+      <p>Twenty. I could see the door frame, the yellow and black stripes, the heavy slab of steel starting to slide.</p>
+      <p>I didn't think about whether I would make it. I only thought about the gap, and how fast it was getting smaller.</p>
+    </article>
+    <div class="layer red" id="red"></div>
+    <div class="layer beacon" id="beacon"></div>
+    <div class="layer pulse" id="pulse"></div>
+    <div class="bar t" id="barT"></div>
+    <div class="bar b" id="barB"></div>
+    <div class="panel" id="panel" role="alert">
+      <div class="tag" id="tag">⚠ WARNING</div>
+      <div class="msg" id="msg"></div>
+      <div class="count" id="count">00:10</div>
+      <div class="lbl" id="lbl">BULKHEADS SEAL IN</div>
+    </div>
+    <div class="layer flash" id="flash"></div>
+  </div>
+
+  <div class="controls">
+    <button class="primary" id="jump" type="button">Scroll to the alert</button>
+    <button id="replay" type="button">Replay</button>
+    <button id="sound" type="button" aria-pressed="false">Sound: off</button>
+    <button id="mark" type="button" aria-pressed="false">Show marker</button>
+    <span class="status" id="status" role="status">Waiting for the reader to reach the marked line</span>
+  </div>
+</main>
+
+<section class="band how">
+  <h2>How it works</h2>
+  <ol>
+    <li><strong>Marker.</strong> An invisible tag sits on the line where the lights go red. It carries the warning text and how many seconds to count.</li>
+    <li><strong>Lights out.</strong> The page darkens, then floods red, with a beacon sweeping across it and red pulsing in from the edges.</li>
+    <li><strong>Lockdown.</strong> Hazard-striped bars slam down over the top and bottom of the screen, and the warning crashes into the middle with a jolt.</li>
+    <li><strong>Countdown.</strong> The warning shrinks up out of the way and becomes a countdown. Each second ticks with a jolt; the last three come with faster alarms. The reader can keep scrolling the whole time.</li>
+    <li><strong>Sealed.</strong> At zero there is a heavy slam and a flash, the alarm stops and the warning turns to "sealed". The bars pull back, the warning clears a few seconds later, and the page stays in dim red emergency light.</li>
+  </ol>
+  <pre class="code"><code>&lt;p&gt;Every light on the deck went red at once.&lt;span data-effect="system-alert"
+   data-effect-text="HULL BREACH · DECK 4\nEMERGENCY BULKHEADS ENGAGING"
+   data-count="10"&gt;&lt;/span&gt;&lt;/p&gt;</code></pre>
+</section>
+
+<script>
+{
+const stage = document.getElementById('stage');
+const page = document.getElementById('page');
+const red = document.getElementById('red'), beacon = document.getElementById('beacon'), pulse = document.getElementById('pulse');
+const barT = document.getElementById('barT'), barB = document.getElementById('barB');
+const panel = document.getElementById('panel'), tag = document.getElementById('tag'), msg = document.getElementById('msg');
+const count = document.getElementById('count'), lbl = document.getElementById('lbl'), flash = document.getElementById('flash');
+const status = document.getElementById('status');
+const soundBtn = document.getElementById('sound'), markBtn = document.getElementById('mark');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const markerEl = () => document.getElementById('alert-marker');
+let fired = false, audio = null, anims = [], timers = [], klaxon = null;
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+const fmt = n => '00:' + String(n).padStart(2, '0');
+
+function shake(px, ms) {
+  anims.push(stage.animate(Array.from({ length: 6 }, (_, i) => ({ transform: `translate(${((Math.random() * 2 - 1) * px * (1 - i / 6)).toFixed(1)}px,${((Math.random() * 2 - 1) * px * .6 * (1 - i / 6)).toFixed(1)}px)` })).concat({ transform: 'none' }), { duration: ms }));
+}
+
+// sound
+function startKlaxon(period) {
+  if (!audio) return;
+  stopKlaxon();
+  const o = audio.createOscillator(), g = audio.createGain(), lp = audio.createBiquadFilter();
+  o.type = 'sawtooth'; lp.type = 'lowpass'; lp.frequency.value = 1800;
+  const t = audio.currentTime;
+  for (let i = 0; i < 40; i++) {
+    const s = t + i * period;
+    o.frequency.setValueAtTime(620, s); o.frequency.linearRampToValueAtTime(880, s + period * .45);
+    o.frequency.setValueAtTime(880, s + period * .5); o.frequency.linearRampToValueAtTime(620, s + period * .95);
+  }
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.06, t + .1);
+  o.connect(lp).connect(g).connect(audio.destination); o.start(t);
+  klaxon = { o, g };
+}
+function stopKlaxon() {
+  if (!klaxon || !audio) { klaxon = null; return; }
+  try { klaxon.g.gain.setTargetAtTime(0, audio.currentTime, .05); klaxon.o.stop(audio.currentTime + .4); } catch (e) {}
+  klaxon = null;
+}
+function beep(f, len, v) {
+  if (!audio) return;
+  const t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain();
+  o.type = 'square'; o.frequency.value = f;
+  g.gain.setValueAtTime(v, t); g.gain.setValueAtTime(0, t + len);
+  o.connect(g).connect(audio.destination); o.start(t); o.stop(t + len + .01);
+}
+function slam(v) {
+  if (!audio) return;
+  const t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain();
+  o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(28, t + .7);
+  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + .8);
+  o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .82);
+  const n = audio.createBufferSource(), len = Math.floor(audio.sampleRate * .35), b = audio.createBuffer(1, len, audio.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+  const lp = audio.createBiquadFilter(), ng = audio.createGain(); lp.type = 'lowpass'; lp.frequency.value = 1400; ng.gain.value = v * .9;
+  n.buffer = b; n.connect(lp).connect(ng).connect(audio.destination); n.start(t);
+}
+
+function play() {
+  if (fired) return;
+  fired = true;
+  const m = markerEl();
+  const text = (m?.dataset.effectText || 'WARNING').replace(/\\n/g, '\n');
+  const total = Math.max(3, parseInt(m?.dataset.count || '10', 10));
+  msg.textContent = text;
+  count.textContent = fmt(total);
+  if (reduce) {
+    red.style.opacity = .55; panel.style.opacity = 1; panel.classList.add('compact', 'sealed');
+    panel.style.top = '44px'; panel.style.translate = '-50% 0';
+    tag.textContent = 'SEALED'; count.textContent = 'BULKHEADS SEALED'; lbl.textContent = text.split('\n')[0];
+    status.textContent = 'Alert'; return;
+  }
+
+  // lights cut, then red
+  status.textContent = 'Power drop';
+  page.style.filter = 'brightness(.35)';
+  slam(.25);
+  later(() => {
+    page.style.filter = 'brightness(.8) saturate(.6)';
+    anims.push(red.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, fill: 'forwards' }));
+    anims.push(beacon.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, fill: 'forwards' }));
+    anims.push(pulse.animate([{ opacity: 0 }, { opacity: .9 }, { opacity: .15 }], { duration: 1200, iterations: Infinity, easing: 'ease-in-out' }));
+    startKlaxon(1.2);
+    status.textContent = 'Alert';
+  }, 220);
+
+  // hazard bars slam down
+  later(() => {
+    [barT, barB].forEach(b => { b.classList.add('run'); anims.push(b.animate([{ transform: getComputedStyle(b).transform }, { transform: 'translateY(0)' }], { duration: 260, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' })); });
+    later(() => { slam(.35); shake(6, 260); }, 260);
+  }, 400);
+
+  // warning crashes into the middle
+  later(() => {
+    panel.classList.add('blink');
+    anims.push(panel.animate([{ opacity: 0, transform: 'scale(1.6)' }, { opacity: 1, transform: 'scale(.96)', offset: .7 }, { opacity: 1, transform: 'scale(1)' }], { duration: 300, easing: 'ease-in', fill: 'forwards' }));
+    later(() => { slam(.45); shake(10, 360); anims.push(flash.animate([{ opacity: .45 }, { opacity: 0 }], { duration: 300 })); }, 210);
+    status.textContent = text.split('\n')[0];
+  }, 900);
+
+  // the warning shrinks up out of the way and becomes a countdown
+  later(() => {
+    const before = panel.getBoundingClientRect();
+    panel.classList.remove('blink'); panel.classList.add('compact');
+    panel.style.top = '44px'; panel.style.translate = '-50% 0';
+    const after = panel.getBoundingClientRect();
+    anims.push(panel.animate([
+      { transform: `translate(${before.left - after.left}px,${before.top - after.top}px) scale(${before.width / after.width},${before.height / after.height})`, transformOrigin: 'top left' },
+      { transform: 'none', transformOrigin: 'top left' }
+    ], { duration: 450, easing: 'cubic-bezier(.2,.8,.2,1)' }));
+    page.style.overflowY = '';
+    status.textContent = 'Countdown';
+    for (let s = total; s >= 0; s--) {
+      later(() => tick(s, total), (total - s) * 1000 + 300);
+    }
+  }, 2900);
+}
+
+function tick(s, total) {
+  if (!fired) return;
+  count.textContent = fmt(s);
+  if (s > 0) {
+    const urgent = s <= 3;
+    anims.push(count.animate([{ transform: 'scale(1.25)', color: '#fff' }, { transform: 'scale(1)' }], { duration: 300, easing: 'ease-out' }));
+    beep(urgent ? 1320 : 990, urgent ? .14 : .08, urgent ? .07 : .045);
+    if (urgent) { later(() => beep(1320, .1, .06), 330); later(() => beep(1320, .1, .06), 660); panel.classList.add('blink'); }
+    shake(urgent ? 4 : 2, 200);
+    if (s === 3) startKlaxon(.6);
+    return;
+  }
+  // zero: the bulkheads seal
+  stopKlaxon();
+  slam(.7);
+  shake(16, 600);
+  anims.push(flash.animate([{ opacity: .8 }, { opacity: 0 }], { duration: 500, easing: 'ease-out' }));
+  panel.classList.remove('blink'); panel.classList.add('sealed');
+  tag.textContent = 'SEALED';
+  count.textContent = 'BULKHEADS SEALED';
+  lbl.textContent = 'DECK 4 · PRESSURE LOCKED';
+  status.textContent = 'Sealed';
+  beacon.getAnimations().forEach(a => a.cancel());
+  anims.push(beacon.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 800, fill: 'forwards' }));
+  pulse.getAnimations().forEach(a => a.cancel());
+  anims.push(pulse.animate([{ opacity: .9 }, { opacity: .25 }], { duration: 1200, fill: 'forwards' }));
+  anims.push(red.animate([{ opacity: 1 }, { opacity: .55 }], { duration: 1800, fill: 'forwards' }));
+  later(() => {
+    [barT, barB].forEach((b, i) => { b.classList.remove('run'); anims.push(b.animate([{ transform: 'translateY(0)' }, { transform: `translateY(${i ? 110 : -110}%)` }], { duration: 500, easing: 'ease-in', fill: 'forwards' })); });
+    status.textContent = 'Emergency lighting. Keep reading';
+  }, 1600);
+  later(() => anims.push(panel.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-12px)' }], { duration: 700, easing: 'ease-in', fill: 'forwards' })), 3600);
+}
+
+function reset() {
+  fired = false;
+  stopKlaxon();
+  timers.forEach(clearTimeout); timers = [];
+  anims.forEach(a => a.cancel()); anims = [];
+  [red, beacon, pulse, panel, count].forEach(el => el.getAnimations().forEach(a => a.cancel()));
+  page.style.filter = ''; page.style.overflowY = '';
+  [barT, barB].forEach(b => b.classList.remove('run'));
+  panel.className = 'panel'; panel.style.top = ''; panel.style.translate = '';
+  tag.textContent = '⚠ WARNING'; lbl.textContent = 'BULKHEADS SEAL IN'; msg.textContent = '';
+  red.style.opacity = '';
+  page.scrollTop = 0;
+  io.disconnect(); const m = markerEl(); if (m) io.observe(m);
+  status.textContent = 'Waiting for the reader to reach the marked line';
+}
+
+const io = new IntersectionObserver(entries => {
+  for (const e of entries) if (e.isIntersecting) play();
+}, { root: page, rootMargin: '0px 0px -35% 0px', threshold: 1 });
+io.observe(markerEl());
+
+document.getElementById('jump').addEventListener('click', () => {
+  if (fired) reset();
+  const m = markerEl();
+  const top = m.getBoundingClientRect().top - page.getBoundingClientRect().top + page.scrollTop;
+  page.scrollTo({ top: top - page.clientHeight * .5, behavior: reduce ? 'auto' : 'smooth' });
+  later(() => { if (!fired) play(); }, 1100);
+});
+document.getElementById('replay').addEventListener('click', reset);
+soundBtn.addEventListener('click', async () => {
+  try {
+    if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') await audio.resume();
+    const on = soundBtn.getAttribute('aria-pressed') !== 'true';
+    soundBtn.setAttribute('aria-pressed', String(on));
+    soundBtn.textContent = on ? 'Sound: on' : 'Sound: off';
+    if (!on) { stopKlaxon(); await audio.close(); audio = null; }
+  } catch (err) { soundBtn.textContent = 'Sound unavailable'; }
+});
+markBtn.addEventListener('click', () => {
+  const m = markerEl();
+  if (!m) return;
+  const on = !m.classList.contains('show');
+  m.classList.toggle('show', on);
+  m.textContent = on ? 'system-alert marker' : '';
+  markBtn.setAttribute('aria-pressed', String(on));
+  markBtn.textContent = on ? 'Hide marker' : 'Show marker';
+});
+}
+</script>
+</body>
+</html>

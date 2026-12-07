@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DreamKit Redacted</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: paranoid and procedural; someone is watching the page.
+   IDEA: a typed witness statement. As the reader reaches a line, an unseen censor slams black bars over the key words one by one and stamps the page CLASSIFIED. Then a single bar is peeled away like tape, and the word under it is circled in red: the clue.
+   PICTURE: the page itself, censored in front of the reader.
+   COLOUR and TYPE: aged file paper and typewriter ink; heavy black bars; stamp red and red pen; Special Elite for the statement, Space Grotesk for titles, Inter UI.
+   LAYOUT: one centred book stage, controls under it, a short how-it-works band. */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4de,#0a0a0a);--ink:light-dark(#1d1b18,#ecebe7);--muted:light-dark(#68625a,#a8a39b);--accent:#c4161c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+button{font:inherit;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{max-width:760px;margin:0 auto;padding-bottom:0}
+.top h1{font:700 clamp(28px,4.8vw,42px)/1.08 'Space Grotesk',sans-serif;margin:0 0 10px;text-wrap:balance}
+.top p{margin:0;color:var(--muted);max-width:60ch}
+.sample{font-size:13px;color:var(--muted);margin-top:6px}
+
+.wrap{max-width:760px;margin:0 auto;padding-top:20px}
+.stage{position:relative;height:clamp(460px,70vh,620px);border-radius:3px;overflow:hidden;background:#2a2622}
+.page{position:absolute;inset:0;z-index:1;overflow-y:auto;color:#26221d;padding:clamp(26px,6vw,60px) clamp(22px,7vw,68px) 46vh;
+  background:
+    radial-gradient(120% 80% at 0% 0%,rgba(120,90,40,.10),transparent 60%),
+    radial-gradient(90% 70% at 100% 100%,rgba(120,90,40,.12),transparent 60%),
+    repeating-linear-gradient(0deg,transparent 0 31px,rgba(60,90,140,.07) 31px 32px),
+    linear-gradient(180deg,#f1ead9,#e9dfc8)}
+.page .ch{font:600 11.5px/1.4 'IBM Plex Mono',monospace;letter-spacing:.1em;color:#7a6c58;margin:0 0 16px;border-bottom:1px solid rgba(80,60,30,.25);padding-bottom:10px}
+.page h2{font:400 clamp(22px,4vw,30px)/1.15 'Special Elite',monospace;margin:0 0 22px;text-transform:uppercase;letter-spacing:.04em}
+.page p{font:17px/1.8 'Special Elite','Courier New',monospace;margin:0 0 1.15em;max-width:62ch}
+.page p.big{color:#111}
+.hit{position:relative}
+.fx{display:inline-block;width:1px;height:1em;vertical-align:middle}
+.fx.show{width:auto;height:auto;font:600 11.5px/1 Inter,sans-serif;color:var(--accent);border:1px dashed var(--accent);border-radius:4px;padding:3px 6px;margin-left:6px}
+
+/* bars live inside the page so they scroll with the words they cover */
+.bars{position:absolute;left:0;top:0;width:100%;height:0;z-index:2;pointer-events:none}
+.bar{position:absolute;background:#0c0b0a;border-radius:1px;box-shadow:0 1px 0 rgba(0,0,0,.25);
+  background-image:linear-gradient(90deg,rgba(255,255,255,.04),transparent 20%,rgba(255,255,255,.03) 60%,transparent),repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px)}
+.bar.tape{box-shadow:0 6px 14px rgba(0,0,0,.35)}
+svg.pen{position:absolute;overflow:visible;pointer-events:none;z-index:3}
+svg.pen path{fill:none;stroke:#c4161c;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+
+.stamp{position:absolute;z-index:4;left:58%;top:120px;pointer-events:none;opacity:0;
+  font:700 clamp(30px,8vw,52px)/1 'IBM Plex Mono',monospace;letter-spacing:.16em;color:#c4161c;
+  border:5px solid #c4161c;padding:8px 18px 6px;transform:translate(-50%,-50%) rotate(-12deg);mix-blend-mode:multiply;
+  -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='80'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.6'/%3E%3C/filter%3E%3Crect width='200' height='80' filter='url(%23n)'/%3E%3C/svg%3E");
+  mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='80'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.6'/%3E%3C/filter%3E%3Crect width='200' height='80' filter='url(%23n)'/%3E%3C/svg%3E")}
+.stamp small{display:block;font-size:.26em;letter-spacing:.3em;text-align:center;margin-top:4px}
+
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.controls .primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.status{font-size:14px;color:var(--muted);margin-left:auto}
+@media(max-width:600px){.status{margin-left:0;width:100%}}
+
+.how{max-width:760px;margin:0 auto;padding-top:8px}
+.how h2{font:700 22px/1.2 'Space Grotesk',sans-serif;margin:0 0 12px}
+.how ol{margin:0 0 18px;padding-left:1.2em}
+.how li{margin-bottom:8px}
+pre.code{overflow-x:auto;background:light-dark(#fff,#111317);border:1px solid light-dark(#d6dae0,#262a31);border-radius:8px;padding:14px 16px;font:13.5px/1.6 ui-monospace,Menlo,monospace;margin:0}
+</style>
+</head>
+<body>
+
+<header class="band top">
+  <h1>A censored file, and one bar gets peeled away</h1>
+  <p>The statement opens already censored: key words are under black bars and the page is stamped CLASSIFIED. At the marked line, one bar trembles, then tears off like tape, and the word under it is circled in red.</p>
+  <p class="sample">Sample story text for the demo.</p>
+</header>
+
+<main class="band wrap">
+  <div class="stage" id="stage">
+    <article class="page" id="page" tabindex="0" aria-label="Story page, scroll to read">
+      <div class="bars" id="bars"></div>
+      <p class="ch">METRO PD · CASE 7741 · WITNESS STATEMENT · PAGE 2 OF 3</p>
+      <h2>Statement of R. Delgado</h2>
+      <p>I was closing the shop at about 11:40 when the car stopped at the corner of <span class="hit">Fifth and Alder</span>. A black sedan, <span class="hit">government plates</span>, engine still running.</p>
+      <p>Two men got out. The taller one I had seen before, at the <span class="hit">harbor authority office</span> where my brother used to work. The shorter one did all the talking.</p>
+      <p>They went into the building across the street and came back out eleven minutes later. I know because I checked my watch. The shorter one was carrying the leather case that <span class="hit">Ms. Arden</span> always carried.</p>
+      <p class="big">I told the first officer on scene all of this. He wrote it down, and then he asked me who else I had told.<span class="fx" id="red-marker" data-effect="redacted" data-effect-text="CLASSIFIED"></span></p>
+      <p>I said nobody. He said that was good, and that I should keep it that way. When he leaned in to shake my hand, I saw the tattoo on the inside of his wrist: a small <span class="hit clue">heron</span>, the same as the driver's.</p>
+      <p>I didn't sleep that night. In the morning there was a black sedan parked outside my shop, and <span class="hit">nobody got out</span>.</p>
+    </article>
+    <div class="stamp" id="stamp" aria-hidden="true"><span id="stampText">CLASSIFIED</span><small>BY ORDER · DO NOT DISTRIBUTE</small></div>
+  </div>
+
+  <div class="controls">
+    <button class="primary" id="jump" type="button">Scroll to the line</button>
+    <button id="replay" type="button">Replay</button>
+    <button id="sound" type="button" aria-pressed="false">Sound: off</button>
+    <button id="mark" type="button" aria-pressed="false">Show marker</button>
+    <span class="status" id="status" role="status">Waiting for the reader to reach the marked line</span>
+  </div>
+</main>
+
+<section class="band how">
+  <h2>How it works</h2>
+  <ol>
+    <li><strong>Targets.</strong> The words to censor are tagged in the story. One of them is also tagged as the clue.</li>
+    <li><strong>From the start.</strong> When the page loads, a heavy black bar sits over every tagged word (one per line if a phrase wraps), each tilted slightly as if pressed by hand, and a faded red CLASSIFIED stamp is pressed into the paper near the top.</li>
+    <li><strong>Marker.</strong> An invisible tag sits on the line where the officer asks who else the witness told. It fires the peel.</li>
+    <li><strong>Peel.</strong> The bar over the clue trembles twice, then lifts at one corner, curls away like tape and is gone, and the word under it is circled in red pen.</li>
+  </ol>
+  <pre class="code"><code>&lt;span class="hit"&gt;government plates&lt;/span&gt;
+&lt;span class="hit clue"&gt;heron&lt;/span&gt;
+&lt;p&gt;…who else I had told.&lt;span data-effect="redacted" data-effect-text="CLASSIFIED"&gt;&lt;/span&gt;&lt;/p&gt;</code></pre>
+</section>
+
+<script>
+{
+const stage = document.getElementById('stage');
+const page = document.getElementById('page');
+const bars = document.getElementById('bars');
+const stamp = document.getElementById('stamp'), stampText = document.getElementById('stampText');
+const status = document.getElementById('status');
+const soundBtn = document.getElementById('sound'), markBtn = document.getElementById('mark');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const markerEl = () => document.getElementById('red-marker');
+let fired = false, audio = null, anims = [], timers = [];
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+// a bar for every line a tagged word sits on, placed in the page's own coordinates
+function barsFor(hit) {
+  const pr = page.getBoundingClientRect();
+  return [...hit.getClientRects()].map(r => {
+    const b = document.createElement('div'); b.className = 'bar';
+    const padX = 3, padY = 1;
+    Object.assign(b.style, {
+      left: (r.left - pr.left + page.scrollLeft - padX) + 'px',
+      top: (r.top - pr.top + page.scrollTop - padY + r.height * .08) + 'px',
+      width: (r.width + padX * 2) + 'px',
+      height: (r.height * .88 + padY * 2) + 'px'
+    });
+    b.dataset.tilt = rnd(-.9, .9).toFixed(2);
+    b.style.transform = `rotate(${b.dataset.tilt}deg)`;
+    return b;
+  });
+}
+
+function jolt(px) {
+  anims.push(stage.animate([{ transform: `translate(${rnd(-1, 1) * px}px,${px * .6}px)` }, { transform: `translate(${rnd(-1, 1) * px * .4}px,${-px * .2}px)` }, { transform: 'none' }], { duration: 180, easing: 'ease-out' }));
+}
+
+// red pen circle around the clue, slightly uneven like it was drawn by hand
+function circle(hit) {
+  const pr = page.getBoundingClientRect(), r = hit.getBoundingClientRect();
+  const w = r.width + 26, h = r.height + 14;
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'pen'); svg.setAttribute('width', w); svg.setAttribute('height', h);
+  svg.style.left = (r.left - pr.left + page.scrollLeft - 13) + 'px';
+  svg.style.top = (r.top - pr.top + page.scrollTop - 7) + 'px';
+  const cx = w / 2, cy = h / 2, pts = [];
+  for (let i = 0; i <= 44; i++) {
+    const a = -Math.PI * .65 + i / 40 * Math.PI * 2;
+    const k = 1 + Math.sin(i * .9) * .03 + (i > 38 ? .08 : 0);
+    pts.push(`${(cx + Math.cos(a) * (w / 2 - 2) * k).toFixed(1)},${(cy + Math.sin(a) * (h / 2 - 2) * k * (1 + i * .002)).toFixed(1)}`);
+  }
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  path.setAttribute('d', 'M' + pts.join(' L'));
+  svg.appendChild(path); bars.appendChild(svg);
+  const len = path.getTotalLength();
+  path.style.strokeDasharray = len; path.style.strokeDashoffset = len;
+  anims.push(path.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: 650, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }));
+  scribble(.65);
+}
+
+// sound
+function noiseBuf(sec, shape) { const n = Math.floor(audio.sampleRate * sec), b = audio.createBuffer(1, n, audio.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * shape(i / n); return b; }
+function thud(v) {
+  if (!audio) return;
+  const t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain();
+  o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + .14);
+  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + .2);
+  o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .21);
+  const n = audio.createBufferSource(), lp = audio.createBiquadFilter(), ng = audio.createGain();
+  n.buffer = noiseBuf(.08, x => Math.pow(1 - x, 4)); lp.type = 'lowpass'; lp.frequency.value = 2200; ng.gain.value = v * .8;
+  n.connect(lp).connect(ng).connect(audio.destination); n.start(t);
+}
+function rip(sec) {
+  if (!audio) return;
+  const t = audio.currentTime, n = audio.createBufferSource(), bp = audio.createBiquadFilter(), g = audio.createGain();
+  n.buffer = noiseBuf(sec, x => (Math.random() < .5 ? 1 : .3) * (1 - x * .7)); bp.type = 'bandpass'; bp.Q.value = 1.4;
+  bp.frequency.setValueAtTime(1200, t); bp.frequency.linearRampToValueAtTime(3800, t + sec);
+  g.gain.setValueAtTime(.0, t); g.gain.linearRampToValueAtTime(.22, t + .05); g.gain.linearRampToValueAtTime(0, t + sec);
+  n.connect(bp).connect(g).connect(audio.destination); n.start(t);
+}
+function scribble(sec) {
+  if (!audio) return;
+  const t = audio.currentTime, n = audio.createBufferSource(), bp = audio.createBiquadFilter(), g = audio.createGain();
+  n.buffer = noiseBuf(sec, x => .5 + .5 * Math.sin(x * 40)); bp.type = 'bandpass'; bp.frequency.value = 4500; bp.Q.value = 2;
+  g.gain.setValueAtTime(.07, t); g.gain.linearRampToValueAtTime(0, t + sec);
+  n.connect(bp).connect(g).connect(audio.destination); n.start(t);
+}
+
+// the page arrives already censored: a bar over every tagged word and the stamp pressed in at the top
+let clueBars = [];
+function censor() {
+  bars.innerHTML = '';
+  page.querySelectorAll('.hit').forEach(h => {
+    const bs = barsFor(h);
+    bs.forEach(b => bars.appendChild(b));
+    if (h.classList.contains('clue')) clueBars = bs;
+  });
+  bars.appendChild(stamp);
+  const head = page.querySelector('h2');
+  stamp.style.top = (head.offsetTop + head.offsetHeight + 40) + 'px';
+  stamp.style.left = '58%';
+  stamp.style.opacity = .5;
+}
+
+// at the marker, one bar is torn away to show the clue
+function play() {
+  if (fired) return;
+  fired = true;
+  const clue = page.querySelector('.hit.clue');
+  if (reduce) { clueBars.forEach(b => b.remove()); circle(clue); status.textContent = 'The clue'; return; }
+  status.textContent = 'A corner lifts';
+  // a small tremor first, as if something is picking at it
+  clueBars.forEach(b => {
+    const tilt = +b.dataset.tilt;
+    b.style.transformOrigin = '100% 50%';
+    anims.push(b.animate([
+      { transform: `rotate(${tilt}deg)` }, { transform: `rotate(${tilt - 2}deg) translateY(-1px)` },
+      { transform: `rotate(${tilt}deg)` }, { transform: `rotate(${tilt - 3}deg) translateY(-2px)` }, { transform: `rotate(${tilt}deg)` }
+    ], { duration: 600, easing: 'ease-in-out' }));
+  });
+  later(() => thud(.12), 150); later(() => thud(.15), 450);
+  later(() => {
+    if (!fired) return;
+    status.textContent = 'Someone peeled one back';
+    rip(.55);
+    clueBars.forEach(b => {
+      b.classList.add('tape');
+      const tilt = +b.dataset.tilt;
+      anims.push(b.animate([
+        { transform: `rotate(${tilt}deg)`, opacity: 1 },
+        { transform: `rotate(${tilt - 6}deg) translate(-2px,-4px) skewX(-6deg)`, opacity: 1, offset: .25 },
+        { transform: `rotate(${tilt - 18}deg) translate(30px,-26px) skewX(-14deg) scaleX(.9)`, opacity: 1, offset: .6 },
+        { transform: `rotate(${tilt - 32}deg) translate(110px,-70px) skewX(-18deg) scaleX(.8)`, opacity: 0 }
+      ], { duration: 650, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards' }));
+    });
+    later(() => { if (fired) { circle(clue); status.textContent = 'The clue. Keep reading'; } }, 700);
+  }, 900);
+}
+
+function reset() {
+  fired = false;
+  timers.forEach(clearTimeout); timers = [];
+  anims.forEach(a => a.cancel()); anims = [];
+  censor();
+  page.scrollTop = 0;
+  io.disconnect(); const m = markerEl(); if (m) io.observe(m);
+  status.textContent = 'Waiting for the reader to reach the marked line';
+}
+
+const io = new IntersectionObserver(entries => {
+  for (const e of entries) if (e.isIntersecting) play();
+}, { root: page, rootMargin: '0px 0px -35% 0px', threshold: 1 });
+io.observe(markerEl());
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(censor);
+let rw = 0; addEventListener('resize', () => { if (stage.clientWidth === rw) return; rw = stage.clientWidth; if (!fired) censor(); });
+
+document.getElementById('jump').addEventListener('click', () => {
+  if (fired) reset();
+  const m = markerEl();
+  const top = m.getBoundingClientRect().top - page.getBoundingClientRect().top + page.scrollTop;
+  page.scrollTo({ top: top - page.clientHeight * .55, behavior: reduce ? 'auto' : 'smooth' });
+  later(() => { if (!fired) play(); }, 1100);
+});
+document.getElementById('replay').addEventListener('click', reset);
+soundBtn.addEventListener('click', async () => {
+  try {
+    if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') await audio.resume();
+    const on = soundBtn.getAttribute('aria-pressed') !== 'true';
+    soundBtn.setAttribute('aria-pressed', String(on));
+    soundBtn.textContent = on ? 'Sound: on' : 'Sound: off';
+    if (!on) { await audio.close(); audio = null; }
+  } catch (err) { soundBtn.textContent = 'Sound unavailable'; }
+});
+markBtn.addEventListener('click', () => {
+  const m = markerEl();
+  if (!m) return;
+  const on = !m.classList.contains('show');
+  m.classList.toggle('show', on);
+  m.textContent = on ? 'redacted marker' : '';
+  markBtn.setAttribute('aria-pressed', String(on));
+  markBtn.textContent = on ? 'Hide marker' : 'Show marker';
+});
+}
+</script>
+</body>
+</html>

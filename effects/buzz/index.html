@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DreamKit Phone Buzz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet dread; the story reaches out of the page.
+   IDEA: the character's phone buzzes and the reader's page buzzes with it. A message notification slides down over the story, then a second one stacks on top, as if it arrived on the reader's own screen.
+   PICTURE: the page shaking in short phone-like bursts, with dark glass notifications over it.
+   COLOUR and TYPE: cool off-white page and ink; near-black glass notifications with a green message icon; Source Serif story, Inter for the phone UI, Space Grotesk titles.
+   LAYOUT: one centred book stage, controls under it, a short how-it-works band. */
+:root{color-scheme:light dark;--bg:light-dark(#e6e7ea,#08090b);--ink:light-dark(#1a1d22,#e9ecf0);--muted:light-dark(#5f6670,#a1a9b3);--accent:#2f6fe0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+button{font:inherit;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{max-width:760px;margin:0 auto;padding-bottom:0}
+.top h1{font:700 clamp(28px,4.8vw,42px)/1.08 'Space Grotesk',sans-serif;margin:0 0 10px;text-wrap:balance}
+.top p{margin:0;color:var(--muted);max-width:60ch}
+.sample{font-size:13px;color:var(--muted);margin-top:6px}
+
+.wrap{max-width:760px;margin:0 auto;padding-top:20px}
+.stage{position:relative;height:clamp(460px,70vh,620px);border-radius:3px;overflow:hidden;background:#e9e9e4}
+.page{position:absolute;inset:0;z-index:1;overflow-y:auto;color:#23262b;padding:clamp(26px,6vw,64px) clamp(22px,7vw,72px) 46vh;background:linear-gradient(180deg,#f4f4f1,#e9e9e4)}
+.page .ch{font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.1em;color:#7d8189;margin:0 0 18px}
+.page h2{font:700 clamp(26px,4.4vw,34px)/1.1 'Space Grotesk',sans-serif;margin:0 0 22px}
+.page p{font:18px/1.7 'Source Serif 4',Georgia,serif;margin:0 0 1.1em;max-width:62ch}
+.page p.big{font-style:italic}
+.fx{display:inline-block;width:1px;height:1em;vertical-align:middle}
+.fx.show{width:auto;height:auto;font:600 11.5px/1 Inter,sans-serif;font-style:normal;color:var(--accent);border:1px dashed var(--accent);border-radius:4px;padding:3px 6px;margin-left:6px}
+.dim{position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.35),transparent 45%);opacity:0}
+
+/* notifications */
+.tray{position:absolute;z-index:3;left:10px;right:10px;top:10px;height:0;pointer-events:none}
+.note{position:absolute;left:0;right:0;top:0;margin:0 auto;max-width:420px;border-radius:20px;padding:12px 14px 13px;
+  background:rgba(28,29,33,.84);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);
+  color:#f2f3f5;box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 0 0 .5px rgba(255,255,255,.12);font:14px/1.35 Inter,sans-serif;transform:translateY(-140%)}
+.note .row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.note .ico{width:22px;height:22px;border-radius:6px;background:linear-gradient(180deg,#4fe06a,#1fb34a);display:grid;place-items:center;flex:none}
+.note .ico svg{width:14px;height:14px}
+.note .app{font:600 11.5px/1 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#a9adb5;flex:1}
+.note .when{font-size:12px;color:#a9adb5}
+.note .from{font-weight:700;margin-bottom:2px}
+.note .body{color:#e4e6ea}
+.pill{position:absolute;left:50%;top:10px;translate:-50% 0;z-index:4;display:flex;align-items:center;gap:8px;padding:7px 14px 7px 8px;border-radius:999px;
+  background:rgba(28,29,33,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#f2f3f5;font:600 13px/1 Inter,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.3);opacity:0;white-space:nowrap}
+.pill .ico{width:20px;height:20px;border-radius:6px;background:linear-gradient(180deg,#4fe06a,#1fb34a);display:grid;place-items:center}
+.pill .ico svg{width:12px;height:12px}
+.pill b{color:#4fe06a;font-weight:700}
+
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.controls .primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.status{font-size:14px;color:var(--muted);margin-left:auto}
+@media(max-width:600px){.status{margin-left:0;width:100%}}
+
+.how{max-width:760px;margin:0 auto;padding-top:8px}
+.how h2{font:700 22px/1.2 'Space Grotesk',sans-serif;margin:0 0 12px}
+.how ol{margin:0 0 18px;padding-left:1.2em}
+.how li{margin-bottom:8px}
+pre.code{overflow-x:auto;background:light-dark(#fff,#111317);border:1px solid light-dark(#d6dae0,#262a31);border-radius:8px;padding:14px 16px;font:13.5px/1.6 ui-monospace,Menlo,monospace;margin:0}
+</style>
+</head>
+<body>
+
+<header class="band top">
+  <h1>The page buzzes and a message slides in</h1>
+  <p>Scroll through the story. When the character's phone goes off, the reader's page buzzes in short bursts like a phone on a table, and a message notification slides down over the story. A second one stacks on top, then they tuck away into a small reminder at the top.</p>
+  <p class="sample">Sample story text for the demo.</p>
+</header>
+
+<main class="band wrap">
+  <div class="stage" id="stage">
+    <article class="page" id="page" tabindex="0" aria-label="Story page, scroll to read">
+      <p class="ch">CHAPTER 4</p>
+      <h2>Number Unknown</h2>
+      <p>The new apartment was on the eleventh floor, which was the whole point. Nobody walks up eleven floors to look in your window.</p>
+      <p>Nora had changed her number the same week. New carrier, new phone, a number she had given to exactly three people: her sister, her lawyer, and the woman at the leasing office.</p>
+      <p>She ate dinner standing up at the counter, the way she always did now. The phone lay face down beside the sink. The only light in the place was the lamp in the hall.</p>
+      <p>At ten past eleven she rinsed her plate, dried her hands, and reached to switch the lamp off.</p>
+      <p class="big">That was when the phone began to buzz against the counter.<span class="fx" id="buzz-marker" data-effect="phone-buzz" data-sender="Unknown" data-effect-text="You left the hall light on.|Don't turn it off. I like being able to see you."></span></p>
+      <p>Nobody had this number. Nobody who would say that.</p>
+      <p>She did not turn around to look at the window. She did not need to. She already knew it was eleven floors up, and she already knew that it was dark out there, and that she was the only lit thing in it.</p>
+    </article>
+    <div class="dim" id="dim"></div>
+    <div class="tray" id="tray"></div>
+    <div class="pill" id="pill"><span class="ico"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.4 1.3 4.6 3.4 6.1-.2 1.5-.9 2.8-2 3.8 2.1 0 4-.7 5.4-1.8 1 .2 2.1.4 3.2.4 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg></span><span id="pillText"></span></div>
+  </div>
+
+  <div class="controls">
+    <button class="primary" id="jump" type="button">Scroll to the buzz</button>
+    <button id="replay" type="button">Replay</button>
+    <button id="sound" type="button" aria-pressed="false">Sound: off</button>
+    <button id="mark" type="button" aria-pressed="false">Show marker</button>
+    <span class="status" id="status" role="status">Waiting for the reader to reach the marked line</span>
+  </div>
+</main>
+
+<section class="band how">
+  <h2>How it works</h2>
+  <ol>
+    <li><strong>Marker.</strong> An invisible tag sits on the line where the phone goes off. It carries the sender and the messages.</li>
+    <li><strong>Buzz.</strong> The page shakes in two short bursts, the pattern a phone makes on a hard counter. If the reader's own phone supports vibration and sound is on, it vibrates too.</li>
+    <li><strong>First message.</strong> A dark glass notification slides down from the top of the screen with the first message.</li>
+    <li><strong>Second message.</strong> Another buzz, and a second notification lands on top, pushing the first one back.</li>
+    <li><strong>Tuck away.</strong> After a few seconds both fold up into a small "2 new messages" reminder at the top, so the reader can carry on.</li>
+  </ol>
+  <pre class="code"><code>&lt;p&gt;…the phone began to buzz against the counter.&lt;span data-effect="phone-buzz"
+   data-sender="Unknown" data-effect-text="You left the hall light on.|Don't turn it off…"&gt;&lt;/span&gt;&lt;/p&gt;</code></pre>
+</section>
+
+<script>
+{
+const stage = document.getElementById('stage');
+const page = document.getElementById('page');
+const dim = document.getElementById('dim'), tray = document.getElementById('tray');
+const pill = document.getElementById('pill'), pillText = document.getElementById('pillText');
+const status = document.getElementById('status');
+const soundBtn = document.getElementById('sound'), markBtn = document.getElementById('mark');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const markerEl = () => document.getElementById('buzz-marker');
+const ICON = '<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.4 1.3 4.6 3.4 6.1-.2 1.5-.9 2.8-2 3.8 2.1 0 4-.7 5.4-1.8 1 .2 2.1.4 3.2.4 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg>';
+let fired = false, audio = null, anims = [], timers = [], notes = [];
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+
+// one burst of buzzing: the whole page rattles in tiny fast steps
+function burst(ms) {
+  const n = Math.round(ms / 24), frames = [];
+  for (let i = 0; i < n; i++) frames.push({ transform: `translate(${(i % 2 ? 2.4 : -2.4) * (Math.random() * .5 + .75)}px,${(Math.random() - .5) * 1.4}px) rotate(${(i % 2 ? .12 : -.12)}deg)` });
+  frames.push({ transform: 'none' });
+  anims.push(page.animate(frames, { duration: ms, easing: 'linear' }));
+  hum(ms / 1000);
+}
+function buzz(pattern) {
+  let t = 0;
+  pattern.forEach((len, i) => { if (i % 2 === 0) later(() => burst(len), t); t += len; });
+  if (audio && navigator.vibrate) { try { navigator.vibrate(pattern); } catch (e) {} }
+}
+
+// sound: a phone motor rattling against a hard counter
+function hum(sec) {
+  if (!audio) return;
+  const t = audio.currentTime, o = audio.createOscillator(), am = audio.createOscillator(), amg = audio.createGain(), g = audio.createGain(), lp = audio.createBiquadFilter();
+  o.type = 'square'; o.frequency.value = 170; am.frequency.value = 38; amg.gain.value = .045;
+  lp.type = 'lowpass'; lp.frequency.value = 900;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.06, t + .02); g.gain.setValueAtTime(.06, t + sec - .03); g.gain.linearRampToValueAtTime(0, t + sec);
+  am.connect(amg).connect(g.gain);
+  o.connect(lp).connect(g).connect(audio.destination); o.start(t); am.start(t); o.stop(t + sec); am.stop(t + sec);
+}
+
+function makeNote(sender, text) {
+  const n = document.createElement('div'); n.className = 'note';
+  n.setAttribute('role', 'status');
+  n.innerHTML = `<div class="row"><span class="ico">${ICON}</span><span class="app">Messages</span><span class="when">now</span></div><div class="from"></div><div class="body"></div>`;
+  n.querySelector('.from').textContent = sender;
+  n.querySelector('.body').textContent = text;
+  tray.appendChild(n);
+  return n;
+}
+function slideIn(n) {
+  anims.push(n.animate([{ transform: 'translateY(-140%)' }, { transform: 'translateY(6px)', offset: .7 }, { transform: 'translateY(0)' }], { duration: 520, easing: 'cubic-bezier(.2,.9,.25,1)', fill: 'forwards' }));
+}
+
+function play() {
+  if (fired) return;
+  fired = true;
+  const m = markerEl();
+  const sender = m.dataset.sender || 'Unknown';
+  const msgs = (m.dataset.effectText || '').split('|').filter(Boolean);
+  if (reduce) {
+    msgs.forEach(t => { const n = makeNote(sender, t); n.style.transform = 'none'; notes.push(n); });
+    notes.slice(0, -1).forEach(n => n.style.display = 'none');
+    status.textContent = 'New message'; return;
+  }
+
+  status.textContent = 'Buzzing';
+  buzz([380, 160, 380]);
+  anims.push(dim.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, fill: 'forwards' }));
+
+  // first message
+  later(() => {
+    if (!fired || !msgs[0]) return;
+    const n = makeNote(sender, msgs[0]); notes.push(n); slideIn(n);
+    status.textContent = 'Message from ' + sender;
+  }, 650);
+
+  // each later message: another buzz, the new one lands on top and the older ones step back
+  msgs.slice(1).forEach((text, i) => {
+    later(() => {
+      if (!fired) return;
+      buzz([380]);
+      const older = notes.slice();
+      older.forEach((o, k) => {
+        const depth = older.length - k;
+        anims.push(o.animate([{ transform: `translateY(${(depth - 1) * 10}px) scale(${1 - (depth - 1) * .05})`, opacity: 1 }, { transform: `translateY(${depth * 10}px) scale(${1 - depth * .05})`, opacity: Math.max(.35, 1 - depth * .3) }], { duration: 320, easing: 'ease-out', fill: 'forwards' }));
+        o.style.zIndex = 1;
+      });
+      const n = makeNote(sender, text); n.style.zIndex = 2; notes.push(n); slideIn(n);
+    }, 3400 + i * 2600);
+  });
+
+  // fold away into a reminder at the top
+  const end = (msgs.length > 1 ? 3400 + (msgs.length - 2) * 2600 : 650) + 3200;
+  later(() => {
+    if (!fired) return;
+    notes.forEach(n => anims.push(n.animate([{ transform: getComputedStyle(n).transform, opacity: getComputedStyle(n).opacity }, { transform: 'translateY(-150%) scale(.8)', opacity: 0 }], { duration: 420, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' })));
+    anims.push(dim.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 600, fill: 'forwards' }));
+    pillText.innerHTML = `<b>${msgs.length}</b> new message${msgs.length > 1 ? 's' : ''} · `;
+    pillText.append(sender);
+    later(() => anims.push(pill.animate([{ opacity: 0, transform: 'translateY(-14px) scale(.8)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.9,.25,1.2)', fill: 'forwards' })), 260);
+    status.textContent = 'Keep reading';
+  }, end);
+}
+
+function reset() {
+  fired = false;
+  timers.forEach(clearTimeout); timers = [];
+  anims.forEach(a => a.cancel()); anims = [];
+  tray.innerHTML = ''; notes = [];
+  if (navigator.vibrate) { try { navigator.vibrate(0); } catch (e) {} }
+  page.scrollTop = 0;
+  io.disconnect(); const m = markerEl(); if (m) io.observe(m);
+  status.textContent = 'Waiting for the reader to reach the marked line';
+}
+
+const io = new IntersectionObserver(entries => {
+  for (const e of entries) if (e.isIntersecting) play();
+}, { root: page, rootMargin: '0px 0px -35% 0px', threshold: 1 });
+io.observe(markerEl());
+
+document.getElementById('jump').addEventListener('click', () => {
+  if (fired) reset();
+  const m = markerEl();
+  const top = m.getBoundingClientRect().top - page.getBoundingClientRect().top + page.scrollTop;
+  page.scrollTo({ top: top - page.clientHeight * .5, behavior: reduce ? 'auto' : 'smooth' });
+  later(() => { if (!fired) play(); }, 1100);
+});
+document.getElementById('replay').addEventListener('click', reset);
+soundBtn.addEventListener('click', async () => {
+  try {
+    if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') await audio.resume();
+    const on = soundBtn.getAttribute('aria-pressed') !== 'true';
+    soundBtn.setAttribute('aria-pressed', String(on));
+    soundBtn.textContent = on ? 'Sound: on' : 'Sound: off';
+    if (!on) { await audio.close(); audio = null; }
+  } catch (err) { soundBtn.textContent = 'Sound unavailable'; }
+});
+markBtn.addEventListener('click', () => {
+  const m = markerEl();
+  if (!m) return;
+  const on = !m.classList.contains('show');
+  m.classList.toggle('show', on);
+  m.textContent = on ? 'phone-buzz marker' : '';
+  markBtn.setAttribute('aria-pressed', String(on));
+  markBtn.textContent = on ? 'Hide marker' : 'Show marker';
+});
+}
+</script>
+</body>
+</html>

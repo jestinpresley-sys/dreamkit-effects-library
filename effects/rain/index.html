@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DreamKit Rain on Glass</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=EB+Garamond:ital,wght@0,400;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet heartbreak; cold light, slow water.
+   IDEA: the page becomes a rainy window: drops gather, run and merge, the glass fogs, and two words are written in it with a fingertip.
+   PICTURE: the page itself, large, behind wet glass.
+   COLOUR and TYPE: ivory paper gone blue-grey, water highlights, ink brown-black; Cormorant for titles, EB Garamond for story, Inter for UI.
+   LAYOUT: one centred book stage, controls under it, a short how-it-works band. */
+:root{color-scheme:light dark;--bg:light-dark(#e4e6ea,#0b0d10);--ink:light-dark(#1d2228,#e8ecf0);--muted:light-dark(#5f6670,#a2abb5);--accent:#3c5266}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+button{font:inherit;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{max-width:760px;margin:0 auto;padding-bottom:0}
+.top h1{font:600 clamp(32px,5.4vw,48px)/1.02 'Cormorant Garamond',Georgia,serif;margin:0 0 8px;text-wrap:balance}
+.top p{margin:0;color:var(--muted);max-width:60ch}
+.sample{font-size:13px;color:var(--muted);margin-top:6px}
+</style>
+<header class="band top">
+  <h1>The rain builds as you read</h1>
+  <p>Scroll through the story. The further you read, the harder it rains on the page: a few drops at first, then steady rain, then the glass starts to fog. At the marked line it becomes a downpour, and two words are written in the fog with a fingertip.</p>
+  <p class="sample">Sample story text for the demo.</p>
+</header>
+
+<style>
+.wrap{max-width:760px;margin:0 auto;padding-top:20px}
+.stage{position:relative;height:clamp(460px,70vh,620px);border-radius:3px;overflow:hidden;background:#0b0d10}
+.page{position:absolute;inset:0;z-index:1;background:radial-gradient(120% 90% at 50% 35%,#f7f2ea 0%,#ece4d8 70%,#dccfbe 100%);color:#2a1f1a;overflow-y:auto;box-shadow:inset 0 0 80px rgba(90,70,50,.18);padding:clamp(26px,6vw,64px) clamp(22px,7vw,72px) 46vh}
+.page .ch{font:500 13px/1 Inter,sans-serif;color:#7f7368;margin:0 0 18px}
+.page h2{font:600 clamp(28px,4.6vw,38px)/1.08 'Cormorant Garamond',Georgia,serif;margin:0 0 22px}
+.page p{font:18.5px/1.7 'EB Garamond',Georgia,serif;margin:0 0 1.1em;max-width:62ch}
+.page p.big{font-style:italic;font-size:21px}
+.fx{display:inline-block;width:1px;height:1em;vertical-align:middle}
+.fx.show{width:auto;height:auto;font:600 11.5px/1 Inter,sans-serif;font-style:normal;color:var(--accent);border:1px dashed var(--accent);border-radius:4px;padding:3px 6px;margin-left:6px}
+.cold{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;background:linear-gradient(180deg,#5d7088 0%,#8597ab 45%,#4c5d72 100%);mix-blend-mode:multiply}
+.fog{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;-webkit-backdrop-filter:blur(2.6px) brightness(1.08);backdrop-filter:blur(2.6px) brightness(1.08);background:rgba(170,185,200,.16);-webkit-mask-size:100% 100%;mask-size:100% 100%}
+canvas.rain{position:absolute;inset:0;z-index:4;width:100%;height:100%;pointer-events:none}
+.flash{position:absolute;inset:0;z-index:5;background:#dfe8f2;opacity:0;pointer-events:none;mix-blend-mode:screen}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.controls .primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.status{font-size:14px;color:var(--muted);margin-left:auto}
+@media(max-width:600px){.status{margin-left:0;width:100%}}
+</style>
+<main class="band wrap">
+  <div class="stage" id="stage">
+    <article class="page" id="page" tabindex="0" aria-label="Story page, scroll to read">
+      <p class="ch">Chapter 12</p>
+      <h2>The Window Seat</h2>
+      <p>It had been threatening to rain all afternoon. The air in the café was close and warm, and the windows had started to sweat at the corners.</p>
+      <p>She saw him before he saw her. He was standing outside with his collar up, looking at his phone, not coming in. She knew then.</p>
+      <p>They took the table by the window because it was the one they always took. Neither of them ordered. The waiter stopped asking.</p>
+      <p>He said it plainly, the way he said everything that mattered. The job was in Lisbon. He had already said yes.</p>
+      <p>She looked at the street so she would not have to look at him. The sky had gone the color of old pewter. People were walking faster.</p>
+      <p>She had a hundred things to say and none of them would fit in the time they had left.</p>
+      <p class="big">Then the rain came down hard against the glass, and she wrote two words in the fog between them.<span class="fx" id="rain-marker" data-effect="rain"></span></p>
+      <p>He read them backwards, from the other side, and did not wipe them away.</p>
+      <p>Neither of them moved for a long time. The rain kept on, as if it had decided to stay.</p>
+    </article>
+    <div class="cold" id="cold"></div>
+    <div class="fog" id="fog"></div>
+    <canvas class="rain" id="rain" aria-hidden="true"></canvas>
+    <div class="flash" id="flash"></div>
+  </div>
+
+  <div class="controls">
+    <button class="primary" id="jump" type="button">Scroll through the story</button>
+    <button id="replay" type="button">Replay</button>
+    <button id="sound" type="button" aria-pressed="false">Sound: off</button>
+    <button id="mark" type="button" aria-pressed="false">Show marker</button>
+    <span class="status" id="status" role="status">Waiting for the reader to reach the marked line</span>
+  </div>
+</main>
+
+<style>
+.how{max-width:760px;margin:0 auto;padding-top:8px}
+.how h2{font:600 26px/1.2 'Cormorant Garamond',Georgia,serif;margin:0 0 12px}
+.how ol{margin:0 0 18px;padding-left:1.2em}
+.how li{margin-bottom:8px}
+pre{overflow-x:auto;background:light-dark(#fff,#12161b);border:1px solid light-dark(#d5dae0,#26303a);border-radius:8px;padding:14px 16px;font:13.5px/1.6 ui-monospace,Menlo,monospace;margin:0}
+</style>
+<section class="band how">
+  <h2>How it works</h2>
+  <ol>
+    <li><strong>Tied to scrolling.</strong> The rain follows how far the reader has read. Scrolling down makes it heavier, and scrolling back up eases it off.</li>
+    <li><strong>Building.</strong> A few drops at first, then steady rain. The light cools to blue-grey and the glass begins to fog as the scene gets closer.</li>
+    <li><strong>Marker.</strong> An invisible tag on the key line sets off the downpour: sheets of rain outside, heavy drops running down everywhere, the glass fully fogged.</li>
+    <li><strong>Two words.</strong> A fingertip writes "don't go" in the fog, drops run from the letters, and distant lightning flickers twice.</li>
+  </ol>
+  <pre><code>&lt;p&gt;…she wrote two words in the fog between them.&lt;span data-effect="rain"&gt;&lt;/span&gt;&lt;/p&gt;</code></pre>
+</section>
+
+<script>
+{
+const stage = document.getElementById('stage');
+const page = document.getElementById('page');
+const marker = document.getElementById('rain-marker');
+const cold = document.getElementById('cold');
+const fog = document.getElementById('fog');
+const flash = document.getElementById('flash');
+const canvas = document.getElementById('rain');
+const ctx = canvas.getContext('2d');
+const status = document.getElementById('status');
+const soundBtn = document.getElementById('sound');
+const markBtn = document.getElementById('mark');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const WORDS = "don't go";
+let fired = false, audio = null, anims = [], timers = [], raf = 0, t0 = 0, last = 0, rate = 0;
+let drops = [], splashes = [], W = 0, H = 0, dpr = 1, rainNodes = [];
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+const size = () => {
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = stage.clientWidth; H = stage.clientHeight;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+};
+const ro = new ResizeObserver(size);
+ro.observe(stage);
+size();
+
+// a water drop seen on glass: dark lower rim, light upper edge, a bright pinpoint
+function drawDrop(d) {
+  const r = d.r, ry = d.run ? r * 1.3 : r;
+  ctx.save();
+  ctx.translate(d.x, d.y);
+  // body: the drop bends light, so it reads darker at the top and bright along the bottom
+  const g = ctx.createLinearGradient(0, -ry, 0, ry);
+  g.addColorStop(0, 'rgba(18,26,38,.62)');
+  g.addColorStop(.45, 'rgba(70,88,108,.30)');
+  g.addColorStop(.8, 'rgba(225,235,245,.45)');
+  g.addColorStop(1, 'rgba(255,255,255,.7)');
+  ctx.beginPath(); ctx.ellipse(0, 0, r, ry, 0, 0, Math.PI * 2);
+  ctx.fillStyle = g; ctx.fill();
+  ctx.lineWidth = Math.max(.6, r * .12); ctx.strokeStyle = 'rgba(12,18,28,.45)'; ctx.stroke();
+  if (r > 1.6) {
+    ctx.beginPath(); ctx.ellipse(-r * .34, -ry * .42, r * .26, ry * .16, -.6, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.fill();
+  }
+  ctx.restore();
+  if (d.run && r > 3) {
+    // a thin wet streak above a running drop
+    ctx.beginPath(); ctx.moveTo(d.x, d.y - ry); ctx.lineTo(d.x - Math.sin(d.wob) * 1.5, d.y - ry - Math.min(60, d.vy * .25));
+    ctx.strokeStyle = 'rgba(230,238,248,.18)'; ctx.lineWidth = r * .9; ctx.lineCap = 'round'; ctx.stroke();
+  }
+}
+
+function spawn(x, y, r, run) {
+  drops.push({ x, y, r, run: !!run, vy: 0, wob: rnd(0, 6), trail: 0, gap: rnd(8, 20) });
+}
+
+function frame(now) {
+  const el = (now - t0) / 1000, dt = Math.min(.05, (now - (last || now)) / 1000);
+  last = now;
+  // new drops hitting the glass
+  const n = rate * dt + (Math.random() < (rate * dt) % 1 ? 1 : 0);
+  for (let i = 0; i < Math.floor(n); i++) {
+    const q = Math.random(), r = q < .06 ? rnd(5, 8) : q < .3 ? rnd(2.6, 5) : rnd(1, 2.6), x = rnd(0, W), y = rnd(0, H);
+    spawn(x, y, r);
+    if (r > 3 && splashes.length < 60) splashes.push({ x, y, r: r, life: 0 });
+    if (Math.random() < .25) tick();
+  }
+  // runners fall, swallow drops in their path and leave beads behind
+  for (const d of drops) {
+    if (!d.run && d.r > 5.6 && Math.random() < .03) d.run = true;
+    if (!d.run) continue;
+    d.vy = Math.min(220, d.vy + (40 + d.r * 18) * dt * (Math.random() < .08 ? .1 : 1));
+    d.y += d.vy * dt;
+    d.wob += dt * 3;
+    d.x += Math.sin(d.wob) * .6 + rnd(-.5, .5);
+    d.trail += d.vy * dt;
+    if (d.trail > d.gap) { d.trail = 0; d.gap = rnd(8, 22); if (Math.random() < .55) spawn(d.x + rnd(-2.5, 2.5), d.y - d.r * 1.7 + rnd(-3, 3), rnd(.9, 2.2)); d.r = Math.max(3.2, d.r - .05); }
+  }
+  for (const d of drops) {
+    if (!d.run || d.dead) continue;
+    for (const o of drops) {
+      if (o === d || o.dead || o.run) continue;
+      const dx = o.x - d.x, dy = o.y - d.y;
+      if (dx * dx + dy * dy < (d.r + o.r) * (d.r + o.r) && dy > -d.r * 2) { o.dead = true; d.r = Math.min(12, Math.sqrt(d.r * d.r + o.r * o.r * .7)); }
+    }
+  }
+  if (drops.length > 520) drops.splice(0, drops.length - 520);
+  drops = drops.filter(d => !d.dead && d.y < H + 20);
+  ctx.clearRect(0, 0, W, H);
+  if (rate > 60) {
+    // sheets of rain falling outside, behind the glass
+    const n2 = Math.round((rate - 60) * .9);
+    ctx.strokeStyle = 'rgba(225,232,240,.16)'; ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let i = 0; i < n2; i++) { const x = Math.random() * (W + 80), y = Math.random() * H, l = rnd(18, 40); ctx.moveTo(x, y); ctx.lineTo(x - l * .22, y + l); }
+    ctx.stroke();
+  }
+  for (const s of splashes) {
+    s.life += dt;
+    const k = s.life / .28;
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r * (1 + k * 2.4), 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(230,238,246,${(.5 * (1 - k)).toFixed(3)})`; ctx.lineWidth = 1; ctx.stroke();
+  }
+  splashes = splashes.filter(s => s.life < .28);
+  for (const d of drops) drawDrop(d);
+  raf = requestAnimationFrame(frame);
+}
+
+// writing in the fog: the fog is masked out wherever the fingertip has passed
+function writeInFog(dur) {
+  const fs = Math.min(W * .18, 120), y = H * .74;
+  const s0 = performance.now();
+  const step = () => {
+    const k = Math.min(1, (performance.now() - s0) / dur);
+    const svgMask = `<svg xmlns='http://www.w3.org/2000/svg' width='${W}' height='${H}' viewBox='0 0 ${W} ${H}'><defs><clipPath id='c'><rect x='0' y='0' width='${(W * .12 + k * W * .78).toFixed(1)}' height='${H}'/></clipPath><mask id='m'><rect width='${W}' height='${H}' fill='white'/><g clip-path='url(#c)'><text x='${(W / 2).toFixed(1)}' y='${y.toFixed(1)}' text-anchor='middle' font-family='Brush Script MT, Segoe Script, cursive' font-style='italic' font-size='${fs.toFixed(1)}' fill='none' stroke='black' stroke-width='${(fs * .13).toFixed(1)}' stroke-linecap='round' stroke-linejoin='round'>${WORDS.replace("'", '&#8217;')}</text></g></mask></defs><rect width='${W}' height='${H}' fill='black' mask='url(#m)'/></svg>`;
+    const url = `url("data:image/svg+xml;utf8,${encodeURIComponent(svgMask)}")`;
+    fog.style.webkitMaskImage = url; fog.style.maskImage = url;
+    if (k < 1 && finaleOn) requestAnimationFrame(step);
+    else if (finaleOn) {
+      // the writing starts to drip
+      for (let i = 0; i < 7; i++) { const x = W * (.2 + i * .1) + rnd(-12, 12); later(() => spawn(x, y + fs * .12, rnd(5.6, 7.5), true), i * 260 + rnd(0, 200)); }
+    }
+  };
+  step();
+}
+
+// sound
+function rainSound(vol) {
+  if (!audio) return;
+  const t = audio.currentTime, rate2 = audio.sampleRate, len = rate2 * 4, buf = audio.createBuffer(1, len, rate2), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (Math.random() < .004 ? 2.5 : .35);
+  const src = audio.createBufferSource(); src.buffer = buf; src.loop = true;
+  const bp = audio.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2400; bp.Q.value = .5;
+  const g = audio.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 1.5);
+  src.connect(bp).connect(g).connect(audio.destination); src.start(t);
+  rainNodes.push(src); rainGain = g;
+}
+function tick() {
+  if (!audio || Math.random() < .6) return;
+  const t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain(), f = rnd(1800, 4200);
+  o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * .6, t + .03);
+  g.gain.setValueAtTime(.025, t); g.gain.exponentialRampToValueAtTime(.0005, t + .04);
+  o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .05);
+}
+function pad(at, dur) {
+  if (!audio) return;
+  const t = audio.currentTime + at, lp = audio.createBiquadFilter(), g = audio.createGain();
+  lp.type = 'lowpass'; lp.frequency.value = 900;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.09, t + 2.5); g.gain.linearRampToValueAtTime(0, t + dur);
+  lp.connect(g).connect(audio.destination);
+  [110, 164.8, 220, 261.6, 329.6, 493.9].forEach(f => [-5, 5].forEach(c => { const o = audio.createOscillator(); o.type = 'triangle'; o.frequency.value = f; o.detune.value = c; o.connect(lp); o.start(t); o.stop(t + dur); }));
+}
+function thunder(at) {
+  if (!audio) return;
+  const t = audio.currentTime + at, len = audio.sampleRate * 3, buf = audio.createBuffer(1, len, audio.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  const src = audio.createBufferSource(); src.buffer = buf;
+  const lp = audio.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 120;
+  const g = audio.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.5, t + .4); g.gain.exponentialRampToValueAtTime(.001, t + 3);
+  src.connect(lp).connect(g).connect(audio.destination); src.start(t);
+}
+
+// how far the reader has got, from the top of the story to the marked line
+let finaleOn = false, built = false, cur = 0, outside = [];
+function progress() {
+  const end = marker.offsetTop - page.clientHeight * .45;
+  return Math.max(0, Math.min(1, page.scrollTop / Math.max(1, end)));
+}
+function applyScroll() {
+  if (finaleOn) return;
+  const p = progress();
+  rate = p < .04 ? 0 : 2 + p ** 1.5 * 55;
+  cold.style.opacity = (p * .55).toFixed(3);
+  fog.style.opacity = Math.max(0, (p - .55) / .45 * .55).toFixed(3);
+  if (rainGain) rainGain.gain.setTargetAtTime(.01 + p * .12, audio.currentTime, .4);
+  status.textContent = p < .04 ? 'Dry, for now. Scroll down to read on' : p < .4 ? 'A few drops on the glass' : p < .8 ? 'The rain is picking up' : 'The glass is starting to fog';
+  if (p >= 1) finale();
+}
+
+function finale() {
+  finaleOn = true;
+  status.textContent = 'A downpour';
+  rate = 150;
+  if (rainGain) rainGain.gain.setTargetAtTime(.24, audio.currentTime, .6);
+  anims.push(cold.animate([{ opacity: cold.style.opacity || 0 }, { opacity: .75 }], { duration: 1200, fill: 'forwards' }));
+  anims.push(fog.animate([{ opacity: fog.style.opacity || 0 }, { opacity: 1 }], { duration: 1800, easing: 'ease-in-out', fill: 'forwards' }));
+  for (let i = 0; i < 14; i++) later(() => spawn(rnd(0, W), rnd(-10, H * .3), rnd(5.8, 8.5), true), i * 160);
+  pad(.2, 14);
+  later(() => { rate = 110; status.textContent = 'Two words in the fog'; writeInFog(1900); }, 1400);
+  const strike = (at, big) => later(() => {
+    anims.push(flash.animate([{ opacity: 0 }, { opacity: big ? .55 : .35 }, { opacity: .05 }, { opacity: big ? .4 : .2 }, { opacity: 0 }], { duration: 650, easing: 'steps(1, end)' }));
+    thunder(big ? .4 : .9);
+  }, at);
+  strike(3600, false); strike(6800, true);
+}
+
+let rainGain = null;
+
+function reset() {
+  timers.forEach(clearTimeout); timers = [];
+  anims.forEach(a => a.cancel()); anims = [];
+  drops = []; splashes = []; rate = 0; finaleOn = false;
+  ctx.clearRect(0, 0, W, H);
+  fog.style.webkitMaskImage = ''; fog.style.maskImage = '';
+  page.scrollTop = 0;
+  applyScroll();
+}
+
+page.addEventListener('scroll', applyScroll);
+
+// a slow, even scroll through the story for showing it off
+document.getElementById('jump').addEventListener('click', () => {
+  reset();
+  const end = marker.offsetTop - page.clientHeight * .45 + 2, s0 = performance.now(), dur = reduce ? 1 : 8000;
+  const step = () => {
+    const k = Math.min(1, (performance.now() - s0) / dur);
+    page.scrollTop = end * (k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2) * .999 + (k >= 1 ? end * .001 : 0);
+    if (k < 1) requestAnimationFrame(step);
+  };
+  step();
+});
+document.getElementById('replay').addEventListener('click', reset);
+soundBtn.addEventListener('click', async () => {
+  try {
+    if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') await audio.resume();
+    const on = soundBtn.getAttribute('aria-pressed') !== 'true';
+    soundBtn.setAttribute('aria-pressed', String(on));
+    soundBtn.textContent = on ? 'Sound: on' : 'Sound: off';
+    if (!on) { await audio.close(); audio = null; rainNodes = []; rainGain = null; }
+    else { rainSound(finaleOn ? .24 : .01 + progress() * .12); if (finaleOn) pad(0, 10); }
+  } catch (err) { soundBtn.textContent = 'Sound unavailable'; }
+});
+markBtn.addEventListener('click', () => {
+  const on = !marker.classList.contains('show');
+  marker.classList.toggle('show', on);
+  marker.textContent = on ? 'rain marker' : '';
+  markBtn.setAttribute('aria-pressed', String(on));
+  markBtn.textContent = on ? 'Hide marker' : 'Show marker';
+});
+t0 = performance.now(); raf = requestAnimationFrame(frame);
+applyScroll();
+}
+</script>
+</body>
+</html>

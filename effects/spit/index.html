@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DreamKit Spit Take</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: slapstick; a perfectly timed mess.
+   IDEA: the character hears the news mid-sip and sprays coffee across the page. Drops fly in from the side and splat on the paper, the whole page jiggles from the hit, and the soaked words wobble, sag and run.
+   PICTURE: the page itself, splattered with coffee.
+   COLOUR and TYPE: clean morning page and ink; coffee browns; Source Serif story, Space Grotesk titles, Inter UI.
+   LAYOUT: one centred book stage, controls under it, a short how-it-works band. */
+:root{color-scheme:light dark;--bg:light-dark(#e8e5df,#0b0a09);--ink:light-dark(#1d1b18,#ecebe7);--muted:light-dark(#68625a,#a8a39b);--accent:#8b5a2b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+button{font:inherit;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{max-width:760px;margin:0 auto;padding-bottom:0}
+.top h1{font:700 clamp(28px,4.8vw,42px)/1.08 'Space Grotesk',sans-serif;margin:0 0 10px;text-wrap:balance}
+.top p{margin:0;color:var(--muted);max-width:60ch}
+.sample{font-size:13px;color:var(--muted);margin-top:6px}
+
+.wrap{max-width:760px;margin:0 auto;padding-top:20px}
+.stage{position:relative;height:clamp(460px,70vh,620px);border-radius:3px;overflow:hidden;background:#f6f3ec}
+.page{position:absolute;inset:0;z-index:1;overflow-y:auto;color:#23262b;padding:clamp(26px,6vw,64px) clamp(22px,7vw,72px) 46vh;background:linear-gradient(180deg,#fcfbf7,#f3efe5)}
+.page .ch{font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.1em;color:#7d8189;margin:0 0 18px}
+.page h2{font:700 clamp(26px,4.4vw,34px)/1.1 'Space Grotesk',sans-serif;margin:0 0 22px}
+.page p{font:18px/1.7 'Source Serif 4',Georgia,serif;margin:0 0 1.1em;max-width:62ch}
+.page p.big{color:#14110d}
+.w{display:inline-block;transform-origin:50% 0}
+.w.wet{color:#4a3320}
+.fx{display:inline-block;width:1px;height:1em;vertical-align:middle}
+.fx.show{width:auto;height:auto;font:600 11.5px/1 Inter,sans-serif;font-style:normal;color:var(--accent);border:1px dashed var(--accent);border-radius:4px;padding:3px 6px;margin-left:6px}
+
+canvas.splats{position:absolute;left:0;width:100%;z-index:2;pointer-events:none;mix-blend-mode:multiply}
+canvas.spray{position:absolute;inset:0;z-index:3;width:100%;height:100%;pointer-events:none}
+
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.controls .primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.status{font-size:14px;color:var(--muted);margin-left:auto}
+@media(max-width:600px){.status{margin-left:0;width:100%}}
+
+.how{max-width:760px;margin:0 auto;padding-top:8px}
+.how h2{font:700 22px/1.2 'Space Grotesk',sans-serif;margin:0 0 12px}
+.how ol{margin:0 0 18px;padding-left:1.2em}
+.how li{margin-bottom:8px}
+pre.code{overflow-x:auto;background:light-dark(#fff,#111317);border:1px solid light-dark(#d6dae0,#262a31);border-radius:8px;padding:14px 16px;font:13.5px/1.6 ui-monospace,Menlo,monospace;margin:0}
+</style>
+</head>
+<body>
+
+<header class="band top">
+  <h1>A spit take splashes the page</h1>
+  <p>Scroll through the story. At the marked line, coffee sprays in from the side and splats across the page. The page jiggles from the hit, and the soaked words wobble, sag and run while drips crawl down the paper.</p>
+  <p class="sample">Sample story text for the demo.</p>
+</header>
+
+<main class="band wrap">
+  <div class="stage" id="stage">
+    <article class="page" id="page" tabindex="0" aria-label="Story page, scroll to read">
+      <p class="ch">CHAPTER 5 · SUNDAY BREAKFAST</p>
+      <h2>Big News</h2>
+      <p>I had practiced how to say it for three weeks. In the shower, in the car, once to the cat, who had not been supportive.</p>
+      <p>Dad was at the end of the table with the crossword folded in quarters and a mug of coffee the size of a flowerpot. Mom was buttering toast with great concentration, because she already knew, and she had promised to let me do this myself.</p>
+      <p>"Dad," I said. "I've quit the law firm."</p>
+      <p>He nodded slowly and lifted the mug. He was taking it well. He was taking it so well.</p>
+      <p class="big">"I'm going to be a professional clown."<span class="fx" id="spit-marker" data-effect="spit-take" data-from="left" data-color="coffee"></span></p>
+      <p>The coffee came out of him in a perfect, glittering arc. It hit the crossword. It hit the toast. A good amount of it hit Mom, who did not move a muscle, and kept buttering.</p>
+      <p>"A what," said Dad, from inside a napkin.</p>
+      <p>"I've been taking classes," I said. "I'm actually very good at falling down."</p>
+    </article>
+    <canvas class="spray" id="spray" aria-hidden="true"></canvas>
+  </div>
+
+  <div class="controls">
+    <button class="primary" id="jump" type="button">Scroll to the news</button>
+    <button id="replay" type="button">Replay</button>
+    <button id="sound" type="button" aria-pressed="false">Sound: off</button>
+    <button id="mark" type="button" aria-pressed="false">Show marker</button>
+    <span class="status" id="status" role="status">Waiting for the reader to reach the marked line</span>
+  </div>
+</main>
+
+<section class="band how">
+  <h2>How it works</h2>
+  <ol>
+    <li><strong>Marker.</strong> An invisible tag sits on the line that does it. It says which side the spray comes from.</li>
+    <li><strong>Spray.</strong> A burst of drops flies in from the edge in an arc, big drops and fine mist, each with a little streak behind it.</li>
+    <li><strong>Splat.</strong> Every drop lands as a coffee stain with a darker rim and tiny satellite spots, and the whole page jiggles like jelly from the hit.</li>
+    <li><strong>Soggy words.</strong> Words under a splat turn coffee-coloured, wobble from side to side, then sag downward and smear as if the ink is running.</li>
+    <li><strong>Drips.</strong> The bigger splats send slow drips down the page. The stains stay and scroll with the text.</li>
+  </ol>
+  <pre class="code"><code>&lt;p&gt;"I'm going to be a professional clown."&lt;span data-effect="spit-take"
+   data-from="left" data-color="coffee"&gt;&lt;/span&gt;&lt;/p&gt;</code></pre>
+</section>
+
+<script>
+{
+const stage = document.getElementById('stage');
+const page = document.getElementById('page');
+const spray = document.getElementById('spray'), pctx = spray.getContext('2d');
+const status = document.getElementById('status');
+const soundBtn = document.getElementById('sound'), markBtn = document.getElementById('mark');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const markerEl = () => document.getElementById('spit-marker');
+const COLORS = { coffee: [110, 68, 32], juice: [230, 140, 20], wine: [120, 20, 40], soda: [90, 50, 30] };
+let fired = false, audio = null, anims = [], timers = [], raf = 0, W = 0, H = 0, dpr = 1, drops = [], splats = [], drips = [], sc = null, sctx = null, st0 = 0, col = COLORS.coffee;
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+// every word in its own box so it can wobble and sag on its own
+(function wrap(el) {
+  [...el.childNodes].forEach(n => {
+    if (n.nodeType === 3) {
+      const frag = document.createDocumentFragment();
+      n.textContent.split(/(\s+)/).forEach(part => {
+        if (!part) return;
+        if (/^\s+$/.test(part)) frag.appendChild(document.createTextNode(part));
+        else { const s = document.createElement('span'); s.className = 'w'; s.textContent = part; frag.appendChild(s); }
+      });
+      n.replaceWith(frag);
+    } else if (n.nodeType === 1 && !n.classList.contains('fx')) wrap(n);
+  });
+})(page);
+const words = [...page.querySelectorAll('.w')];
+
+function size() {
+  W = stage.clientWidth; H = stage.clientHeight; dpr = Math.min(2, devicePixelRatio || 1);
+  spray.width = W * dpr; spray.height = H * dpr; pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+// a stain: an uneven blob with a darker rim and a few tiny spots around it
+function makeSplat(x, y, r, vx, vy) {
+  const pts = [], n = 18;
+  for (let i = 0; i < n; i++) pts.push(r * rnd(.75, 1.2));
+  const ang = Math.atan2(vy, vx);
+  const spots = Array.from({ length: Math.floor(rnd(2, 7)) }, () => { const a = ang + rnd(-.7, .7), d = r * rnd(1.4, 3.2); return [Math.cos(a) * d, Math.sin(a) * d, rnd(.8, 2.6)]; });
+  const s = { x, y: y + (page.scrollTop - st0), r, pts, ang, stretch: rnd(1.1, 1.5), spots, born: performance.now() };
+  splats.push(s);
+  if (r > 6 && Math.random() < .5) drips.push({ x: x + rnd(-r * .4, r * .4), y: s.y + r * .6, len: 0, max: rnd(25, 90), v: rnd(8, 18), w: Math.max(1.6, r * .22), delay: rnd(300, 1200), born: performance.now() });
+  soak(x, y, r);
+}
+function drawSplats(now) {
+  sctx.clearRect(0, 0, W, H);
+  const [r0, g0, b0] = col;
+  for (const s of splats) {
+    const grow = Math.min(1, (now - s.born) / 90);
+    sctx.save(); sctx.translate(s.x, s.y); sctx.rotate(s.ang); sctx.scale(s.stretch, 1);
+    sctx.beginPath();
+    // smooth blob: curve through the midpoints between the uneven rim points
+    const P = s.pts.map((rr, i) => { const a = i / s.pts.length * Math.PI * 2, R = rr * grow; return [Math.cos(a) * R, Math.sin(a) * R]; });
+    const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    const m0 = mid(P[P.length - 1], P[0]); sctx.moveTo(m0[0], m0[1]);
+    P.forEach((p, i) => { const q = mid(p, P[(i + 1) % P.length]); sctx.quadraticCurveTo(p[0], p[1], q[0], q[1]); });
+    sctx.closePath();
+    const g = sctx.createRadialGradient(0, 0, 0, 0, 0, s.r * 1.2);
+    g.addColorStop(0, `rgba(${r0},${g0},${b0},.36)`); g.addColorStop(.75, `rgba(${r0},${g0},${b0},.46)`); g.addColorStop(1, `rgba(${r0 * .7 | 0},${g0 * .7 | 0},${b0 * .7 | 0},.6)`);
+    sctx.fillStyle = g; sctx.fill();
+    sctx.strokeStyle = `rgba(${r0 * .6 | 0},${g0 * .6 | 0},${b0 * .6 | 0},.45)`; sctx.lineWidth = 1; sctx.stroke();
+    sctx.restore();
+    s.spots.forEach(([dx, dy, rr]) => { sctx.fillStyle = `rgba(${r0},${g0},${b0},.5)`; sctx.beginPath(); sctx.arc(s.x + dx * grow, s.y + dy * grow, rr, 0, Math.PI * 2); sctx.fill(); });
+  }
+  for (const d of drips) {
+    const t = (now - d.born - d.delay) / 1000;
+    if (t <= 0) continue;
+    d.len = Math.min(d.max, d.v * t * (1 - Math.min(.7, t / 12)));
+    const g = sctx.createLinearGradient(0, d.y, 0, d.y + d.len);
+    g.addColorStop(0, `rgba(${r0},${g0},${b0},.4)`); g.addColorStop(1, `rgba(${r0},${g0},${b0},.55)`);
+    sctx.strokeStyle = g; sctx.lineWidth = d.w; sctx.lineCap = 'round';
+    sctx.beginPath(); sctx.moveTo(d.x, d.y); sctx.lineTo(d.x + Math.sin(d.len * .05) * 1.2, d.y + d.len); sctx.stroke();
+    sctx.fillStyle = `rgba(${r0 * .8 | 0},${g0 * .8 | 0},${b0 * .8 | 0},.6)`;
+    sctx.beginPath(); sctx.ellipse(d.x + Math.sin(d.len * .05) * 1.2, d.y + d.len, d.w * .8, d.w * 1.1, 0, 0, Math.PI * 2); sctx.fill();
+  }
+}
+
+// words under a splat go soggy: wobble, then sag and smear
+const soaked = new Set();
+function soak(x, y, r) {
+  const sr = stage.getBoundingClientRect();
+  words.forEach(w => {
+    if (soaked.has(w)) return;
+    const b = w.getBoundingClientRect(), cx = b.left - sr.left + b.width / 2, cy = b.top - sr.top + b.height / 2;
+    if (Math.hypot(cx - x, (cy - y) * 1.3) > r + b.width * .35 + 6) return;
+    soaked.add(w);
+    w.classList.add('wet');
+    const sag = rnd(2, 6), stretch = rnd(1.08, 1.22), tilt = rnd(-3, 3);
+    anims.push(w.animate([
+      { transform: 'none', filter: 'none', textShadow: 'none' },
+      { transform: 'rotate(-6deg) scale(1.05,.95)', offset: .1 },
+      { transform: 'rotate(5deg) scale(.97,1.04)', offset: .22 },
+      { transform: 'rotate(-3deg)', offset: .34 },
+      { transform: 'rotate(2deg)', offset: .46 },
+      { transform: `translateY(${sag * .5}px) rotate(${tilt * .5}deg) scaleY(${(1 + stretch) / 2})`, filter: 'blur(.3px)', offset: .7 },
+      { transform: `translateY(${sag}px) rotate(${tilt}deg) scaleY(${stretch})`, filter: 'blur(.5px)', textShadow: `0 3px 1px rgba(${col.join(',')},.35), 0 8px 3px rgba(${col.join(',')},.2)` }
+    ], { duration: 2600, delay: rnd(0, 120), easing: 'ease-out', fill: 'forwards' }));
+  });
+}
+
+function frame(now) {
+  pctx.clearRect(0, 0, W, H);
+  const dt = 1 / 60;
+  drops = drops.filter(d => {
+    d.x += d.vx * dt; d.y += d.vy * dt; d.vy += 300 * dt; d.travel += Math.hypot(d.vx, d.vy) * dt;
+    if (d.travel >= d.dist) { makeSplat(d.x, d.y, d.r, d.vx, d.vy); pat(d.r); return false; }
+    const [r0, g0, b0] = col;
+    pctx.strokeStyle = `rgba(${r0},${g0},${b0},.55)`; pctx.lineWidth = d.r * .9; pctx.lineCap = 'round';
+    pctx.beginPath(); pctx.moveTo(d.x - d.vx * .03, d.y - d.vy * .03); pctx.lineTo(d.x, d.y); pctx.stroke();
+    return true;
+  });
+  drawSplats(now);
+  if (drops.length || drips.some(d => d.len < d.max) || now - t0 < 4000) raf = requestAnimationFrame(frame);
+  else { raf = 0; status.textContent = 'Keep reading'; }
+}
+let t0 = 0;
+
+// sound: the "pfft", then little pats as it lands
+function noiseBuf(sec, shape) { const n = Math.floor(audio.sampleRate * sec), b = audio.createBuffer(1, n, audio.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * shape(i / n); return b; }
+function pfft() {
+  if (!audio) return;
+  const t = audio.currentTime, n = audio.createBufferSource(), bp = audio.createBiquadFilter(), g = audio.createGain();
+  n.buffer = noiseBuf(.5, x => Math.pow(1 - x, 1.5) * (x < .05 ? x / .05 : 1)); bp.type = 'bandpass'; bp.Q.value = .8; bp.frequency.setValueAtTime(2500, t); bp.frequency.exponentialRampToValueAtTime(900, t + .4);
+  g.gain.value = .6; n.connect(bp).connect(g).connect(audio.destination); n.start(t);
+  const o = audio.createOscillator(), og = audio.createGain(); o.type = 'square'; o.frequency.setValueAtTime(90, t); o.frequency.linearRampToValueAtTime(60, t + .25);
+  og.gain.setValueAtTime(.05, t); og.gain.linearRampToValueAtTime(0, t + .25); o.connect(og).connect(audio.destination); o.start(t); o.stop(t + .26);
+}
+let lastPat = 0;
+function pat(r) {
+  if (!audio || r < 5) return;
+  const now = performance.now(); if (now - lastPat < 30) return; lastPat = now;
+  const t = audio.currentTime, n = audio.createBufferSource(), lp = audio.createBiquadFilter(), g = audio.createGain();
+  n.buffer = noiseBuf(.05, x => Math.pow(1 - x, 4)); lp.type = 'lowpass'; lp.frequency.value = 1500 + r * 50; g.gain.value = .15 + r * .01;
+  n.connect(lp).connect(g).connect(audio.destination); n.start(t);
+}
+
+function play() {
+  if (fired) return;
+  fired = true;
+  size();
+  page.scrollTo({ top: page.scrollTop, behavior: 'auto' });
+  st0 = page.scrollTop;
+  const m = markerEl();
+  col = COLORS[m.dataset.color] || COLORS.coffee;
+  const fromLeft = (m.dataset.from || 'left') !== 'right';
+  sc = document.createElement('canvas'); sc.className = 'splats';
+  sc.width = W * dpr; sc.height = H * dpr; sc.style.top = st0 + 'px'; sc.style.height = H + 'px';
+  sctx = sc.getContext('2d'); sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  page.appendChild(sc);
+  // the burst: big drops and fine mist in an arc from the edge, aimed across the middle of the page
+  const ox = fromLeft ? -20 : W + 20, oy = H * rnd(.42, .55);
+  const n = 70;
+  for (let i = 0; i < n; i++) {
+    const big = Math.random() < .3;
+    const a = (fromLeft ? 0 : Math.PI) + rnd(-.5, .35) * (fromLeft ? 1 : -1);
+    const v = rnd(700, 1300);
+    drops.push({ x: ox, y: oy + rnd(-10, 10), vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, r: big ? rnd(7, 14) : rnd(1.2, 4), dist: rnd(.2, .95) * W * 1.05, travel: 0 });
+  }
+  if (reduce) { drops.forEach(d => { const k = d.dist / Math.hypot(d.vx, d.vy); makeSplat(d.x + d.vx * k, d.y + d.vy * k, d.r, d.vx, d.vy); }); drops = []; drips.forEach(d => d.len = d.max); drawSplats(performance.now() + 1e5); status.textContent = 'Splashed'; return; }
+  status.textContent = 'Pfffft';
+  pfft();
+  t0 = performance.now();
+  raf = requestAnimationFrame(frame);
+  // the page jiggles like jelly from the hit
+  later(() => {
+    anims.push(stage.animate([
+      { transform: 'none' }, { transform: `skewX(${fromLeft ? -3 : 3}deg) scale(1.01,.99)` }, { transform: `skewX(${fromLeft ? 2.2 : -2.2}deg) scale(.995,1.008)` },
+      { transform: `skewX(${fromLeft ? -1.4 : 1.4}deg)` }, { transform: `skewX(${fromLeft ? .8 : -.8}deg)` }, { transform: `skewX(${fromLeft ? -.4 : .4}deg)` }, { transform: 'none' }
+    ], { duration: 900, easing: 'ease-out' }));
+    status.textContent = 'Splat';
+  }, 160);
+  later(() => { if (fired) status.textContent = 'Soggy'; }, 1600);
+}
+
+function reset() {
+  fired = false;
+  cancelAnimationFrame(raf); raf = 0;
+  timers.forEach(clearTimeout); timers = [];
+  anims.forEach(a => a.cancel()); anims = [];
+  drops = []; splats = []; drips = [];
+  soaked.forEach(w => w.classList.remove('wet')); soaked.clear();
+  if (sc) { sc.remove(); sc = null; }
+  if (W) pctx.clearRect(0, 0, W, H);
+  page.scrollTop = 0;
+  io.disconnect(); const m = markerEl(); if (m) io.observe(m);
+  status.textContent = 'Waiting for the reader to reach the marked line';
+}
+
+const io = new IntersectionObserver(entries => {
+  for (const e of entries) if (e.isIntersecting) play();
+}, { root: page, rootMargin: '0px 0px -35% 0px', threshold: 1 });
+io.observe(markerEl());
+
+document.getElementById('jump').addEventListener('click', () => {
+  if (fired) reset();
+  const m = markerEl();
+  const top = m.getBoundingClientRect().top - page.getBoundingClientRect().top + page.scrollTop;
+  const from = page.scrollTop, to = top - page.clientHeight * .5, t1 = performance.now();
+  if (reduce) { page.scrollTop = to; play(); return; }
+  const step = now => { const k = Math.min(1, (now - t1) / 800), e = 1 - Math.pow(1 - k, 3); if (!fired) page.scrollTop = from + (to - from) * e; if (k < 1 && !fired) requestAnimationFrame(step); else if (!fired) play(); };
+  requestAnimationFrame(step);
+});
+document.getElementById('replay').addEventListener('click', reset);
+soundBtn.addEventListener('click', async () => {
+  try {
+    if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') await audio.resume();
+    const on = soundBtn.getAttribute('aria-pressed') !== 'true';
+    soundBtn.setAttribute('aria-pressed', String(on));
+    soundBtn.textContent = on ? 'Sound: on' : 'Sound: off';
+    if (!on) { await audio.close(); audio = null; }
+  } catch (err) { soundBtn.textContent = 'Sound unavailable'; }
+});
+markBtn.addEventListener('click', () => {
+  const m = markerEl();
+  if (!m) return;
+  const on = !m.classList.contains('show');
+  m.classList.toggle('show', on);
+  m.textContent = on ? 'spit-take marker' : '';
+  markBtn.setAttribute('aria-pressed', String(on));
+  markBtn.textContent = on ? 'Hide marker' : 'Show marker';
+});
+}
+</script>
+</body>
+</html>

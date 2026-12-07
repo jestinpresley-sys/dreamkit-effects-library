@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DreamKit Typewriter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: slow, deliberate, unbearable; the truth arriving one key at a time.
+   IDEA: the reveal is not printed on the page yet. When the reader gets there, an unseen typewriter types it, letter by letter, with uneven ink, a bell at the end of each line, and one word it types and then strikes out before typing the real one.
+   PICTURE: the page's own reveal line, struck in by hand.
+   COLOUR and TYPE: warm book paper and ink; typewriter ink black with faded strikes; Source Serif story, Special Elite for the typed lines, Space Grotesk titles, Inter UI.
+   LAYOUT: one centred book stage, controls under it, a short how-it-works band. */
+:root{color-scheme:light dark;--bg:light-dark(#e8e5df,#0b0a09);--ink:light-dark(#1d1b18,#ecebe7);--muted:light-dark(#68625a,#a8a39b);--accent:#9a2a1a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+button{font:inherit;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{max-width:760px;margin:0 auto;padding-bottom:0}
+.top h1{font:700 clamp(28px,4.8vw,42px)/1.08 'Space Grotesk',sans-serif;margin:0 0 10px;text-wrap:balance}
+.top p{margin:0;color:var(--muted);max-width:60ch}
+.sample{font-size:13px;color:var(--muted);margin-top:6px}
+
+.wrap{max-width:760px;margin:0 auto;padding-top:20px}
+.stage{position:relative;height:clamp(460px,70vh,620px);border-radius:3px;overflow:hidden;background:#ece2cc}
+.page{position:absolute;inset:0;z-index:1;overflow-y:auto;color:#2a241d;padding:clamp(26px,6vw,64px) clamp(22px,7vw,72px) 46vh;
+  background:radial-gradient(120% 80% at 0% 0%,rgba(120,90,40,.08),transparent 60%),linear-gradient(180deg,#f3ecdd,#e9dfc8)}
+.page .ch{font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.1em;color:#8a7b66;margin:0 0 18px}
+.page h2{font:700 clamp(26px,4.4vw,34px)/1.1 'Space Grotesk',sans-serif;margin:0 0 22px}
+.page p{font:18px/1.7 'Source Serif 4',Georgia,serif;margin:0 0 1.1em;max-width:62ch}
+.page p.big{font-style:italic;color:#14110d}
+.fx{display:inline-block;width:1px;height:1em;vertical-align:middle}
+.fx.show{width:auto;height:auto;font:600 11.5px/1 Inter,sans-serif;font-style:normal;color:var(--accent);border:1px dashed var(--accent);border-radius:4px;padding:3px 6px;margin-left:6px}
+
+/* the typed reveal */
+.typed{font:19px/1.75 'Special Elite','Courier New',monospace;color:#16120e;margin:6px 0 1.4em;padding:2px 0 2px 16px;border-left:2px solid rgba(60,40,20,.18);min-height:5.4em;white-space:pre-wrap;word-break:normal;letter-spacing:.02em}
+.typed .k{display:inline-block;white-space:pre;position:relative}
+.typed .k.x::after{content:"x";position:absolute;left:0;right:0;top:0;text-align:center;color:#16120e;opacity:.85}
+.typed .caret{display:inline-block;width:.6em;height:2px;background:#9a2a1a;vertical-align:-.1em;margin-left:1px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.typed.done .caret{display:none}
+
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.controls .primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.status{font-size:14px;color:var(--muted);margin-left:auto}
+@media(max-width:600px){.status{margin-left:0;width:100%}}
+
+.how{max-width:760px;margin:0 auto;padding-top:8px}
+.how h2{font:700 22px/1.2 'Space Grotesk',sans-serif;margin:0 0 12px}
+.how ol{margin:0 0 18px;padding-left:1.2em}
+.how li{margin-bottom:8px}
+pre.code{overflow-x:auto;background:light-dark(#fff,#111317);border:1px solid light-dark(#d6dae0,#262a31);border-radius:8px;padding:14px 16px;font:13.5px/1.6 ui-monospace,Menlo,monospace;margin:0}
+</style>
+</head>
+<body>
+
+<header class="band top">
+  <h1>The reveal types itself out, one key at a time</h1>
+  <p>Scroll through the story. The reveal is not on the page yet. At the marked line, an unseen typewriter types it letter by letter, with uneven ink, a pause on every comma, a bell at the end of each line, and one word it types, strikes out, and replaces.</p>
+  <p class="sample">Sample story text for the demo.</p>
+</header>
+
+<main class="band wrap">
+  <div class="stage" id="stage">
+    <article class="page" id="page" tabindex="0" aria-label="Story page, scroll to read">
+      <p class="ch">CHAPTER 22</p>
+      <h2>The Last Page</h2>
+      <p>The typewriter had been her grandfather's. It sat on the desk in the lake house under a gray cloth, and nobody had touched it in the twelve years since the summer Elise drowned.</p>
+      <p>Mara only lifted the cloth because the house was being sold, and someone had to decide what went to the dump.</p>
+      <p>There was a sheet of paper still rolled into it. Blank, yellowed at the edges. She reached to pull it free.</p>
+      <p class="big">Before her fingers touched it, the carriage shifted, and the first key rose and struck.<span class="fx" id="type-marker" data-effect="typewriter" data-target="reveal" data-effect-text="YOU TOLD THEM IT WAS AN ACCIDENT.\nI WAS ON THE DOCK THAT NIGHT.\nI SAW ~YOUR HAND~ EVERYTHING.\nI KEPT HER LOCKET."></span></p>
+      <div class="typed" id="reveal" aria-live="polite"></div>
+      <p>Mara stepped back from the desk. The keys were still now. The only sound was the lake, lapping against the dock outside the window.</p>
+      <p>Nobody else had been on the dock that night. She was sure of it. She had been sure of it for twelve years.</p>
+    </article>
+  </div>
+
+  <div class="controls">
+    <button class="primary" id="jump" type="button">Scroll to the typewriter</button>
+    <button id="replay" type="button">Replay</button>
+    <button id="sound" type="button" aria-pressed="false">Sound: off</button>
+    <button id="mark" type="button" aria-pressed="false">Show marker</button>
+    <span class="status" id="status" role="status">Waiting for the reader to reach the marked line</span>
+  </div>
+</main>
+
+<section class="band how">
+  <h2>How it works</h2>
+  <ol>
+    <li><strong>Empty space.</strong> The reveal is kept out of the page until it is typed. A small blank space holds its place.</li>
+    <li><strong>Marker.</strong> An invisible tag sits on the line where the first key strikes. It carries the reveal text.</li>
+    <li><strong>Typing.</strong> Each letter is struck in with slightly uneven ink and a tiny tilt, the way real type lands. The speed varies, slowing on commas and full stops and stopping to hesitate now and then.</li>
+    <li><strong>New lines.</strong> At the end of each line, a bell rings and the carriage returns.</li>
+    <li><strong>Strike-out.</strong> A word wrapped in tildes is typed, then struck over with x's, and the typing carries on with the real word.</li>
+  </ol>
+  <pre class="code"><code>&lt;p&gt;…the first key rose and struck.&lt;span data-effect="typewriter" data-target="reveal"
+   data-effect-text="YOU TOLD THEM IT WAS AN ACCIDENT.\nI SAW ~YOUR HAND~ EVERYTHING."&gt;&lt;/span&gt;&lt;/p&gt;
+&lt;div class="typed" id="reveal"&gt;&lt;/div&gt;</code></pre>
+</section>
+
+<script>
+{
+const stage = document.getElementById('stage');
+const page = document.getElementById('page');
+const status = document.getElementById('status');
+const soundBtn = document.getElementById('sound'), markBtn = document.getElementById('mark');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const markerEl = () => document.getElementById('type-marker');
+let fired = false, audio = null, anims = [], timers = [], box = null, caret = null, word = null;
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+const rnd = (a, b) => a + Math.random() * (b - a);
+const wait = ms => new Promise(r => later(r, ms));
+
+// turn the marker text into a list of steps: letters, new lines, and words to strike out
+function parse(text) {
+  const steps = [];
+  text.replace(/\\n/g, '\n').split(/(~[^~]*~)/).forEach(part => {
+    if (!part) return;
+    if (part.startsWith('~')) steps.push({ strike: part.slice(1, -1) });
+    else [...part].forEach(ch => steps.push(ch === '\n' ? { nl: true } : { ch }));
+  });
+  return steps;
+}
+
+// strike one letter: uneven ink, a slight tilt and lift, landing hard
+function strike(ch) {
+  const k = document.createElement('span'); k.className = 'k';
+  k.textContent = ch;
+  const ink = rnd(.72, 1), tilt = rnd(-1.6, 1.6), lift = rnd(-.8, .8);
+  k.style.opacity = ink; k.style.transform = `translateY(${lift}px) rotate(${tilt}deg)`;
+  // letters of one word stay together so a word never breaks across lines
+  if (ch === ' ') { box.insertBefore(k, caret); word = null; }
+  else { if (!word) { word = document.createElement('span'); word.style.whiteSpace = 'nowrap'; box.insertBefore(word, caret); } word.appendChild(k); }
+  if (ch !== ' ' && !reduce) {
+    anims.push(k.animate([{ transform: `translateY(${lift - 3}px) rotate(${tilt}deg) scale(1.25)`, filter: 'blur(.6px)', opacity: 1 }, { transform: `translateY(${lift}px) rotate(${tilt}deg)`, filter: 'blur(0)', opacity: ink }], { duration: 70, easing: 'ease-in' }));
+    anims.push(page.animate([{ transform: 'translateY(.8px)' }, { transform: 'none' }], { duration: 60 }));
+  }
+  ch === ' ' ? space() : key();
+  return k;
+}
+
+async function type(steps) {
+  for (const s of steps) {
+    if (!fired) return;
+    if (s.nl) {
+      await wait(260); ding(); await wait(320);
+      box.insertBefore(document.createElement('br'), caret); word = null; carriage();
+      await wait(rnd(500, 800));
+      continue;
+    }
+    if (s.strike) {
+      // type the word, hesitate, then strike it out letter by letter
+      const ks = [];
+      for (const ch of s.strike) { if (!fired) return; ks.push(strike(ch)); await wait(rnd(90, 160)); }
+      await wait(900);
+      status.textContent = 'It changes its mind';
+      for (const k of ks) { if (!fired) return; if (k.textContent.trim()) { k.classList.add('x'); key(); anims.push(k.animate([{ filter: 'blur(.6px)' }, { filter: 'none' }], { duration: 60 })); } await wait(rnd(55, 85)); }
+      await wait(500);
+      status.textContent = 'Typing';
+      continue;
+    }
+    strike(s.ch);
+    let d = rnd(85, 170);
+    if (/[.,;:]/.test(s.ch)) d += rnd(300, 520);
+    if (s.ch === ' ' && Math.random() < .12) d += rnd(250, 600);
+    await wait(d);
+  }
+}
+
+// sound
+function noiseBuf(sec, shape) { const n = Math.floor(audio.sampleRate * sec), b = audio.createBuffer(1, n, audio.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * shape(i / n); return b; }
+function key() {
+  if (!audio) return;
+  const t = audio.currentTime, n = audio.createBufferSource(), bp = audio.createBiquadFilter(), g = audio.createGain();
+  n.buffer = noiseBuf(.05, x => Math.pow(1 - x, 5)); bp.type = 'bandpass'; bp.frequency.value = rnd(1800, 2600); bp.Q.value = 1.2; g.gain.value = .5;
+  n.connect(bp).connect(g).connect(audio.destination); n.start(t);
+  const o = audio.createOscillator(), og = audio.createGain();
+  o.frequency.setValueAtTime(rnd(180, 230), t); o.frequency.exponentialRampToValueAtTime(70, t + .05);
+  og.gain.setValueAtTime(.25, t); og.gain.exponentialRampToValueAtTime(.001, t + .07);
+  o.connect(og).connect(audio.destination); o.start(t); o.stop(t + .08);
+}
+function space() {
+  if (!audio) return;
+  const t = audio.currentTime, n = audio.createBufferSource(), lp = audio.createBiquadFilter(), g = audio.createGain();
+  n.buffer = noiseBuf(.04, x => Math.pow(1 - x, 4)); lp.type = 'lowpass'; lp.frequency.value = 900; g.gain.value = .35;
+  n.connect(lp).connect(g).connect(audio.destination); n.start(t);
+}
+function ding() {
+  if (!audio) return;
+  const t = audio.currentTime;
+  [2794, 5588 * .997].forEach((f, i) => { const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = f; g.gain.setValueAtTime(i ? .02 : .06, t); g.gain.exponentialRampToValueAtTime(.0005, t + 1.1); o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 1.15); });
+}
+function carriage() {
+  if (!audio) return;
+  const t = audio.currentTime, n = audio.createBufferSource(), bp = audio.createBiquadFilter(), g = audio.createGain();
+  n.buffer = noiseBuf(.38, x => .4 + .6 * Math.abs(Math.sin(x * 40)) * (1 - x)); bp.type = 'bandpass'; bp.Q.value = 2;
+  bp.frequency.setValueAtTime(700, t); bp.frequency.linearRampToValueAtTime(1500, t + .35);
+  g.gain.setValueAtTime(.3, t); g.gain.linearRampToValueAtTime(0, t + .38);
+  n.connect(bp).connect(g).connect(audio.destination); n.start(t);
+  later(() => { if (!audio) return; const t2 = audio.currentTime, o = audio.createOscillator(), og = audio.createGain(); o.frequency.setValueAtTime(160, t2); o.frequency.exponentialRampToValueAtTime(60, t2 + .08); og.gain.setValueAtTime(.35, t2); og.gain.exponentialRampToValueAtTime(.001, t2 + .12); o.connect(og).connect(audio.destination); o.start(t2); o.stop(t2 + .13); }, 380);
+}
+
+async function play() {
+  if (fired) return;
+  fired = true;
+  const m = markerEl();
+  box = document.getElementById(m.dataset.target);
+  box.innerHTML = ''; box.classList.remove('done'); word = null;
+  caret = document.createElement('span'); caret.className = 'caret'; box.appendChild(caret);
+  const steps = parse(m.dataset.effectText || '');
+  if (reduce) {
+    steps.forEach(s => { if (s.nl) { box.insertBefore(document.createElement('br'), caret); word = null; } else if (s.strike) { [...s.strike].forEach(ch => { const k = strike(ch); if (ch.trim()) k.classList.add('x'); }); } else strike(s.ch); });
+    box.classList.add('done'); status.textContent = 'Typed'; return;
+  }
+  status.textContent = 'A key strikes';
+  await wait(700);
+  if (!fired) return;
+  status.textContent = 'Typing';
+  await type(steps);
+  if (!fired) return;
+  await wait(500);
+  box.classList.add('done');
+  status.textContent = 'The keys go still. Keep reading';
+}
+
+function reset() {
+  fired = false;
+  timers.forEach(clearTimeout); timers = [];
+  anims.forEach(a => a.cancel()); anims = [];
+  const b = document.getElementById(markerEl().dataset.target); b.innerHTML = ''; b.classList.remove('done');
+  page.scrollTop = 0;
+  io.disconnect(); const m = markerEl(); if (m) io.observe(m);
+  status.textContent = 'Waiting for the reader to reach the marked line';
+}
+
+const io = new IntersectionObserver(entries => {
+  for (const e of entries) if (e.isIntersecting) play();
+}, { root: page, rootMargin: '0px 0px -35% 0px', threshold: 1 });
+io.observe(markerEl());
+
+document.getElementById('jump').addEventListener('click', () => {
+  if (fired) reset();
+  const m = markerEl();
+  const top = m.getBoundingClientRect().top - page.getBoundingClientRect().top + page.scrollTop;
+  page.scrollTo({ top: top - page.clientHeight * .35, behavior: reduce ? 'auto' : 'smooth' });
+  later(() => { if (!fired) play(); }, 1100);
+});
+document.getElementById('replay').addEventListener('click', reset);
+soundBtn.addEventListener('click', async () => {
+  try {
+    if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') await audio.resume();
+    const on = soundBtn.getAttribute('aria-pressed') !== 'true';
+    soundBtn.setAttribute('aria-pressed', String(on));
+    soundBtn.textContent = on ? 'Sound: on' : 'Sound: off';
+    if (!on) { await audio.close(); audio = null; }
+  } catch (err) { soundBtn.textContent = 'Sound unavailable'; }
+});
+markBtn.addEventListener('click', () => {
+  const m = markerEl();
+  if (!m) return;
+  const on = !m.classList.contains('show');
+  m.classList.toggle('show', on);
+  m.textContent = on ? 'typewriter marker' : '';
+  markBtn.setAttribute('aria-pressed', String(on));
+  markBtn.textContent = on ? 'Hide marker' : 'Show marker';
+});
+}
+</script>
+</body>
+</html>

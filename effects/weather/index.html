@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DreamKit Weather</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet atmosphere; the reader is out in it with the character.
+   IDEA: weather that drifts across the page and changes with the story. Snow on the mountain pass, fog in the valley, rain on the road, embers from the fire at the inn. Each kind fades in at its line and hands over to the next, and scrolling back up brings the earlier weather back.
+   PICTURE: the page itself, with weather passing over it.
+   COLOUR and TYPE: book paper and ink; cool snow light, grey fog, blue-grey rain, warm ember glow; Source Serif story, Space Grotesk titles, Inter UI.
+   LAYOUT: one centred book stage, a row of weather to try, controls, and a short how-it-works band. */
+:root{color-scheme:light dark;--bg:light-dark(#e8e5df,#0b0a09);--ink:light-dark(#1d1b18,#ecebe7);--muted:light-dark(#68625a,#a8a39b);--accent:#2f6fe0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+button{font:inherit;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{max-width:760px;margin:0 auto;padding-bottom:0}
+.top h1{font:700 clamp(28px,4.8vw,42px)/1.08 'Space Grotesk',sans-serif;margin:0 0 10px;text-wrap:balance}
+.top p{margin:0;color:var(--muted);max-width:60ch}
+.sample{font-size:13px;color:var(--muted);margin-top:6px}
+
+.wrap{max-width:760px;margin:0 auto;padding-top:20px}
+.stage{position:relative;height:clamp(460px,70vh,620px);border-radius:3px;overflow:hidden;background:#e9dfc8}
+.page{position:absolute;inset:0;z-index:1;overflow-y:auto;color:#2a241d;padding:clamp(26px,6vw,64px) clamp(22px,7vw,72px) 46vh;
+  background:radial-gradient(120% 80% at 0% 0%,rgba(120,90,40,.08),transparent 60%),linear-gradient(180deg,#f3ecdd,#e9dfc8)}
+.page .ch{font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.1em;color:#8a7b66;margin:0 0 18px}
+.page h2{font:700 clamp(26px,4.4vw,34px)/1.1 'Space Grotesk',sans-serif;margin:0 0 22px}
+.page p{font:18px/1.7 'Source Serif 4',Georgia,serif;margin:0 0 1.1em;max-width:62ch}
+.page p.big{font-style:italic;color:#14110d}
+.fx{display:inline-block;width:1px;height:1em;vertical-align:middle}
+.fx.show{width:auto;height:auto;font:600 11.5px/1 Inter,sans-serif;font-style:normal;color:var(--accent);border:1px dashed var(--accent);border-radius:4px;padding:3px 6px;margin-left:6px}
+
+.tint{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0}
+#tSnow{background:linear-gradient(180deg,rgba(150,180,220,.35),rgba(200,215,235,.15));mix-blend-mode:multiply}
+#tRain{background:linear-gradient(180deg,rgba(70,85,110,.45),rgba(110,120,140,.3));mix-blend-mode:multiply}
+#tFog{background:radial-gradient(80% 65% at 50% 50%,rgba(235,235,232,.08),rgba(228,228,225,.45))}
+#tEmb{background:radial-gradient(110% 60% at 50% 115%,rgba(255,120,30,.45),rgba(255,140,60,.1) 60%,transparent);mix-blend-mode:multiply}
+canvas.sky{position:absolute;inset:0;z-index:3;width:100%;height:100%;pointer-events:none}
+.chip{position:absolute;z-index:4;left:12px;top:12px;padding:6px 12px;border-radius:999px;background:rgba(20,18,16,.72);color:#f3efe6;font:600 12px/1 Inter,sans-serif;opacity:0;transition:opacity .5s}
+
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.presets span{font-size:14px;color:var(--muted);margin-right:4px}
+.presets button{min-height:40px;padding:0 14px;font-size:14px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.controls .primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.status{font-size:14px;color:var(--muted);margin-left:auto}
+@media(max-width:600px){.status{margin-left:0;width:100%}}
+
+.how{max-width:760px;margin:0 auto;padding-top:8px}
+.how h2{font:700 22px/1.2 'Space Grotesk',sans-serif;margin:0 0 12px}
+.how ol{margin:0 0 18px;padding-left:1.2em}
+.how li{margin-bottom:8px}
+pre.code{overflow-x:auto;background:light-dark(#fff,#111317);border:1px solid light-dark(#d6dae0,#262a31);border-radius:8px;padding:14px 16px;font:13.5px/1.6 ui-monospace,Menlo,monospace;margin:0}
+</style>
+</head>
+<body>
+
+<header class="band top">
+  <h1>Weather drifts across the page</h1>
+  <p>Scroll through the journey. Snow starts on the mountain pass, fog fills the valley, rain comes in on the road, and embers rise from the fire at the inn. Each kind fades in at its line and hands over to the next, and scrolling back brings the earlier weather back. You can also try each one with the buttons.</p>
+  <p class="sample">Sample story text for the demo.</p>
+</header>
+
+<main class="band wrap">
+  <div class="stage" id="stage">
+    <article class="page" id="page" tabindex="0" aria-label="Story page, scroll to read">
+      <p class="ch">CHAPTER 4 · THE OLD ROAD</p>
+      <h2>Over the Pass</h2>
+      <p>Mara left the village at first light with a borrowed coat, half a loaf, and a letter she had promised to deliver by nightfall. The road climbed straight up the mountain, the way old roads do.</p>
+      <p>The sky was the color of pewter. The guide at the gate had looked at it, and then at her, and said nothing at all.</p>
+      <p class="big">By noon, the first flakes were falling, fat and slow, and the path ahead was turning white.<span class="fx" data-effect="weather" data-weather="snow" data-intensity="1"></span></p>
+      <p>She walked with her head down, counting cairns. Seventeen to the top. The snow filled her footprints almost as soon as she made them.</p>
+      <p>At the top of the pass she stopped to breathe, and when she looked back the village was gone, swallowed whole by white.</p>
+      <p class="big">On the far side, the valley below was full of fog, thick and still as milk.<span class="fx" data-effect="weather" data-weather="fog" data-intensity="1"></span></p>
+      <p>She went down into it carefully. Trees came out of the fog and went back into it. Once, she heard a bell somewhere to her left, and then never heard it again.</p>
+      <p class="big">Then the fog thinned, and the rain came, cold and steady, drumming on her hood.<span class="fx" data-effect="weather" data-weather="rain" data-intensity="1"></span></p>
+      <p>The road turned to mud. Her boots soaked through. She stopped counting anything and just kept walking, one foot, then the other.</p>
+      <p>At dusk she saw a light. A low stone inn with smoke in its chimney, and a sign so weathered she could not read it, and did not care.</p>
+      <p class="big">Inside, a fire roared in a hearth big enough to stand in, and sparks went up the chimney like stars going home.<span class="fx" data-effect="weather" data-weather="embers" data-intensity=".8"></span></p>
+      <p>She sat as close to it as she dared, steaming gently, and took out the letter. It was dry. She had kept it under her shirt the whole way.</p>
+      <p>Tomorrow, she would deliver it. Tonight, she was going to sit right here.</p>
+    </article>
+    <div class="tint" id="tSnow"></div><div class="tint" id="tFog"></div><div class="tint" id="tRain"></div><div class="tint" id="tEmb"></div>
+    <canvas class="sky" id="sky" aria-hidden="true"></canvas>
+    <div class="chip" id="chip"></div>
+  </div>
+
+  <div class="presets" role="group" aria-label="Try the weather">
+    <span>Try:</span>
+    <button type="button" data-try="snow" aria-pressed="false">Snow</button>
+    <button type="button" data-try="fog" aria-pressed="false">Fog</button>
+    <button type="button" data-try="rain" aria-pressed="false">Rain</button>
+    <button type="button" data-try="embers" aria-pressed="false">Embers</button>
+    <button type="button" data-try="clear" aria-pressed="false">Clear</button>
+  </div>
+  <div class="controls">
+    <button class="primary" id="jump" type="button">Take the journey</button>
+    <button id="replay" type="button">Replay</button>
+    <button id="sound" type="button" aria-pressed="false">Sound: off</button>
+    <button id="mark" type="button" aria-pressed="false">Show markers</button>
+    <span class="status" id="status" role="status">Clear skies</span>
+  </div>
+</main>
+
+<section class="band how">
+  <h2>How it works</h2>
+  <ol>
+    <li><strong>Markers.</strong> An invisible tag on a line says which weather starts there and how heavy it is. The weather in force is always the last marker the reader has passed, so scrolling back up brings the earlier weather back.</li>
+    <li><strong>Hand-over.</strong> The old weather thins out and the new one fades in over about two seconds, along with a light colour wash: cool for snow, grey haze for fog, darker blue-grey for rain, a warm glow from below for embers.</li>
+    <li><strong>Snow.</strong> Flakes in three depths fall slowly and sway; the near ones are bigger and softer.</li>
+    <li><strong>Fog.</strong> Soft banks of mist drift sideways across the page in layers, thick at the edges and thinner in the middle so the words stay readable.</li>
+    <li><strong>Rain.</strong> Slanted streaks fall fast in two depths, with tiny splashes where they land.</li>
+    <li><strong>Embers.</strong> Glowing sparks rise from the bottom of the page, flickering and wandering as they go.</li>
+    <li><strong>Moves with the page.</strong> When the reader scrolls, the weather shifts with it a little, so it feels like it is in the scene rather than stuck on the screen.</li>
+  </ol>
+  <pre class="code"><code>&lt;p&gt;…the first flakes were falling…&lt;span data-effect="weather" data-weather="snow" data-intensity="1"&gt;&lt;/span&gt;&lt;/p&gt;
+&lt;!-- snow | fog | rain | embers | clear --&gt;</code></pre>
+</section>
+
+<script>
+{
+const stage = document.getElementById('stage');
+const page = document.getElementById('page');
+const cv = document.getElementById('sky'), ctx = cv.getContext('2d');
+const tints = { snow: document.getElementById('tSnow'), fog: document.getElementById('tFog'), rain: document.getElementById('tRain'), embers: document.getElementById('tEmb') };
+const chip = document.getElementById('chip'), status = document.getElementById('status');
+const soundBtn = document.getElementById('sound'), markBtn = document.getElementById('mark');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const markers = [...page.querySelectorAll('[data-effect="weather"]')];
+const NAMES = { snow: 'Snow', fog: 'Fog', rain: 'Rain', embers: 'Embers', clear: 'Clear skies' };
+let W = 0, H = 0, dpr = 1, raf = 0, last = 0, lastScroll = 0, override = null, current = 'clear';
+const level = { snow: 0, fog: 0, rain: 0, embers: 0 }, target = { snow: 0, fog: 0, rain: 0, embers: 0 };
+let flakes = [], drops = [], splashes = [], banks = [], sparks = [];
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+function size() {
+  W = stage.clientWidth; H = stage.clientHeight; dpr = Math.min(2, devicePixelRatio || 1);
+  cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  // fog banks: a few big soft shapes per layer, made once
+  banks = [];
+  for (let l = 0; l < 3; l++) for (let i = 0; i < 5; i++) banks.push({ x: (Math.random() < .5 ? rnd(-.35, .2) : rnd(.8, 1.35)) * W, y: rnd(-.1, 1.05) * H, r: rnd(.35, .7) * Math.max(W, H), v: (6 + l * 6) * (Math.random() < .5 ? 1 : -1), a: rnd(.06, .12), l });
+}
+size();
+addEventListener('resize', size);
+
+// which weather the reader is in: the last marker above the reading line
+function fromScroll() {
+  const line = page.scrollTop + page.clientHeight * .65, pr = page.getBoundingClientRect();
+  let w = 'clear', k = 1;
+  markers.forEach(m => { const y = m.getBoundingClientRect().top - pr.top + page.scrollTop; if (y < line) { w = m.dataset.weather; k = parseFloat(m.dataset.intensity || '1'); } });
+  return [w, k];
+}
+function setWeather(w, k) {
+  if (w === current && target[w] === k) return;
+  current = w;
+  for (const key in target) target[key] = key === w ? k : 0;
+  chip.textContent = NAMES[w]; chip.style.opacity = w === 'clear' ? 0 : 1;
+  status.textContent = NAMES[w];
+  document.querySelectorAll('[data-try]').forEach(b => b.setAttribute('aria-pressed', String(override === b.dataset.try)));
+  ambience(w, k);
+  if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+}
+page.addEventListener('scroll', () => {
+  // weather drifts with the page a little as it scrolls
+  const d = page.scrollTop - lastScroll; lastScroll = page.scrollTop;
+  flakes.forEach(f => f.y -= d * f.z * .5); drops.forEach(r => r.y -= d * r.z * .4); sparks.forEach(s => s.y -= d * .4); banks.forEach(b => b.y -= d * (.15 + b.l * .1));
+  if (!override) { const [w, k] = fromScroll(); setWeather(w, k); }
+}, { passive: true });
+
+// if a frame ever fails, let the next change of weather start the loop again rather than leave it stuck
+let lastDrawn = 0;
+function frame(now) { lastDrawn = performance.now(); try { draw(lastDrawn); } catch (e) { raf = 0; console.error(e); } }
+// some embedded viewers pause animation frames; a slow timer keeps the weather moving if that happens
+setInterval(() => { if (raf && performance.now() - lastDrawn > 300) { cancelAnimationFrame(raf); frame(); } }, 300);
+function draw(now) {
+  // a frame can carry a timestamp a little earlier than the last one: never step backwards
+  const dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = Math.max(last, now);
+  let active = false;
+  for (const k in level) {
+    level[k] += (target[k] - level[k]) * Math.min(1, dt * 1.4);
+    level[k] = Math.max(0, Math.min(1, level[k]));
+    if (Math.abs(target[k] - level[k]) < .003) level[k] = target[k];
+    tints[k].style.opacity = level[k].toFixed(3);
+    if (level[k] > .001) active = true;
+  }
+  ctx.clearRect(0, 0, W, H);
+  const still = reduce ? 0 : 1;
+
+  // fog: layered soft banks drifting sideways, thinner in the middle of the page
+  if (level.fog > .001) {
+    for (const b of banks) {
+      b.x += b.v * dt * still;
+      if (b.x - b.r > W * 1.2) b.x = -b.r; if (b.x + b.r < -W * .2) b.x = W + b.r;
+      if (b.y > H * 1.3) b.y -= H * 1.5; if (b.y < -H * .3) b.y += H * 1.5;
+      const g = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+      g.addColorStop(0, `rgba(238,238,235,${b.a * level.fog})`); g.addColorStop(.6, `rgba(232,232,229,${b.a * .5 * level.fog})`); g.addColorStop(1, 'rgba(230,230,228,0)');
+      ctx.fillStyle = g; ctx.fillRect(b.x - b.r, b.y - b.r, b.r * 2, b.r * 2);
+    }
+  }
+
+  // snow: three depths, near flakes bigger, slower sway far away
+  const wantFlakes = Math.max(0, Math.round(140 * level.snow));
+  while (flakes.length < wantFlakes) { const z = Math.random() < .5 ? .4 : Math.random() < .6 ? .7 : 1; flakes.push({ x: rnd(0, W), y: reduce || (flakes.length < 20 && level.snow < .2) ? rnd(-H * .1, H) : rnd(-H * .3, 0), z, r: z * rnd(1.2, 3.2), sw: rnd(0, 6), sp: rnd(.6, 1.4) }); }
+  if (flakes.length > wantFlakes && level.snow < target.snow + .01) flakes.length = Math.max(wantFlakes, flakes.length - 2, 0);
+  for (const f of flakes) {
+    f.y += (18 + 38 * f.z) * f.sp * dt * still; f.sw += dt * f.sp; f.x += Math.sin(f.sw) * 14 * f.z * dt * still + 6 * dt * still;
+    if (f.y > H + 6) { f.y = -6; f.x = rnd(0, W); } if (f.x > W + 6) f.x = -6;
+    // a faint cool edge so white flakes still show against pale paper
+    ctx.fillStyle = `rgba(120,140,170,${.28 * Math.min(1, level.snow * 1.3)})`;
+    ctx.beginPath(); ctx.arc(f.x + .4, f.y + .6, f.r + .7, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = `rgba(255,255,255,${(.7 + .3 * f.z) * Math.min(1, level.snow * 1.3)})`;
+    ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+    if (f.z === 1) { ctx.fillStyle = `rgba(255,255,255,${.15 * level.snow})`; ctx.beginPath(); ctx.arc(f.x, f.y, f.r * 2.2, 0, Math.PI * 2); ctx.fill(); }
+  }
+
+  // rain: slanted streaks in two depths, with splashes
+  const wantDrops = Math.max(0, Math.round(160 * level.rain));
+  while (drops.length < wantDrops) { const z = Math.random() < .5 ? .6 : 1; drops.push({ x: rnd(-.1, 1.1) * W, y: reduce ? rnd(0, H) : rnd(-H, 0), z, len: z * rnd(12, 22), v: z * rnd(700, 950) }); }
+  if (drops.length > wantDrops) drops.length = Math.max(wantDrops, drops.length - 3, 0);
+  ctx.lineCap = 'round';
+  for (const r of drops) {
+    r.y += r.v * dt * still; r.x -= r.v * .18 * dt * still;
+    if (r.y > H * rnd(.55, 1.02)) { if (Math.random() < .35) splashes.push({ x: r.x, y: r.y, t: 0, z: r.z }); r.y = rnd(-60, -10); r.x = rnd(-.05, 1.15) * W; }
+    ctx.strokeStyle = `rgba(70,90,120,${(.25 + .3 * r.z) * level.rain})`; ctx.lineWidth = r.z * 1.2;
+    ctx.beginPath(); ctx.moveTo(r.x, r.y); ctx.lineTo(r.x + r.len * .18, r.y - r.len); ctx.stroke();
+  }
+  splashes = splashes.filter(s => (s.t += dt) < .25);
+  for (const s of splashes) { const k = s.t / .25; ctx.strokeStyle = `rgba(80,100,130,${(1 - k) * .45 * level.rain})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(s.x, s.y, 2 + k * 7 * s.z, (2 + k * 7 * s.z) * .35, 0, 0, Math.PI * 2); ctx.stroke(); }
+
+  // embers: rising, flickering, wandering
+  const wantSparks = Math.max(0, Math.round(70 * level.embers));
+  while (sparks.length < wantSparks) sparks.push({ x: rnd(0, W), y: reduce ? rnd(H * .3, H) : H + rnd(0, H * .6), v: rnd(30, 80), sw: rnd(0, 6), r: rnd(1, 2.6), life: rnd(0, 1), f: rnd(4, 9) });
+  if (sparks.length > wantSparks) sparks.length = Math.max(wantSparks, sparks.length - 1, 0);
+  for (const s of sparks) {
+    s.y -= s.v * dt * still; s.sw += dt * 1.6; s.x += Math.sin(s.sw) * 18 * dt * still; s.life += dt * .25;
+    if (s.y < -10 || s.life > 1.2) { s.y = H + rnd(0, 40); s.x = rnd(0, W); s.life = 0; }
+    const fl = .6 + .4 * Math.sin(now / 1000 * s.f + s.sw * 3), heat = Math.max(0, 1 - s.life);
+    const a = level.embers * fl * Math.min(1, (H - s.y) / 40 + .2) * (.4 + .6 * heat);
+    const g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r * 4);
+    g.addColorStop(0, `rgba(255,${200 + 40 * heat | 0},120,${a})`); g.addColorStop(.3, `rgba(255,${120 + 60 * heat | 0},30,${a * .7})`); g.addColorStop(1, 'rgba(255,90,20,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(s.x, s.y, s.r * 4, 0, Math.PI * 2); ctx.fill();
+  }
+
+  if (active || flakes.length || drops.length || sparks.length) raf = requestAnimationFrame(frame);
+  else raf = 0;
+}
+
+// sound: soft wind for snow, a low hush for fog, rain, and a crackling fire
+let amb = null;
+function noiseBuf(sec, shape) { const n = Math.floor(audio.sampleRate * sec), b = audio.createBuffer(1, n, audio.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * shape(i / n); return b; }
+let audio = null;
+function ambience(w, k) {
+  if (!audio) return;
+  const t = audio.currentTime;
+  if (amb) { const old = amb; old.g.gain.setTargetAtTime(0, t, .6); setTimeout(() => { try { old.src.stop(); } catch (e) {} }, 3000); amb = null; }
+  if (w === 'clear') return;
+  const src = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain();
+  src.loop = true;
+  if (w === 'snow') { src.buffer = noiseBuf(4, x => .6 + .4 * Math.sin(x * Math.PI * 2)); f.type = 'bandpass'; f.frequency.value = 500; f.Q.value = .7; }
+  if (w === 'fog') { src.buffer = noiseBuf(4, () => 1); f.type = 'lowpass'; f.frequency.value = 260; }
+  if (w === 'rain') { src.buffer = noiseBuf(4, () => Math.random() < .02 ? 1.6 : .7); f.type = 'highpass'; f.frequency.value = 900; }
+  if (w === 'embers') { src.buffer = noiseBuf(4, () => Math.random() < .012 ? 1 : .05); f.type = 'highpass'; f.frequency.value = 1500; }
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime((w === 'rain' ? .22 : .16) * k, t + 1.8);
+  src.connect(f).connect(g).connect(audio.destination); src.start(t);
+  amb = { src, g };
+}
+
+document.querySelectorAll('[data-try]').forEach(b => b.addEventListener('click', () => {
+  const w = b.dataset.try;
+  override = override === w ? null : w;
+  if (override) setWeather(w, 1); else { const [ww, kk] = fromScroll(); current = ''; setWeather(ww, kk); }
+}));
+// the demo button walks through the whole journey
+document.getElementById('jump').addEventListener('click', () => {
+  override = null; page.scrollTop = 0; lastScroll = 0; current = ''; setWeather('clear', 1);
+  const end = page.scrollHeight - page.clientHeight * 1.6;
+  if (reduce) { page.scrollTop = end; return; }
+  const t1 = performance.now();
+  const step = now => { const k = Math.min(1, (now - t1) / 22000); page.scrollTop = end * (k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2); if (k < 1 && !override) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+});
+document.getElementById('replay').addEventListener('click', () => { override = null; page.scrollTop = 0; lastScroll = 0; flakes = []; drops = []; sparks = []; current = ''; setWeather('clear', 1); });
+soundBtn.addEventListener('click', async () => {
+  try {
+    if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') await audio.resume();
+    const on = soundBtn.getAttribute('aria-pressed') !== 'true';
+    soundBtn.setAttribute('aria-pressed', String(on));
+    soundBtn.textContent = on ? 'Sound: on' : 'Sound: off';
+    if (on) ambience(current, target[current] || 1);
+    if (!on) { amb = null; await audio.close(); audio = null; }
+  } catch (err) { soundBtn.textContent = 'Sound unavailable'; }
+});
+markBtn.addEventListener('click', () => {
+  const on = !markers[0].classList.contains('show');
+  markers.forEach(m => { m.classList.toggle('show', on); m.textContent = on ? m.dataset.weather : ''; });
+  markBtn.setAttribute('aria-pressed', String(on));
+  markBtn.textContent = on ? 'Hide markers' : 'Show markers';
+});
+}
+</script>
+</body>
+</html>

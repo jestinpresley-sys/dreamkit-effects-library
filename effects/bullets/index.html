@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DreamKit Bullet Holes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sudden and close; the danger is on the other side of the page.
+   IDEA: the page is the door the character is hiding behind. Shots punch through it from the other side: each one tears a hole, splits the paper around it, and lets a beam of hard light through. Then a shadow passes behind the holes.
+   PICTURE: the page itself, shot through, with light pouring in.
+   COLOUR and TYPE: warm book paper and ink; scorched brown; hard white-gold light; Source Serif story, Space Grotesk titles, Inter UI.
+   LAYOUT: one centred book stage, controls under it, a short how-it-works band. */
+:root{color-scheme:light dark;--bg:light-dark(#e8e5df,#0b0a09);--ink:light-dark(#1d1b18,#ecebe7);--muted:light-dark(#68625a,#a8a39b);--accent:#c0392b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+button{font:inherit;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{max-width:760px;margin:0 auto;padding-bottom:0}
+.top h1{font:700 clamp(28px,4.8vw,42px)/1.08 'Space Grotesk',sans-serif;margin:0 0 10px;text-wrap:balance}
+.top p{margin:0;color:var(--muted);max-width:60ch}
+.sample{font-size:13px;color:var(--muted);margin-top:6px}
+
+.wrap{max-width:760px;margin:0 auto;padding-top:20px}
+.stage{position:relative;height:clamp(460px,70vh,620px);border-radius:3px;overflow:hidden;background:#ece2cc}
+.page{position:absolute;inset:0;z-index:1;overflow-y:auto;color:#2a241d;padding:clamp(26px,6vw,64px) clamp(22px,7vw,72px) 46vh;
+  background:radial-gradient(120% 80% at 0% 0%,rgba(120,90,40,.08),transparent 60%),linear-gradient(180deg,#f3ecdd,#e9dfc8)}
+.page .ch{font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.1em;color:#8a7b66;margin:0 0 18px}
+.page h2{font:700 clamp(26px,4.4vw,34px)/1.1 'Space Grotesk',sans-serif;margin:0 0 22px}
+.page p{font:18px/1.7 'Source Serif 4',Georgia,serif;margin:0 0 1.1em;max-width:62ch}
+.page p.big{font-style:italic;color:#14110d}
+.fx{display:inline-block;width:1px;height:1em;vertical-align:middle}
+.fx.show{width:auto;height:auto;font:600 11.5px/1 Inter,sans-serif;font-style:normal;color:var(--accent);border:1px dashed var(--accent);border-radius:4px;padding:3px 6px;margin-left:6px}
+
+svg.holes{position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:2;overflow:visible}
+.bloom{mix-blend-mode:screen}
+canvas.debris{position:absolute;inset:0;z-index:3;width:100%;height:100%;pointer-events:none}
+.flash{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;background:radial-gradient(circle at var(--x,50%) var(--y,50%),#fff 0,rgba(255,240,200,.85) 18%,rgba(255,220,150,.25) 50%,transparent 75%)}
+.dark{position:absolute;left:0;top:0;width:100%;z-index:1;pointer-events:none;opacity:0;background:rgba(18,12,6,.45)}
+
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.controls .primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.status{font-size:14px;color:var(--muted);margin-left:auto}
+@media(max-width:600px){.status{margin-left:0;width:100%}}
+
+.how{max-width:760px;margin:0 auto;padding-top:8px}
+.how h2{font:700 22px/1.2 'Space Grotesk',sans-serif;margin:0 0 12px}
+.how ol{margin:0 0 18px;padding-left:1.2em}
+.how li{margin-bottom:8px}
+pre.code{overflow-x:auto;background:light-dark(#fff,#111317);border:1px solid light-dark(#d6dae0,#262a31);border-radius:8px;padding:14px 16px;font:13.5px/1.6 ui-monospace,Menlo,monospace;margin:0}
+</style>
+</head>
+<body>
+
+<header class="band top">
+  <h1>Shots punch through the page and let the light in</h1>
+  <p>Scroll through the story. At the marked line, shots come through the page from the other side, one, then three, then two. Each tears a hole, splits the paper around it and lets hard light through. When it goes quiet, a shadow passes behind the holes.</p>
+  <p class="sample">Sample story text for the demo.</p>
+</header>
+
+<main class="band wrap">
+  <div class="stage" id="stage">
+    <article class="page" id="page" tabindex="0" aria-label="Story page, scroll to read">
+      <p class="ch">CHAPTER 14</p>
+      <h2>Room 6</h2>
+      <p>The motel sign outside buzzed and flickered, throwing pink light under the door every few seconds. I had the chain on, the deadbolt on, and a chair wedged under the handle. None of it would matter.</p>
+      <p>The car had pulled in at 2:10. Headlights off. Nobody got out for a long time.</p>
+      <p>Then footsteps on the walkway, slow, stopping at every door. Four. Five. I heard him read the numbers under his breath.</p>
+      <p>The footsteps stopped outside mine. I could see the shadow of his shoes in the strip of pink light.</p>
+      <p class="big">I dropped flat to the carpet a half second before the first shot came through the door.<span class="fx" id="shot-marker" data-effect="bullet-holes" data-shots="1,3,2"></span></p>
+      <p>Then the rest came, high and fast, punching bright holes through the wood where my chest had been. Splinters rained down on my back. My ears filled with a single ringing note.</p>
+      <p>And then it was quiet. Light came through the holes in long, dusty beams, and I lay there and watched them, and waited to see if a shadow would cross them.</p>
+      <p>One did.</p>
+    </article>
+    <canvas class="debris" id="debris" aria-hidden="true"></canvas>
+    <div class="flash" id="flash"></div>
+  </div>
+
+  <div class="controls">
+    <button class="primary" id="jump" type="button">Scroll to the shots</button>
+    <button id="replay" type="button">Replay</button>
+    <button id="sound" type="button" aria-pressed="false">Sound: off</button>
+    <button id="mark" type="button" aria-pressed="false">Show marker</button>
+    <span class="status" id="status" role="status">Waiting for the reader to reach the marked line</span>
+  </div>
+</main>
+
+<section class="band how">
+  <h2>How it works</h2>
+  <ol>
+    <li><strong>Marker.</strong> An invisible tag sits on the line where the first shot comes through. It says how the shots are grouped: here one, then three, then two.</li>
+    <li><strong>Each shot.</strong> A flash at the spot, a hard jolt, and a hole tears open. Splits run out through the paper, scorched flaps curl toward the reader, and bits of paper and dust burst out.</li>
+    <li><strong>Light.</strong> Every hole glows with hard white-gold light from the other side, with a soft bloom around it. The room around the holes gets a little darker as more light comes through.</li>
+    <li><strong>The shadow.</strong> After a quiet beat, the holes go dark one after another from right to left, as if someone just walked past on the other side.</li>
+    <li><strong>Stays.</strong> The holes are part of the page, so they scroll with the text as the reader keeps going.</li>
+  </ol>
+  <pre class="code"><code>&lt;p&gt;…before the first shot came through the door.&lt;span data-effect="bullet-holes"
+   data-shots="1,3,2"&gt;&lt;/span&gt;&lt;/p&gt;</code></pre>
+</section>
+
+<script>
+{
+const stage = document.getElementById('stage');
+const page = document.getElementById('page');
+const flash = document.getElementById('flash');
+const cv = document.getElementById('debris'), ctx = cv.getContext('2d');
+const status = document.getElementById('status');
+const soundBtn = document.getElementById('sound'), markBtn = document.getElementById('mark');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const markerEl = () => document.getElementById('shot-marker');
+const NS = 'http://www.w3.org/2000/svg';
+let dark = null, fired = false, audio = null, anims = [], timers = [], raf = 0, W = 0, H = 0, dpr = 1, parts = [], svg = null, holes = [];
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+const rnd = (a, b) => a + Math.random() * (b - a);
+const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
+
+function size() {
+  W = stage.clientWidth; H = stage.clientHeight; dpr = Math.min(2, devicePixelRatio || 1);
+  cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+function makeSvg() {
+  svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'holes');
+  svg.style.height = page.scrollHeight + 'px';
+  const defs = el('defs', {}, svg);
+  const grad = (id, stops) => { const g = el('radialGradient', { id }, defs); stops.forEach(([o, c]) => el('stop', { offset: o, 'stop-color': c }, g)); };
+  grad('light', [['0', '#ffffff'], ['.45', '#fff6d6'], ['.8', '#ffd78a'], ['1', '#9a6a2c']]);
+  grad('scorch', [['0', 'rgba(35,20,8,.75)'], ['.35', 'rgba(60,35,12,.45)'], ['.7', 'rgba(90,60,25,.15)'], ['1', 'rgba(90,60,25,0)']]);
+  grad('bloom', [['0', 'rgba(255,245,215,.95)'], ['.35', 'rgba(255,225,160,.45)'], ['1', 'rgba(255,220,150,0)']]);
+  dark = document.createElement('div'); dark.className = 'dark'; dark.style.height = page.scrollHeight + 'px';
+  page.appendChild(dark);
+  page.appendChild(svg);
+}
+
+// one hole: scorch, splits, curled flaps, the hole itself full of light, and a bloom
+function hole(x, y) {
+  const r = rnd(9, 13), g = el('g', {}, svg);
+  el('circle', { cx: x, cy: y, r: r * 3.1, fill: 'url(#scorch)' }, g);
+  // splits running out through the paper
+  const cracks = el('g', { stroke: '#3a2614', 'stroke-linecap': 'round', fill: 'none', opacity: .75 }, g);
+  const n = Math.floor(rnd(5, 8));
+  for (let i = 0; i < n; i++) {
+    let a = i / n * Math.PI * 2 + rnd(-.3, .3), d = r * .9, px = x + Math.cos(a) * d, py = y + Math.sin(a) * d;
+    const len = rnd(14, 52), pts = [`${px.toFixed(1)},${py.toFixed(1)}`];
+    while (d < r + len) { d += rnd(4, 8); a += rnd(-.35, .35); pts.push(`${(x + Math.cos(a) * d).toFixed(1)},${(y + Math.sin(a) * d).toFixed(1)}`); }
+    const pl = el('polyline', { points: pts.join(' '), 'stroke-width': rnd(.7, 1.3).toFixed(2) }, cracks);
+    const L = pl.getTotalLength(); pl.style.strokeDasharray = L; pl.style.strokeDashoffset = L;
+    anims.push(pl.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: rnd(90, 180), easing: 'ease-out', fill: 'forwards' }));
+  }
+  // torn flaps pushed out toward the reader
+  const flaps = el('g', {}, g);
+  const fn = Math.floor(rnd(4, 7));
+  for (let i = 0; i < fn; i++) {
+    const a = i / fn * Math.PI * 2 + rnd(-.4, .4), w = rnd(.35, .6), L = r * rnd(1.4, 2.1);
+    const p1 = [x + Math.cos(a - w) * r * .9, y + Math.sin(a - w) * r * .9], p2 = [x + Math.cos(a + w) * r * .9, y + Math.sin(a + w) * r * .9], tip = [x + Math.cos(a) * L, y + Math.sin(a) * L];
+    el('polygon', { points: [p1, tip, p2].map(p => p.map(v => v.toFixed(1)).join(',')).join(' '), fill: '#f1e4c8', stroke: 'rgba(60,35,12,.55)', 'stroke-width': .6 }, flaps);
+    el('polygon', { points: [p1, [(p1[0] + tip[0] * 2) / 3, (p1[1] + tip[1] * 2) / 3], p2].map(p => p.map(v => v.toFixed(1)).join(',')).join(' '), fill: 'rgba(80,50,20,.35)' }, flaps);
+  }
+  // the hole, ragged, full of light from the other side
+  const pts = [];
+  for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2, k = rnd(.72, 1.12); pts.push(`${(x + Math.cos(a) * r * k).toFixed(1)},${(y + Math.sin(a) * r * k).toFixed(1)}`); }
+  const lightG = el('g', {}, g);
+  el('polygon', { points: pts.join(' '), fill: 'url(#light)', stroke: '#2a1808', 'stroke-width': 1 }, lightG);
+  const bloom = el('circle', { cx: x, cy: y, r: r * 5, fill: 'url(#bloom)', class: 'bloom' }, lightG);
+  g.style.transformOrigin = `${x}px ${y}px`;
+  anims.push(flaps.animate([{ transform: 'scale(.4)', opacity: .3 }, { transform: 'scale(1.08)', opacity: 1, offset: .6 }, { transform: 'scale(1)', opacity: 1 }], { duration: 160, easing: 'ease-out' }));
+  flaps.style.transformOrigin = `${x}px ${y}px`;
+  anims.push(bloom.animate([{ opacity: 1, transform: 'scale(1.8)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 300, easing: 'ease-out' }));
+  bloom.style.transformOrigin = `${x}px ${y}px`;
+  holes.push({ x, y, lightG });
+}
+
+// paper bits and dust burst from each hit, in screen space
+function burstAt(sx, sy) {
+  for (let i = 0; i < 26; i++) {
+    const a = rnd(0, Math.PI * 2), v = rnd(80, 380);
+    parts.push({ x: sx, y: sy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, life: 0, max: rnd(.5, 1.2), s: rnd(1.5, 4), rot: rnd(0, 6), vr: rnd(-12, 12), kind: Math.random() < .6 ? 'chip' : 'dust' });
+  }
+}
+function frame() {
+  ctx.clearRect(0, 0, W, H);
+  const dt = 1 / 60;
+  parts = parts.filter(p => (p.life += dt) < p.max);
+  for (const p of parts) {
+    p.vy += 520 * dt; p.vx *= .97; p.vy *= .97; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+    const a = 1 - p.life / p.max;
+    if (p.kind === 'chip') {
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      ctx.fillStyle = `rgba(232,216,184,${a})`; ctx.fillRect(-p.s, -p.s * .5, p.s * 2, p.s);
+      ctx.fillStyle = `rgba(70,45,20,${a * .6})`; ctx.fillRect(-p.s, p.s * .3, p.s * 2, p.s * .2);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = `rgba(150,130,100,${a * .35})`;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.s * (1 + p.life * 3), 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  raf = requestAnimationFrame(frame);
+}
+
+// sound
+function noiseBuf(sec, shape) { const n = Math.floor(audio.sampleRate * sec), b = audio.createBuffer(1, n, audio.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * shape(i / n); return b; }
+function bang() {
+  if (!audio) return;
+  const t = audio.currentTime;
+  const n = audio.createBufferSource(), lp = audio.createBiquadFilter(), g = audio.createGain();
+  n.buffer = noiseBuf(.45, x => Math.pow(1 - x, 6)); lp.type = 'lowpass'; lp.frequency.setValueAtTime(5000, t); lp.frequency.exponentialRampToValueAtTime(600, t + .3);
+  g.gain.value = .55; n.connect(lp).connect(g).connect(audio.destination); n.start(t);
+  const o = audio.createOscillator(), og = audio.createGain();
+  o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(40, t + .18);
+  og.gain.setValueAtTime(.5, t); og.gain.exponentialRampToValueAtTime(.001, t + .25);
+  o.connect(og).connect(audio.destination); o.start(t); o.stop(t + .26);
+  const s = audio.createBufferSource(), hp = audio.createBiquadFilter(), sg = audio.createGain();
+  s.buffer = noiseBuf(.12, x => Math.pow(1 - x, 3)); hp.type = 'highpass'; hp.frequency.value = 2500; sg.gain.value = .25;
+  s.connect(hp).connect(sg).connect(audio.destination); s.start(t + .01);
+}
+function ring(sec) {
+  if (!audio) return;
+  const t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain();
+  o.frequency.value = 3900;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.025, t + .2); g.gain.exponentialRampToValueAtTime(.0005, t + sec);
+  o.connect(g).connect(audio.destination); o.start(t); o.stop(t + sec);
+}
+function step() {
+  if (!audio) return;
+  const t = audio.currentTime, n = audio.createBufferSource(), lp = audio.createBiquadFilter(), g = audio.createGain();
+  n.buffer = noiseBuf(.12, x => Math.pow(1 - x, 4)); lp.type = 'lowpass'; lp.frequency.value = 350; g.gain.value = .35;
+  n.connect(lp).connect(g).connect(audio.destination); n.start(t);
+}
+
+function shoot() {
+  // somewhere in the visible part of the page, kept off the edges
+  const sx = rnd(.12, .88) * W, sy = rnd(.12, .85) * H;
+  const x = sx, y = page.scrollTop + sy;
+  hole(x, y);
+  burstAt(sx, sy);
+  flash.style.setProperty('--x', sx + 'px'); flash.style.setProperty('--y', sy + 'px');
+  anims.push(flash.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, easing: 'ease-out' }));
+  anims.push(stage.animate([{ transform: `translate(${rnd(-9, 9)}px,${rnd(-7, 7)}px)` }, { transform: `translate(${rnd(-4, 4)}px,${rnd(-3, 3)}px)` }, { transform: 'none' }], { duration: 170, easing: 'ease-out' }));
+  bang();
+  dark.style.opacity = Math.min(1, holes.length * .2);
+}
+
+function play() {
+  if (fired) return;
+  fired = true;
+  size(); makeSvg();
+  const groups = (markerEl().dataset.shots || '1,3,2').split(',').map(n => Math.max(1, parseInt(n, 10) || 1));
+  if (reduce) {
+    groups.reduce((a, b) => a + b, 0) && Array.from({ length: groups.reduce((a, b) => a + b, 0) }, () => hole(rnd(.12, .88) * W, page.scrollTop + rnd(.12, .85) * H));
+    dark.style.opacity = .6; status.textContent = 'Shots fired'; return;
+  }
+  page.style.overflowY = 'hidden';
+  dark.style.transition = 'opacity .2s';
+  raf = requestAnimationFrame(frame);
+  status.textContent = 'Shots';
+  let t = 0;
+  groups.forEach((n, gi) => {
+    for (let i = 0; i < n; i++) { later(() => { if (fired) shoot(); }, t); t += rnd(110, 170); }
+    t += gi === 0 ? 900 : 700;
+  });
+  later(() => ring(3.2), t - 500);
+  // quiet, then a shadow passes behind the holes from right to left
+  later(() => {
+    if (!fired) return;
+    page.style.overflowY = '';
+    status.textContent = 'Quiet';
+  }, t + 200);
+  later(() => {
+    if (!fired) return;
+    status.textContent = 'Someone is still out there';
+    const sorted = holes.slice().sort((a, b) => b.x - a.x), span = Math.max(1, sorted[0].x - sorted[sorted.length - 1].x);
+    sorted.forEach(h => {
+      const d = (sorted[0].x - h.x) / span * 1600;
+      anims.push(h.lightG.animate([{ opacity: 1 }, { opacity: .12, offset: .4 }, { opacity: .12, offset: .6 }, { opacity: 1 }], { duration: 700, delay: d, easing: 'ease-in-out' }));
+    });
+    [0, 650, 1300, 1950].forEach(d => later(step, d));
+  }, t + 1800);
+  later(() => { if (fired) { cancelAnimationFrame(raf); raf = 0; ctx.clearRect(0, 0, W, H); status.textContent = 'Keep reading'; } }, t + 4300);
+}
+
+function reset() {
+  fired = false;
+  cancelAnimationFrame(raf); raf = 0; parts = [];
+  timers.forEach(clearTimeout); timers = [];
+  anims.forEach(a => a.cancel()); anims = [];
+  if (svg) { svg.remove(); svg = null; } holes = [];
+  if (W) ctx.clearRect(0, 0, W, H);
+  if (dark) { dark.remove(); dark = null; }
+  page.style.overflowY = '';
+  page.scrollTop = 0;
+  io.disconnect(); const m = markerEl(); if (m) io.observe(m);
+  status.textContent = 'Waiting for the reader to reach the marked line';
+}
+
+const io = new IntersectionObserver(entries => {
+  for (const e of entries) if (e.isIntersecting) play();
+}, { root: page, rootMargin: '0px 0px -35% 0px', threshold: 1 });
+io.observe(markerEl());
+
+document.getElementById('jump').addEventListener('click', () => {
+  if (fired) reset();
+  const m = markerEl();
+  const top = m.getBoundingClientRect().top - page.getBoundingClientRect().top + page.scrollTop;
+  page.scrollTo({ top: top - page.clientHeight * .5, behavior: reduce ? 'auto' : 'smooth' });
+  later(() => { if (!fired) play(); }, 1100);
+});
+document.getElementById('replay').addEventListener('click', reset);
+soundBtn.addEventListener('click', async () => {
+  try {
+    if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') await audio.resume();
+    const on = soundBtn.getAttribute('aria-pressed') !== 'true';
+    soundBtn.setAttribute('aria-pressed', String(on));
+    soundBtn.textContent = on ? 'Sound: on' : 'Sound: off';
+    if (!on) { await audio.close(); audio = null; }
+  } catch (err) { soundBtn.textContent = 'Sound unavailable'; }
+});
+markBtn.addEventListener('click', () => {
+  const m = markerEl();
+  if (!m) return;
+  const on = !m.classList.contains('show');
+  m.classList.toggle('show', on);
+  m.textContent = on ? 'bullet-holes marker' : '';
+  markBtn.setAttribute('aria-pressed', String(on));
+  markBtn.textContent = on ? 'Hide marker' : 'Show marker';
+});
+}
+</script>
+</body>
+</html>

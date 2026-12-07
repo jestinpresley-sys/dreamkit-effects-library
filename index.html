@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DreamKit Effects Library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@1,8..60,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d0c0b;--panel:#171513;--line:#2a2724;--ink:#eeebe5;--muted:#a19b92;--accent:#e8b04a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+a{color:inherit}
+header{padding:clamp(32px,7vw,88px) max(5vw,18px) 18px;max-width:1200px;margin:0 auto}
+.kicker{font:600 12px/1 Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+h1{font:700 clamp(34px,7vw,64px)/1.02 "Space Grotesk",sans-serif;margin:12px 0 14px;letter-spacing:-.02em}
+.lede{font:italic 400 clamp(17px,2.2vw,21px)/1.45 "Source Serif 4",Georgia,serif;color:var(--muted);max-width:40ch;margin:0}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px max(5vw,18px);max-width:1200px;margin:0 auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;font:500 14px/1 Inter,sans-serif;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip .n{opacity:.55;margin-left:6px}
+main{max-width:1200px;margin:0 auto;padding:8px max(5vw,18px) 80px}
+section{margin-top:34px}
+section[hidden]{display:none}
+h2{font:700 13px/1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 14px;display:flex;align-items:center;gap:10px}
+h2::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--g)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.card{position:relative;display:flex;flex-direction:column;gap:8px;text-align:left;padding:18px 18px 16px;min-height:132px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(160deg,color-mix(in srgb,var(--g) 14%,var(--panel)),var(--panel) 60%);color:var(--ink);cursor:pointer;font:inherit;overflow:hidden;transition:transform .18s,border-color .18s}
+.card:hover,.card:focus-visible{transform:translateY(-2px);border-color:color-mix(in srgb,var(--g) 60%,var(--line));outline:none}
+.card b{font:700 19px/1.15 "Space Grotesk",sans-serif}
+.card span{color:var(--muted);font-size:14px;line-height:1.4}
+.card code{margin-top:auto;font:500 12px/1 ui-monospace,Menlo,monospace;color:color-mix(in srgb,var(--g) 70%,var(--ink));opacity:.9}
+.card::after{content:"▶";position:absolute;right:16px;top:16px;font-size:12px;color:var(--g);opacity:.8}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:0 18px 40px}
+/* viewer */
+#viewer{position:fixed;inset:0;z-index:20;background:#000;display:flex;flex-direction:column}
+#viewer[hidden]{display:none}
+.bar{display:flex;align-items:center;gap:8px;padding:8px max(env(safe-area-inset-left),10px) 8px 10px;padding-top:max(8px,env(safe-area-inset-top));background:#111;border-bottom:1px solid #2a2724}
+.bar button{font:500 14px/1 Inter,sans-serif;min-height:40px;min-width:40px;padding:0 12px;border-radius:10px;border:1px solid #2f2c28;background:#1b1917;color:#eee;cursor:pointer}
+.bar .title{flex:1;text-align:center;font:700 15px/1.2 "Space Grotesk",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .title small{display:block;font:500 11px/1.3 Inter,sans-serif;color:#9a948b;letter-spacing:.08em;text-transform:uppercase}
+iframe{flex:1;width:100%;border:0;background:var(--bg)}
+@media (max-width:520px){.bar .lbl{display:none}}
+@media (prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">Presley Designs · DreamKit</div>
+  <h1>Effects Library</h1>
+  <p class="lede">Every page effect DreamKit can play while someone reads. Tap one to open its live demo.</p>
+</header>
+<nav aria-label="Filter by genre"><div class="chips" id="chips"></div></nav>
+<main id="main"></main>
+<footer>All 45 effects built · Tap Sound inside a demo to hear it</footer>
+
+<div id="viewer" hidden role="dialog" aria-modal="true" aria-labelledby="vTitle">
+  <div class="bar">
+    <button id="back" aria-label="Back to all effects">← <span class="lbl">All effects</span></button>
+    <button id="prev" aria-label="Previous effect">‹</button>
+    <div class="title" id="vTitle"></div>
+    <button id="next" aria-label="Next effect">›</button>
+  </div>
+  <iframe id="frame" title="Effect demo" allow="autoplay; vibrate"></iframe>
+</div>
+
+<script>
+const GENRES=[
+ ["Horror","#d6453d",[["rip","Knife slash","A blade tears the page in two","slash"],["bleed","Blood drip","Blood seeps down and soaks the page","bleed"],["claws","Claw scratches","Talons rip four tears through the paper","claws"],["possessed","Possessed text","Letters twitch, then spell a warning","possessed"],["lightsout","Lights out","The page goes dark; read by torchlight","lights-out"],["handprint","Bloody handprint","A hand slams the page and smears","handprint"],["eyes","Eyes in the dark","Eyes open in the margins and follow you","eyes"]]],
+ ["Romance","#e7709a",[["romance","Petal dissolve","The page drifts away as rose petals","petals"],["kiss","Lipstick kiss","A lipstick print and a handwritten line","kiss"],["rain","Rain on glass","Rain gathers as you scroll; words in the fog","rain"],["letterfold","Letter fold","The page folds into a sealed envelope","letter-fold"],["gold","Fade to gold","Warm light builds to a gilded sentence","fade-to-gold"],["tears","Ink tears","Tears fall and smudge the ink","ink-tears"]]],
+ ["Fantasy","#9b6cf0",[["dragonfire","Dragon fire","A dragon passes and burns the page away","dragon-fire"],["spell","Spell burn","A glowing sigil sears into the paper","spell-burn"],["map","Map unfold","A folded map opens with the route marked","map-unfold"],["portal","Portal","Words spiral into a window to another world","portal"],["frost","Frost","Ice crystals creep across and freeze the text","frost"]]],
+ ["Sci-fi","#33c2d6",[["glitch","Glitch","The page corrupts and types a message","glitch"],["hologram","Hologram","A holographic page that decrypts on cue","hologram"],["warp","Warp jump","Stars streak as the page jumps to light speed","warp"],["alert","System alert","Red alert takes over the page","alert"],["decrypt","Decrypt","Redacted text unscrambles line by line","decrypt"]]],
+ ["Thriller","#e0a83a",[["redacted","Redacted","Black bars from the start; one peels away","redacted"],["clue","Clue highlight","Two clues circled and joined with red string","clue-link"],["buzz","Phone buzz","The page buzzes as messages arrive","phone-buzz"],["bullets","Bullet holes","Shots punch light through the page","bullet-holes"],["typewriter","Typewriter","A note types itself, key by key","typewriter"]]],
+ ["Action","#f06a2a",[["shatter","Shatter","The page cracks and shatters like glass","shatter"],["explosion","Explosion","Flash, shockwave, and a scorched page","explosion"],["impact","Impact frame","A comic-style freeze on the hit","impact-frame"],["crash","Car crash","Headlights, then the page crumples on impact","car-crash"]]],
+ ["Drama","#6f9fd8",[["water","Water damage","Drops soak in and make the ink run","water-damage"],["memory","Memory fade","The page dissolves into a sepia flashback","memory-fade"],["crumple","Crumple","The page is balled up and thrown","crumple"],["photo","Burned photo","An old photo catches fire and burns away","burned-photo"]]],
+ ["Comedy","#7ccf5a",[["scratch","Record scratch","Freeze frame: “you’re probably wondering…”","record-scratch"],["spit","Spit take","Coffee sprays across the page","spit-take"],["pratfall","Text pratfall","A word slips and falls down the page","text-pratfall"],["stamp","Stamp","A rubber stamp slams down a verdict","stamp"]]],
+ ["Any genre","#c9c2b6",[["heartbeat","Heartbeat","The page pulses faster as tension builds","heartbeat"],["shake","Screen shake","Bump, slam, rumble or quake","screen-shake"],["weather","Weather","Snow, fog, rain or embers across the story","weather"],["chapter","Chapter transitions","Burn, page-turn or ink between chapters","chapter-transition"],["choice","Reader choice","The page splits; the reader picks a path","reader-choice"]]]
+];
+const ALL=[];GENRES.forEach(([g,c,list])=>list.forEach(e=>ALL.push({dir:e[0],name:e[1],line:e[2],attr:e[3],genre:g,color:c})));
+const main=document.getElementById('main'),chips=document.getElementById('chips');
+function chip(label,count,key){const b=document.createElement('button');b.className='chip';b.dataset.key=key;b.innerHTML=`${label}<span class="n">${count}</span>`;b.onclick=()=>filter(key);chips.append(b);}
+chip('All',ALL.length,'*');GENRES.forEach(([g,,l])=>chip(g,l.length,g));
+GENRES.forEach(([g,c,list])=>{
+  const s=document.createElement('section');s.dataset.genre=g;s.style.setProperty('--g',c);
+  s.innerHTML=`<h2>${g}</h2><div class="grid"></div>`;
+  const grid=s.querySelector('.grid');
+  list.forEach(e=>{const b=document.createElement('button');b.className='card';b.innerHTML=`<b>${e[1]}</b><span>${e[2]}</span><code>data-effect="${e[3]}"</code>`;b.onclick=()=>open(e[0]);grid.append(b);});
+  main.append(s);
+});
+function filter(key){[...chips.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.key===key));[...main.children].forEach(s=>s.hidden=key!=='*'&&s.dataset.genre!==key);}
+filter('*');
+const viewer=document.getElementById('viewer'),frame=document.getElementById('frame'),vTitle=document.getElementById('vTitle');
+let cur=-1,lastFocus=null;
+function open(dir,push=true){
+  const i=ALL.findIndex(e=>e.dir===dir);if(i<0)return;cur=i;const e=ALL[i];
+  if(viewer.hidden)lastFocus=document.activeElement;
+  frame.src=`effects/${e.dir}/index.html`;
+  vTitle.innerHTML=`${e.name}<small style="color:${e.color}">${e.genre} · ${i+1} of ${ALL.length}</small>`;
+  document.title=`${e.name} · DreamKit`;
+  viewer.hidden=false;document.body.style.overflow='hidden';
+  if(push)try{history.pushState({dir},'',`#${dir}`)}catch(_){}
+  document.getElementById('back').focus();
+}
+function close(push=true){
+  viewer.hidden=true;frame.src='about:blank';document.body.style.overflow='';document.title='DreamKit Effects Library';
+  if(push)try{history.pushState({},'',location.pathname+location.search)}catch(_){}
+  lastFocus&&lastFocus.focus&&lastFocus.focus();
+}
+document.getElementById('back').onclick=()=>close();
+document.getElementById('prev').onclick=()=>open(ALL[(cur-1+ALL.length)%ALL.length].dir);
+document.getElementById('next').onclick=()=>open(ALL[(cur+1)%ALL.length].dir);
+document.addEventListener('keydown',ev=>{if(viewer.hidden)return;if(ev.key==='Escape')close();});
+addEventListener('popstate',()=>{const d=location.hash.slice(1);d?open(d,false):(!viewer.hidden&&close(false));});
+if(location.hash.length>1)open(location.hash.slice(1),false);
+</script>
+</body>
+</html>

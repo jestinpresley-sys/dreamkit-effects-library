@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DreamKit Screen Shake</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: physical; the reader feels the hit in their hands.
+   IDEA: one small, reusable effect for any genre: the page jolts when something hits. It comes in a few weights, from a light bump to a door slam, a long rolling rumble and a full quake, and can be pushed from one side. This demo puts three of them in one short scene.
+   PICTURE: the page itself, shaken.
+   COLOUR and TYPE: plain book paper and ink; nothing added but a little falling dust on the heavy hits; Source Serif story, Space Grotesk titles, Inter UI.
+   LAYOUT: one centred book stage, a row of presets to try, controls, and a short how-it-works band. */
+:root{color-scheme:light dark;--bg:light-dark(#e8e5df,#0b0a09);--ink:light-dark(#1d1b18,#ecebe7);--muted:light-dark(#68625a,#a8a39b);--accent:#2f6fe0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+button{font:inherit;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{max-width:760px;margin:0 auto;padding-bottom:0}
+.top h1{font:700 clamp(28px,4.8vw,42px)/1.08 'Space Grotesk',sans-serif;margin:0 0 10px;text-wrap:balance}
+.top p{margin:0;color:var(--muted);max-width:60ch}
+.sample{font-size:13px;color:var(--muted);margin-top:6px}
+
+.wrap{max-width:760px;margin:0 auto;padding-top:20px}
+.frame{position:relative;height:clamp(460px,70vh,620px);border-radius:3px;overflow:hidden;background:#1a1612}
+.stage{position:absolute;inset:-14px;overflow:hidden}
+.page{position:absolute;inset:14px;z-index:1;overflow-y:auto;color:#2a241d;padding:clamp(26px,6vw,64px) clamp(22px,7vw,72px) 46vh;
+  background:radial-gradient(120% 80% at 0% 0%,rgba(120,90,40,.08),transparent 60%),linear-gradient(180deg,#f3ecdd,#e9dfc8)}
+.page .ch{font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.1em;color:#8a7b66;margin:0 0 18px}
+.page h2{font:700 clamp(26px,4.4vw,34px)/1.1 'Space Grotesk',sans-serif;margin:0 0 22px}
+.page p{font:18px/1.7 'Source Serif 4',Georgia,serif;margin:0 0 1.1em;max-width:62ch}
+.page p.big{font-style:italic;color:#14110d}
+.fx{display:inline-block;width:1px;height:1em;vertical-align:middle}
+.fx.show{width:auto;height:auto;font:600 11.5px/1 Inter,sans-serif;font-style:normal;color:var(--accent);border:1px dashed var(--accent);border-radius:4px;padding:3px 6px;margin-left:6px}
+canvas.dust{position:absolute;inset:0;z-index:2;width:100%;height:100%;pointer-events:none}
+
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.presets span{font-size:14px;color:var(--muted);margin-right:4px}
+.presets button{min-height:40px;padding:0 14px;font-size:14px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.controls .primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.status{font-size:14px;color:var(--muted);margin-left:auto}
+@media(max-width:600px){.status{margin-left:0;width:100%}}
+
+.how{max-width:760px;margin:0 auto;padding-top:8px}
+.how h2{font:700 22px/1.2 'Space Grotesk',sans-serif;margin:0 0 12px}
+.how ol{margin:0 0 18px;padding-left:1.2em}
+.how li{margin-bottom:8px}
+.how table{border-collapse:collapse;width:100%;margin:0 0 18px;font-size:14.5px}
+.how th,.how td{text-align:left;padding:8px 10px;border-bottom:1px solid light-dark(#d6dae0,#262a31);vertical-align:top}
+.how th{font-weight:600}
+.how code{font:13px ui-monospace,Menlo,monospace}
+pre.code{overflow-x:auto;background:light-dark(#fff,#111317);border:1px solid light-dark(#d6dae0,#262a31);border-radius:8px;padding:14px 16px;font:13.5px/1.6 ui-monospace,Menlo,monospace;margin:0}
+</style>
+</head>
+<body>
+
+<header class="band top">
+  <h1>A short jolt for any impact</h1>
+  <p>A small effect every genre can use: the page jolts when something hits. It comes in weights, from a light bump to a door slam, a long rumble and a full quake, and can be pushed from one side. Scroll the scene to feel three of them, or try each weight with the buttons.</p>
+  <p class="sample">Sample story text for the demo.</p>
+</header>
+
+<main class="band wrap">
+  <div class="frame">
+    <div class="stage" id="stage">
+      <article class="page" id="page" tabindex="0" aria-label="Story page, scroll to read">
+        <p class="ch">CHAPTER 1 · HOLLOWAY HOUSE</p>
+        <h2>The First Night</h2>
+        <p>The storm had been building since dinner. By ten, the rain was coming sideways, and the old house groaned every time the wind leaned on it.</p>
+        <p>Jonah lay in the guest bed with the covers pulled to his chin, counting the seconds between the flashes and the sound.</p>
+        <p class="big">Six seconds. Then the thunder rolled in over the hills and shook the whole house.<span class="fx" data-effect="screen-shake" data-preset="rumble"></span></p>
+        <p>The window rattled in its frame. Somewhere downstairs, a dog barked twice and then thought better of it.</p>
+        <p>He had almost drifted off when he heard footsteps in the hall. Slow. Heavy. Stopping outside his room.</p>
+        <p class="big">Then the door at the end of the hall slammed so hard the pictures jumped on the wall.<span class="fx" data-effect="screen-shake" data-preset="slam" data-from="left"></span></p>
+        <p>Silence. Rain. His own heartbeat in his ears.</p>
+        <p>He made himself breathe. Old houses had drafts. Drafts slammed doors. That was all it was.</p>
+        <p class="big">And then, directly above him, in the attic nobody had opened in years, something heavy hit the floor.<span class="fx" data-effect="screen-shake" data-preset="bump" data-from="top"></span></p>
+        <p>Jonah did not move. He did not breathe. He stared at the ceiling and waited for the sound of it getting up.</p>
+      </article>
+      <canvas class="dust" id="dust" aria-hidden="true"></canvas>
+    </div>
+  </div>
+
+  <div class="presets" role="group" aria-label="Try a shake">
+    <span>Try:</span>
+    <button type="button" data-try="bump">Bump</button>
+    <button type="button" data-try="slam">Slam</button>
+    <button type="button" data-try="rumble">Rumble</button>
+    <button type="button" data-try="quake">Quake</button>
+  </div>
+  <div class="controls">
+    <button class="primary" id="jump" type="button">Read the scene</button>
+    <button id="replay" type="button">Replay</button>
+    <button id="sound" type="button" aria-pressed="false">Sound: off</button>
+    <button id="mark" type="button" aria-pressed="false">Show markers</button>
+    <span class="status" id="status" role="status">Scroll to read</span>
+  </div>
+</main>
+
+<section class="band how">
+  <h2>How it works</h2>
+  <ol>
+    <li><strong>Marker.</strong> An invisible tag sits on any line with an impact, and says which weight of shake to use and, if wanted, which side the hit comes from.</li>
+    <li><strong>The shake.</strong> The page is knocked off centre and settles back, with a smooth, natural wobble rather than a mechanical buzz. Bigger weights move further, last longer and tilt a little.</li>
+    <li><strong>Direction.</strong> A hit from one side pushes the page away from that side first, so a door slamming on the left throws the page right.</li>
+    <li><strong>Heavy hits.</strong> Slams and quakes also shake a little dust down from the top of the page.</li>
+    <li><strong>Gentle on readers.</strong> With reduced motion turned on, the page doesn't move; only the sound plays, if it is on.</li>
+  </ol>
+  <table>
+    <thead><tr><th>Weight</th><th>Feels like</th><th>Settings</th></tr></thead>
+    <tbody>
+      <tr><td><code>bump</code></td><td>Something dropped, a car door, a knock</td><td>up to 7 px, about 0.35 s</td></tr>
+      <tr><td><code>slam</code></td><td>A door slam, a punch, a crash</td><td>up to 18 px and 1.2°, about 0.6 s, dust</td></tr>
+      <tr><td><code>rumble</code></td><td>Thunder, a train passing, an engine</td><td>up to 6 px, about 2 s, swells then fades</td></tr>
+      <tr><td><code>quake</code></td><td>An earthquake, an explosion nearby</td><td>up to 26 px and 2°, about 2.4 s, dust</td></tr>
+    </tbody>
+  </table>
+  <pre class="code"><code>&lt;p&gt;…the door slammed so hard the pictures jumped.&lt;span data-effect="screen-shake"
+   data-preset="slam" data-from="left"&gt;&lt;/span&gt;&lt;/p&gt;</code></pre>
+</section>
+
+<script>
+{
+const stage = document.getElementById('stage');
+const page = document.getElementById('page');
+const cv = document.getElementById('dust'), ctx = cv.getContext('2d');
+const status = document.getElementById('status');
+const soundBtn = document.getElementById('sound'), markBtn = document.getElementById('mark');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const markers = [...page.querySelectorAll('[data-effect="screen-shake"]')];
+const fired = new Set();
+let audio = null, raf = 0, shakes = [], parts = [], W = 0, H = 0, dpr = 1;
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+const PRESETS = {
+  bump:   { amp: 7,  rot: .3,  dur: 350,  freq: 22, attack: .02, dust: 0,  label: 'Bump' },
+  slam:   { amp: 18, rot: 1.2, dur: 600,  freq: 18, attack: .02, dust: 40, label: 'Slam' },
+  rumble: { amp: 6,  rot: .25, dur: 2000, freq: 14, attack: .35, dust: 0,  label: 'Rumble' },
+  quake:  { amp: 26, rot: 2,   dur: 2400, freq: 9,  attack: .08, dust: 90, label: 'Quake' }
+};
+
+// smooth noise so the shake wobbles like something physical instead of buzzing
+const perm = Array.from({ length: 512 }, () => Math.random() * 2 - 1);
+function noise(x, seed) {
+  const i = Math.floor(x), f = x - i, s = f * f * (3 - 2 * f);
+  const a = perm[(i + seed) & 511], b = perm[(i + 1 + seed) & 511];
+  return a + (b - a) * s;
+}
+
+function size() {
+  W = cv.clientWidth; H = cv.clientHeight; dpr = Math.min(2, devicePixelRatio || 1);
+  cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function shake(name, from) {
+  const p = PRESETS[name] || PRESETS.bump;
+  status.textContent = p.label;
+  sound(name);
+  if (reduce) return;
+  // a hit from one side knocks the page away from that side first
+  const dir = { left: [1, 0], right: [-1, 0], top: [0, 1], bottom: [0, -1] }[from] || null;
+  shakes.push({ p, t0: performance.now(), dir, seed: (Math.random() * 400) | 0 });
+  if (p.dust) { size(); for (let i = 0; i < p.dust; i++) parts.push({ x: rnd(0, W), y: rnd(-20, 10), vx: rnd(-10, 10), vy: rnd(20, 120), life: 0, max: rnd(1, 2.2), s: rnd(1, 2.6) }); }
+  if (!raf) raf = requestAnimationFrame(tick);
+}
+
+function tick(now) {
+  let x = 0, y = 0, r = 0;
+  shakes = shakes.filter(s => {
+    const k = (now - s.t0) / s.p.dur;
+    if (k >= 1) return false;
+    // envelope: a fast attack (slower for a rumble), then a decay
+    const env = k < s.p.attack ? k / s.p.attack : Math.pow(1 - (k - s.p.attack) / (1 - s.p.attack), 2);
+    const t = (now - s.t0) / 1000 * s.p.freq;
+    let nx = noise(t, s.seed), ny = noise(t, s.seed + 101);
+    // the first push goes away from the hit
+    if (s.dir && k < .18) { const push = 1 - k / .18; nx = nx * (1 - push) + s.dir[0] * push; ny = ny * (1 - push) + s.dir[1] * push; }
+    x += nx * s.p.amp * env; y += ny * s.p.amp * env; r += noise(t, s.seed + 211) * s.p.rot * env;
+    return true;
+  });
+  stage.style.transform = shakes.length ? `translate(${x.toFixed(2)}px,${y.toFixed(2)}px) rotate(${r.toFixed(3)}deg)` : '';
+  // dust
+  ctx.clearRect(0, 0, W, H);
+  const dt = 1 / 60;
+  parts = parts.filter(p => (p.life += dt) < p.max);
+  for (const p of parts) { p.vy += 120 * dt; p.x += p.vx * dt; p.y += p.vy * dt; ctx.fillStyle = `rgba(120,105,85,${(1 - p.life / p.max) * .6})`; ctx.fillRect(p.x, p.y, p.s, p.s); }
+  if (shakes.length || parts.length) raf = requestAnimationFrame(tick);
+  else { raf = 0; stage.style.transform = ''; }
+}
+
+// sound: a low hit, a sharp slam, or a long rolling rumble
+function noiseBuf(sec, shape) { const n = Math.floor(audio.sampleRate * sec), b = audio.createBuffer(1, n, audio.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * shape(i / n); return b; }
+function sound(name) {
+  if (!audio) return;
+  const t = audio.currentTime;
+  const hit = (f0, f1, dur, v) => { const o = audio.createOscillator(), g = audio.createGain(); o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + dur * 1.3); o.connect(g).connect(audio.destination); o.start(t); o.stop(t + dur * 1.35); };
+  const rush = (dur, cut, v, shape) => { const n = audio.createBufferSource(), lp = audio.createBiquadFilter(), g = audio.createGain(); n.buffer = noiseBuf(dur, shape); lp.type = 'lowpass'; lp.frequency.value = cut; g.gain.value = v; n.connect(lp).connect(g).connect(audio.destination); n.start(t); };
+  if (name === 'bump') { hit(120, 50, .15, .5); rush(.08, 900, .3, x => Math.pow(1 - x, 4)); }
+  if (name === 'slam') { hit(140, 40, .22, .8); rush(.25, 2600, .6, x => Math.pow(1 - x, 5)); }
+  if (name === 'rumble') { rush(2.4, 140, 1.4, x => Math.sin(Math.min(1, x / .2) * Math.PI / 2) * Math.pow(1 - x, 1.2)); hit(55, 30, 1.6, .35); }
+  if (name === 'quake') { rush(2.8, 220, 1.6, x => (x < .05 ? x / .05 : Math.pow(1 - x, 1.4)) * (Math.random() < .05 ? 1.6 : 1)); hit(70, 25, 2, .6); }
+}
+
+// scrolling the scene: each marker fires once
+const io = new IntersectionObserver(entries => {
+  for (const e of entries) if (e.isIntersecting && !fired.has(e.target)) { fired.add(e.target); shake(e.target.dataset.preset, e.target.dataset.from); }
+}, { root: page, rootMargin: '0px 0px -35% 0px', threshold: 1 });
+markers.forEach(m => io.observe(m));
+
+function reset() {
+  fired.clear(); shakes = []; parts = [];
+  cancelAnimationFrame(raf); raf = 0; stage.style.transform = '';
+  if (W) ctx.clearRect(0, 0, W, H);
+  page.scrollTop = 0;
+  io.disconnect(); markers.forEach(m => io.observe(m));
+  status.textContent = 'Scroll to read';
+}
+
+document.querySelectorAll('[data-try]').forEach(b => b.addEventListener('click', () => shake(b.dataset.try, b.dataset.try === 'slam' ? 'left' : null)));
+// the demo button reads the scene for you, steadily, so each shake lands on its line
+document.getElementById('jump').addEventListener('click', () => {
+  reset();
+  const pr = page.getBoundingClientRect();
+  const last = markers[markers.length - 1];
+  const end = last.getBoundingClientRect().top - pr.top + page.scrollTop - page.clientHeight * .45;
+  if (reduce) { page.scrollTop = end; return; }
+  const t1 = performance.now();
+  const step = now => { const k = Math.min(1, (now - t1) / 11000); page.scrollTop = end * k; if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+});
+document.getElementById('replay').addEventListener('click', reset);
+soundBtn.addEventListener('click', async () => {
+  try {
+    if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') await audio.resume();
+    const on = soundBtn.getAttribute('aria-pressed') !== 'true';
+    soundBtn.setAttribute('aria-pressed', String(on));
+    soundBtn.textContent = on ? 'Sound: on' : 'Sound: off';
+    if (!on) { await audio.close(); audio = null; }
+  } catch (err) { soundBtn.textContent = 'Sound unavailable'; }
+});
+markBtn.addEventListener('click', () => {
+  const on = !markers[0].classList.contains('show');
+  markers.forEach(m => { m.classList.toggle('show', on); m.textContent = on ? m.dataset.preset + (m.dataset.from ? ' from ' + m.dataset.from : '') : ''; });
+  markBtn.setAttribute('aria-pressed', String(on));
+  markBtn.textContent = on ? 'Hide markers' : 'Show markers';
+});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DreamKit Fade to Gold</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=EB+Garamond:ital,wght@0,400;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tender, warm, unhurried; the light does the talking.
+   IDEA: as the reader goes on, the page slips into golden hour; at the key line the words themselves turn to gold leaf.
+   PICTURE: the page itself, large, washed in late sun: slanted rays, floating dust, warm ink, a gilded sentence.
+   COLOUR and TYPE: ivory paper warming to amber, honey light, burnished gold leaf; Cormorant for titles, EB Garamond for story, Inter for UI.
+   LAYOUT: one centred book stage, controls under it, a short how-it-works band. */
+:root{color-scheme:light dark;--bg:light-dark(#ece6dd,#100c08);--ink:light-dark(#2a1f16,#f2e9dc);--muted:light-dark(#7a6a58,#b8a690);--accent:#a8781e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+button{font:inherit;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{max-width:760px;margin:0 auto;padding-bottom:0}
+.top h1{font:600 clamp(32px,5.4vw,48px)/1.02 'Cormorant Garamond',Georgia,serif;margin:0 0 8px;text-wrap:balance}
+.top p{margin:0;color:var(--muted);max-width:60ch}
+.sample{font-size:13px;color:var(--muted);margin-top:6px}
+</style>
+<header class="band top">
+  <h1>The page slips into golden hour</h1>
+  <p>Scroll through the story. The further you read, the warmer the light: the ink goes amber, low sun slants across the page and dust drifts in it. At the key line, the words themselves turn to gold leaf.</p>
+  <p class="sample">Sample story text for the demo.</p>
+</header>
+
+<style>
+.wrap{max-width:760px;margin:0 auto;padding-top:20px}
+.stage{position:relative;height:clamp(460px,70vh,620px);border-radius:3px;overflow:hidden;background:#1a120a}
+.page{position:absolute;inset:0;z-index:1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .24 0 0 0 0 .2 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(120% 90% at 50% 35%,#f7f2ea 0%,#ede4d6 70%,#dccdb9 100%);background-color:#f1e9dd;color:var(--story-ink,#2a1f16);overflow-y:auto;box-shadow:inset 0 0 80px rgba(110,80,40,.16);padding:clamp(26px,6vw,64px) clamp(22px,7vw,72px) 46vh}
+.page .ch{font:500 13px/1 Inter,sans-serif;color:#8a7560;margin:0 0 18px}
+.page h2{font:600 clamp(28px,4.6vw,38px)/1.08 'Cormorant Garamond',Georgia,serif;margin:0 0 22px}
+.page p{font:18.5px/1.7 'EB Garamond',Georgia,serif;margin:0 0 1.1em;max-width:62ch}
+.page p.big{font-style:italic;font-size:21px}
+.gild{position:relative;display:inline}
+.gw{display:inline-block;transition:color .4s,transform .9s cubic-bezier(.2,.8,.3,1)}
+.gw.on{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;font-style:italic;font-size:1.16em;background:linear-gradient(100deg,#5c3a0c 0%,#9a6a1c 20%,#e9c56a 36%,#fff0bd 42%,#c9962f 52%,#6e4710 66%,#b88a2c 82%,#7a5212 100%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 rgba(70,40,5,.55)) drop-shadow(0 0 10px rgba(255,200,100,.45));transform:translateY(-1px);animation:sheen 3.2s ease-in-out infinite}
+@keyframes sheen{0%{background-position:100% 0}50%{background-position:0% 0}100%{background-position:100% 0}}
+.fx{display:inline-block;width:1px;height:1em;vertical-align:middle}
+.fx.show{width:auto;height:auto;font:600 11.5px/1 Inter,sans-serif;font-style:normal;color:var(--accent);border:1px dashed var(--accent);border-radius:4px;padding:3px 6px;margin-left:6px}
+.warm{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;background:linear-gradient(160deg,#ffd9a0 0%,#f2b86c 45%,#c9803c 100%);mix-blend-mode:multiply}
+.rays{position:absolute;inset:-30%;z-index:3;pointer-events:none;opacity:0;mix-blend-mode:screen;background:repeating-linear-gradient(118deg,rgba(255,214,140,0) 0px,rgba(255,214,140,0) 50px,rgba(255,226,160,.85) 82px,rgba(255,214,140,0) 125px,rgba(255,214,140,0) 205px,rgba(255,236,180,.6) 228px,rgba(255,214,140,0) 262px);-webkit-mask-image:radial-gradient(70% 60% at 82% 12%,#000 0%,rgba(0,0,0,.5) 45%,transparent 80%);mask-image:radial-gradient(70% 60% at 82% 12%,#000 0%,rgba(0,0,0,.5) 45%,transparent 80%);filter:blur(6px);animation:drift 14s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translate(-2%,1%)}to{transform:translate(2%,-1%)}}
+.glow{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;box-shadow:inset 0 0 120px 30px rgba(255,180,80,.55);background:radial-gradient(60% 50% at 88% 6%,rgba(255,236,190,.55),rgba(255,200,120,0) 70%);mix-blend-mode:screen}
+.leak{position:absolute;inset:0;z-index:6;pointer-events:none;opacity:0;background:radial-gradient(40% 70% at 0% 50%,rgba(255,170,80,.7),rgba(255,120,60,.0) 70%);mix-blend-mode:screen}
+canvas.dust{position:absolute;inset:0;z-index:5;width:100%;height:100%;pointer-events:none}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.controls .primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.status{font-size:14px;color:var(--muted);margin-left:auto}
+@media(max-width:600px){.status{margin-left:0;width:100%}}
+</style>
+<main class="band wrap">
+  <div class="stage" id="stage">
+    <article class="page" id="page" tabindex="0" aria-label="Story page, scroll to read">
+      <p class="ch">Chapter 20</p>
+      <h2>The Porch</h2>
+      <p>They had been married forty-one years, and they still argued about the right way to load the dishwasher. Tonight they had left the dishes in the sink and come out to the porch instead.</p>
+      <p>The field behind the house had gone the color of toast. Somewhere a screen door banged, and a dog barked twice at nothing.</p>
+      <p>He had his hand on the arm of her chair, not on her, just near. He had done that on their first date, too, at the drive-in, and she had pretended not to notice for a whole film.</p>
+      <p>The doctors had said months, maybe. Neither of them had said the word since.</p>
+      <p>The sun came lower. It found the edge of the porch, then the boards, then her hands in her lap, then his.</p>
+      <p class="big">She turned to him in that last light and said the thing she had never once said first: <span class="gild" id="gild">I have loved you every single day.</span><span class="fx" id="gold-marker" data-effect="fade-to-gold"></span></p>
+      <p>He didn't answer. He didn't have to. He just turned his hand over, and she put hers in it.</p>
+      <p>They stayed there until the light was gone, and a while after.</p>
+    </article>
+    <div class="warm" id="warm"></div>
+    <div class="rays" id="rays"></div>
+    <div class="glow" id="glow"></div>
+    <canvas class="dust" id="dust" aria-hidden="true"></canvas>
+    <div class="leak" id="leak"></div>
+  </div>
+
+  <div class="controls">
+    <button class="primary" id="jump" type="button">Scroll through the story</button>
+    <button id="replay" type="button">Replay</button>
+    <button id="sound" type="button" aria-pressed="false">Sound: off</button>
+    <button id="mark" type="button" aria-pressed="false">Show marker</button>
+    <span class="status" id="status" role="status">Scroll down to read</span>
+  </div>
+</main>
+
+<style>
+.how{max-width:760px;margin:0 auto;padding-top:8px}
+.how h2{font:600 26px/1.2 'Cormorant Garamond',Georgia,serif;margin:0 0 12px}
+.how ol{margin:0 0 18px;padding-left:1.2em}
+.how li{margin-bottom:8px}
+pre{overflow-x:auto;background:light-dark(#fff,#1a140e);border:1px solid light-dark(#e2d8c8,#3a2f22);border-radius:8px;padding:14px 16px;font:13.5px/1.6 ui-monospace,Menlo,monospace;margin:0}
+</style>
+<section class="band how">
+  <h2>How it works</h2>
+  <ol>
+    <li><strong>Tied to scrolling.</strong> The light follows how far the reader has read. Scrolling down warms it; scrolling back cools it.</li>
+    <li><strong>Golden hour.</strong> The paper takes on an amber wash, the ink warms from black to brown-gold, low sun slants in from the top corner in soft rays, and dust drifts slowly through the light.</li>
+    <li><strong>Marker.</strong> At the key line the edges of the page glow, and the words of one sentence turn to gold leaf one by one, with a slow sheen moving across them.</li>
+    <li><strong>The last of the light.</strong> Fine gold flecks lift off the sentence, and a warm light leak drifts across the page once.</li>
+  </ol>
+  <pre><code>&lt;span class="gild"&gt;I have loved you every single day.&lt;/span&gt;&lt;span data-effect="fade-to-gold"&gt;&lt;/span&gt;</code></pre>
+</section>
+
+<script>
+{
+const stage = document.getElementById('stage');
+const page = document.getElementById('page');
+const marker = document.getElementById('gold-marker');
+const gild = document.getElementById('gild');
+const warm = document.getElementById('warm');
+const rays = document.getElementById('rays');
+const glow = document.getElementById('glow');
+const leak = document.getElementById('leak');
+const canvas = document.getElementById('dust');
+const ctx = canvas.getContext('2d');
+const status = document.getElementById('status');
+const soundBtn = document.getElementById('sound');
+const markBtn = document.getElementById('mark');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const original = gild.textContent;
+let audio = null, padGain = null, padNodes = [], anims = [], timers = [], raf = 0, last = 0, W = 0, H = 0, dpr = 1;
+let p = 0, finaleOn = false, motes = [], flecks = [];
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+const rnd = (a, b) => a + Math.random() * (b - a);
+const mix = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
+
+gild.innerHTML = original.split(' ').map(w => `<span class="gw">${w}</span>`).join(' ');
+const words = [...gild.querySelectorAll('.gw')];
+
+const size = () => {
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = stage.clientWidth; H = stage.clientHeight;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+};
+new ResizeObserver(size).observe(stage);
+size();
+
+for (let i = 0; i < 90; i++) motes.push({ x: Math.random(), y: Math.random(), r: rnd(.5, 2.2), vx: rnd(-.004, .004), vy: rnd(-.006, .002), ph: rnd(0, 6.3), tw: rnd(.6, 1.6) });
+
+function progress() {
+  const end = marker.offsetTop - page.clientHeight * .5;
+  return Math.max(0, Math.min(1, page.scrollTop / Math.max(1, end)));
+}
+
+function applyLight() {
+  p = finaleOn ? 1 : progress();
+  const e = p * p * (3 - 2 * p);
+  warm.style.opacity = (e * .42).toFixed(3);
+  rays.style.opacity = (Math.max(0, (e - .15) / .85)).toFixed(3);
+  glow.style.opacity = finaleOn ? glow.style.opacity : (Math.max(0, (e - .5) / .5) * .45).toFixed(3);
+  const ink = mix([42, 31, 22], [92, 58, 22], e);
+  page.style.setProperty('--story-ink', `rgb(${ink.join(',')})`);
+  if (padGain && audio) padGain.gain.setTargetAtTime(.01 + e * .08, audio.currentTime, .5);
+  if (!finaleOn) status.textContent = p < .05 ? 'Scroll down to read' : p < .5 ? 'The afternoon light is warming' : p < .95 ? 'The sun is getting low' : 'Golden hour';
+  if (p >= 1 && !finaleOn) finale();
+}
+
+function frame(now) {
+  const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
+  ctx.clearRect(0, 0, W, H);
+  const e = p * p * (3 - 2 * p);
+  // dust drifting in the light, brightest inside the sunbeam from the top right
+  const show = Math.round(motes.length * Math.max(0, (e - .1) / .9));
+  for (let i = 0; i < show; i++) {
+    const m = motes[i];
+    m.ph += dt * m.tw;
+    m.x += (m.vx + Math.sin(m.ph) * .0015) * dt * 6; m.y += (m.vy + Math.cos(m.ph * .7) * .0012) * dt * 6;
+    if (m.x < -.02) m.x = 1.02; if (m.x > 1.02) m.x = -.02; if (m.y < -.02) m.y = 1.02; if (m.y > 1.02) m.y = -.02;
+    const beam = Math.max(0, 1 - Math.hypot(m.x - .82, (m.y - .12) * 1.2) / .9);
+    const a = (.15 + beam * .75) * (.6 + .4 * Math.sin(m.ph * 2));
+    const x = m.x * W, y = m.y * H;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, m.r * 3);
+    g.addColorStop(0, `rgba(255,236,190,${a.toFixed(3)})`); g.addColorStop(1, 'rgba(255,220,150,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, m.r * 3, 0, Math.PI * 2); ctx.fill();
+  }
+  // gold flecks lifting off the gilded sentence
+  for (const f of flecks) {
+    f.life += dt; f.x += f.vx * dt; f.y += f.vy * dt; f.vy -= 6 * dt; f.rot += f.vr * dt;
+    const k = f.life / f.max, a = Math.min(1, f.life / .3) * (1 - k);
+    ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.rot); ctx.scale(1, Math.abs(Math.cos(f.rot * 1.7)) + .2);
+    ctx.fillStyle = `rgba(${f.c},${a.toFixed(3)})`; ctx.fillRect(-f.s / 2, -f.s / 2, f.s, f.s * .7);
+    ctx.restore();
+  }
+  flecks = flecks.filter(f => f.life < f.max);
+  raf = requestAnimationFrame(frame);
+}
+
+function finale() {
+  finaleOn = true;
+  status.textContent = 'The words turn to gold';
+  anims.push(glow.animate([{ opacity: glow.style.opacity || .4 }, { opacity: .9 }], { duration: 2200, easing: 'ease-out', fill: 'forwards' }));
+  anims.push(warm.animate([{ opacity: warm.style.opacity }, { opacity: .5 }], { duration: 2200, fill: 'forwards' }));
+  chime();
+  words.forEach((w, i) => later(() => {
+    w.classList.add('on');
+    const r = w.getBoundingClientRect(), s = stage.getBoundingClientRect();
+    for (let j = 0; j < 10; j++) flecks.push({ x: r.left - s.left + rnd(0, r.width), y: r.top - s.top + rnd(r.height * .2, r.height * .8), vx: rnd(-14, 14), vy: rnd(-26, -8), s: rnd(1.4, 3.4), rot: rnd(0, 6), vr: rnd(-4, 4), life: 0, max: rnd(1.8, 3.4), c: Math.random() < .5 ? '240,204,120' : '206,160,70' });
+  }, 400 + i * 260));
+  later(() => {
+    status.textContent = 'The last of the light';
+    anims.push(leak.animate([{ opacity: 0, transform: 'translateX(-30%)' }, { opacity: .8, transform: 'translateX(20%)', offset: .45 }, { opacity: 0, transform: 'translateX(110%)' }], { duration: 4200, easing: 'ease-in-out' }));
+    const s0 = performance.now();
+    const rain = () => {
+      const r = gild.getBoundingClientRect(), s = stage.getBoundingClientRect();
+      for (let j = 0; j < 2; j++) flecks.push({ x: r.left - s.left + rnd(0, r.width), y: r.top - s.top + rnd(0, r.height), vx: rnd(-10, 10), vy: rnd(-18, -6), s: rnd(1.2, 2.8), rot: rnd(0, 6), vr: rnd(-3, 3), life: 0, max: rnd(2, 3.6), c: '240,204,120' });
+      if (performance.now() - s0 < 5000 && finaleOn) later(rain, 120);
+    };
+    rain();
+  }, 400 + words.length * 260 + 300);
+}
+
+// sound
+function startPad() {
+  if (!audio) return;
+  const t = audio.currentTime, lp = audio.createBiquadFilter(), g = audio.createGain();
+  lp.type = 'lowpass'; lp.frequency.value = 1100;
+  g.gain.setValueAtTime(0, t);
+  lp.connect(g).connect(audio.destination);
+  [130.8, 196, 261.6, 329.6, 392, 587.3].forEach(f => [-4, 4].forEach(c => { const o = audio.createOscillator(); o.type = 'triangle'; o.frequency.value = f; o.detune.value = c; o.connect(lp); o.start(t); padNodes.push(o); }));
+  padGain = g;
+  applyLight();
+}
+function chime() {
+  if (!audio) return;
+  const t = audio.currentTime + .3;
+  [1046.5, 1318.5, 1568, 1975.5, 2349.3, 1568, 2093].forEach((f, i) => {
+    const o = audio.createOscillator(), g = audio.createGain(), tt = t + i * .26;
+    o.frequency.value = f; g.gain.setValueAtTime(0, tt); g.gain.linearRampToValueAtTime(.04, tt + .01); g.gain.exponentialRampToValueAtTime(.0005, tt + 2.4);
+    o.connect(g).connect(audio.destination); o.start(tt); o.stop(tt + 2.5);
+  });
+  if (padGain) padGain.gain.setTargetAtTime(.12, audio.currentTime, 1);
+}
+
+function reset() {
+  timers.forEach(clearTimeout); timers = [];
+  anims.forEach(a => a.cancel()); anims = [];
+  finaleOn = false; flecks = [];
+  words.forEach(w => w.classList.remove('on'));
+  page.scrollTop = 0;
+  applyLight();
+}
+
+page.addEventListener('scroll', applyLight);
+
+document.getElementById('jump').addEventListener('click', () => {
+  reset();
+  const end = marker.offsetTop - page.clientHeight * .5 + 2, s0 = performance.now(), dur = reduce ? 1 : 9000;
+  const step = () => {
+    const k = Math.min(1, (performance.now() - s0) / dur);
+    page.scrollTop = end * (k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2);
+    if (k < 1) requestAnimationFrame(step);
+  };
+  step();
+});
+document.getElementById('replay').addEventListener('click', reset);
+soundBtn.addEventListener('click', async () => {
+  try {
+    if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') await audio.resume();
+    const on = soundBtn.getAttribute('aria-pressed') !== 'true';
+    soundBtn.setAttribute('aria-pressed', String(on));
+    soundBtn.textContent = on ? 'Sound: on' : 'Sound: off';
+    if (!on) { await audio.close(); audio = null; padGain = null; padNodes = []; } else startPad();
+  } catch (err) { soundBtn.textContent = 'Sound unavailable'; }
+});
+markBtn.addEventListener('click', () => {
+  const on = !marker.classList.contains('show');
+  marker.classList.toggle('show', on);
+  marker.textContent = on ? 'gold marker' : '';
+  markBtn.setAttribute('aria-pressed', String(on));
+  markBtn.textContent = on ? 'Hide marker' : 'Show marker';
+});
+
+if (reduce) { rays.style.animation = 'none'; }
+applyLight();
+raf = requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

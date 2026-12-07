@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DreamKit Letter Fold</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=EB+Garamond:ital,wght@0,400;1,400&family=Pinyon+Script&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tender and final; a goodbye handled with care.
+   IDEA: the page is a letter: it folds itself in thirds, slides into an envelope, and is sealed with wax and gold.
+   PICTURE: the page itself, folding in 3D over a dark wooden desk, ending as a sealed envelope.
+   COLOUR and TYPE: ivory paper, walnut desk, oxblood wax with a gold crest; Cormorant for titles, EB Garamond for the letter, Pinyon Script for the address, Inter for UI.
+   LAYOUT: one centred book stage, controls under it, a short how-it-works band. */
+:root{color-scheme:light dark;--bg:light-dark(#ebe5df,#0f0b0c);--ink:light-dark(#2a1a1c,#f2e6ea);--muted:light-dark(#76626a,#b9a2ac);--accent:#7c1222}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+button{font:inherit;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{max-width:760px;margin:0 auto;padding-bottom:0}
+.top h1{font:600 clamp(32px,5.4vw,48px)/1.02 'Cormorant Garamond',Georgia,serif;margin:0 0 8px;text-wrap:balance}
+.top p{margin:0;color:var(--muted);max-width:60ch}
+.sample{font-size:13px;color:var(--muted);margin-top:6px}
+</style>
+<header class="band top">
+  <h1>The page folds itself into a sealed letter</h1>
+  <p>Scroll through the story. At the marked line the page folds in thirds like a real letter, slides into an envelope, and is sealed with red wax pressed with a gold crest.</p>
+  <p class="sample">Sample story text for the demo.</p>
+</header>
+
+<style>
+.wrap{max-width:760px;margin:0 auto;padding-top:20px}
+.stage{position:relative;height:clamp(460px,70vh,620px);border-radius:3px;overflow:hidden;background:radial-gradient(90% 80% at 50% 45%,#4a3426 0%,#2c1e15 60%,#160e09 100%)}
+.stage::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(92deg,rgba(255,220,180,.035) 0 2px,rgba(0,0,0,0) 2px 9px,rgba(0,0,0,.05) 9px 11px,rgba(0,0,0,0) 11px 23px);pointer-events:none}
+.page{position:absolute;inset:0;z-index:1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .24 0 0 0 0 .2 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(120% 90% at 50% 35%,#f7f1e8 0%,#ede3d6 70%,#dccbb7 100%);background-color:#f1e8dc;color:#2a1c18;overflow-y:auto;padding:clamp(26px,6vw,64px) clamp(22px,7vw,72px) 46vh}
+.page .ch{font:500 13px/1 Inter,sans-serif;color:#8a6f62;margin:0 0 18px}
+.page h2{font:600 clamp(28px,4.6vw,38px)/1.08 'Cormorant Garamond',Georgia,serif;margin:0 0 22px}
+.page p{font:18.5px/1.7 'EB Garamond',Georgia,serif;margin:0 0 1.1em;max-width:62ch}
+.page p.big{font-style:italic;font-size:21px}
+.fx{display:inline-block;width:1px;height:1em;vertical-align:middle}
+.fx.show{width:auto;height:auto;font:600 11.5px/1 Inter,sans-serif;font-style:normal;color:var(--accent);border:1px dashed var(--accent);border-radius:4px;padding:3px 6px;margin-left:6px}
+.letter{position:absolute;inset:0;z-index:3;perspective:1600px;transform-origin:50% 50%;pointer-events:none}
+.face{position:absolute;left:0;width:100%;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face>.page{bottom:auto;overflow:hidden;z-index:auto}
+.face.back{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .24 0 0 0 0 .2 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(180deg,#efe6d8,#e6dac8);background-color:#ede3d4}
+.face .tone{position:absolute;inset:0;background:#2a180c;opacity:0;pointer-events:none}
+.env{position:absolute;left:50%;top:50%;opacity:0;pointer-events:none;perspective:900px}
+.env>*{position:absolute;inset:0}
+.env .backside{z-index:2;border-radius:4px;background:linear-gradient(180deg,#c9b494,#b9a281);box-shadow:0 26px 50px -18px rgba(0,0,0,.7)}
+.env .pocket{z-index:4}
+.env .flap{z-index:2;transform-origin:50% 0%}
+.env .seal{z-index:6;inset:auto;opacity:0}
+.env .addr{z-index:7;inset:auto;left:22%;right:22%;bottom:3%;text-align:center;opacity:0}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.controls .primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.status{font-size:14px;color:var(--muted);margin-left:auto}
+@media(max-width:600px){.status{margin-left:0;width:100%}}
+</style>
+<main class="band wrap">
+  <div class="stage" id="stage">
+    <article class="page" id="page" tabindex="0" aria-label="Story page, scroll to read">
+      <p class="ch">Chapter 14</p>
+      <h2>Theo,</h2>
+      <p>I have started this letter eleven times. Each time I tried to make it say less, and each time it came out saying more.</p>
+      <p>You asked me once what I would do if I could keep one day. I said I didn't know. I lied. It was the morning on the pier, before the ferry, when you gave me your coat and pretended you weren't cold.</p>
+      <p>I am not asking you to stay. I am only asking you to know that you were the best thing that ever happened to me, and that I knew it while it was happening.</p>
+      <p>Go and be happy. Be cold on another pier. Think of me a little.</p>
+      <p class="big">Yours, the whole time.<span class="fx" id="fold-marker" data-effect="letter-fold"></span></p>
+      <p>She read it once more, then folded it before she could change her mind.</p>
+    </article>
+    <div class="letter" id="letter"></div>
+    <div class="env" id="env">
+      <div class="backside"></div>
+      <svg class="flap" id="flap" viewBox="0 0 100 64" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="flapg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8dac2"/><stop offset="1" stop-color="#d6c3a3"/></linearGradient></defs><path d="M0 0 H100 L54 58 Q50 62 46 58 Z" fill="url(#flapg)" stroke="#b39c78" stroke-width=".3"/></svg>
+      <svg class="pocket" viewBox="0 0 100 64" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="pl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e3d3b8"/><stop offset="1" stop-color="#d9c6a6"/></linearGradient><linearGradient id="pb" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#eadcc4"/><stop offset="1" stop-color="#dccaab"/></linearGradient></defs><path d="M0 0 L52 36 L0 64 Z" fill="url(#pl)"/><path d="M100 0 L48 36 L100 64 Z" fill="url(#pl)" transform="matrix(-1 0 0 1 100 0) matrix(-1 0 0 1 100 0)"/><path d="M0 64 L50 30 L100 64 Z" fill="url(#pb)" stroke="#bca582" stroke-width=".25"/><path d="M0 0 L52 36 M100 0 L48 36" stroke="#bca582" stroke-width=".25" fill="none"/></svg>
+      <svg class="seal" id="seal" viewBox="0 0 120 120" aria-hidden="true">
+        <defs>
+          <radialGradient id="wax" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#b3263a"/><stop offset=".55" stop-color="#7c1222"/><stop offset="1" stop-color="#4a0812"/></radialGradient>
+          <radialGradient id="pressed" cx="55%" cy="60%" r="60%"><stop offset="0" stop-color="#8c1628"/><stop offset="1" stop-color="#5a0a17"/></radialGradient>
+          <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3dc8c"/><stop offset=".45" stop-color="#c9a24a"/><stop offset=".7" stop-color="#e8cb72"/><stop offset="1" stop-color="#9b7426"/></linearGradient>
+          <filter id="waxshadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="1.5" dy="3" stdDeviation="2.4" flood-color="#000" flood-opacity=".45"/></filter>
+        </defs>
+        <g filter="url(#waxshadow)">
+          <path id="blob" d="M60 8 C76 6 92 14 101 26 C112 34 114 50 110 62 C116 76 106 92 94 100 C86 112 66 114 56 110 C40 116 24 106 18 94 C6 86 4 66 10 56 C6 40 14 24 28 18 C38 8 50 10 60 8Z" fill="url(#wax)"/>
+          <circle cx="60" cy="60" r="36" fill="url(#pressed)"/>
+          <circle cx="60" cy="60" r="36" fill="none" stroke="#3e0610" stroke-width="2.2" opacity=".7"/>
+          <circle cx="60" cy="60" r="31" fill="none" stroke="url(#gold)" stroke-width="1.4" opacity=".9"/>
+          <g class="crest" opacity="0">
+            <text x="60" y="73" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-size="40" font-weight="600" fill="url(#gold)" stroke="#6b4a12" stroke-width=".5">T</text>
+            <path d="M38 78 Q60 90 82 78" stroke="url(#gold)" stroke-width="1.6" fill="none"/>
+            <path d="M40 46 q4 -6 8 0 M72 46 q4 -6 8 0" stroke="url(#gold)" stroke-width="1.3" fill="none"/>
+          </g>
+          <ellipse cx="44" cy="38" rx="10" ry="5" fill="#fff" opacity=".16" transform="rotate(-30 44 38)"/>
+        </g>
+      </svg>
+      <svg class="addr" id="addr" viewBox="0 0 400 70" aria-hidden="true"><text x="200" y="50" text-anchor="middle" font-family="'Pinyon Script', cursive" font-size="44" fill="#4a2f22" fill-opacity="0" stroke="#4a2f22" stroke-width=".8" stroke-dasharray="700" stroke-dashoffset="700">for Theo</text></svg>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="primary" id="jump" type="button">Scroll to the fold</button>
+    <button id="replay" type="button">Replay</button>
+    <button id="sound" type="button" aria-pressed="false">Sound: off</button>
+    <button id="mark" type="button" aria-pressed="false">Show marker</button>
+    <span class="status" id="status" role="status">Waiting for the reader to reach the marked line</span>
+  </div>
+</main>
+
+<style>
+.how{max-width:760px;margin:0 auto;padding-top:8px}
+.how h2{font:600 26px/1.2 'Cormorant Garamond',Georgia,serif;margin:0 0 12px}
+.how ol{margin:0 0 18px;padding-left:1.2em}
+.how li{margin-bottom:8px}
+pre{overflow-x:auto;background:light-dark(#fff,#1c1018);border:1px solid light-dark(#e2d2d6,#3a2531);border-radius:8px;padding:14px 16px;font:13.5px/1.6 ui-monospace,Menlo,monospace;margin:0}
+</style>
+<section class="band how">
+  <h2>How it works</h2>
+  <ol>
+    <li><strong>Marker.</strong> An invisible tag sits on the line where she signs the letter.</li>
+    <li><strong>The folds.</strong> The page folds in thirds in 3D, like a real letter: the bottom third lifts up over the middle, then the top third comes down. Each fold catches the light as it turns, and the back of the paper shows.</li>
+    <li><strong>The envelope.</strong> The folded letter shrinks onto a dark wooden desk, an envelope rises to meet it, and the letter slides in.</li>
+    <li><strong>The seal.</strong> The flap closes, a pool of red wax spreads over the point, and a seal presses a gold crest into it.</li>
+    <li><strong>The address.</strong> "for Theo" writes itself beneath, stroke by stroke.</li>
+  </ol>
+  <pre><code>&lt;p&gt;Yours, the whole time.&lt;span data-effect="letter-fold"&gt;&lt;/span&gt;&lt;/p&gt;</code></pre>
+</section>
+
+<script>
+{
+const stage = document.getElementById('stage');
+const page = document.getElementById('page');
+const marker = document.getElementById('fold-marker');
+const letter = document.getElementById('letter');
+const env = document.getElementById('env');
+const flap = document.getElementById('flap');
+const seal = document.getElementById('seal');
+const addr = document.getElementById('addr');
+const status = document.getElementById('status');
+const soundBtn = document.getElementById('sound');
+const markBtn = document.getElementById('mark');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let fired = false, audio = null, anims = [], timers = [], raf = 0, folds = null;
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x < .5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2;
+
+// three strips of the page, each with a front (the words) and a back (plain paper)
+function buildLetter(W, H) {
+  letter.innerHTML = '';
+  const h = H / 3, strips = [];
+  // drawn in this order so a fold always lands on top of what is under it
+  [1, 2, 0].forEach(i => {
+    const front = document.createElement('div');
+    front.className = 'face front';
+    front.style.top = (i * h) + 'px'; front.style.height = (h + .5) + 'px';
+    const copy = page.cloneNode(true);
+    copy.removeAttribute('id'); copy.removeAttribute('tabindex'); copy.setAttribute('aria-hidden', 'true');
+    copy.style.top = (-i * h) + 'px'; copy.style.height = H + 'px';
+    front.appendChild(copy);
+    front.insertAdjacentHTML('beforeend', '<div class="tone"></div>');
+    const back = document.createElement('div');
+    back.className = 'face back';
+    back.style.top = (i * h) + 'px'; back.style.height = (h + .5) + 'px';
+    back.insertAdjacentHTML('beforeend', '<div class="tone"></div>');
+    const origin = i === 2 ? '50% 0%' : i === 0 ? '50% 100%' : '50% 50%';
+    front.style.transformOrigin = back.style.transformOrigin = origin;
+    back.style.transform = 'rotateY(180deg)';
+    letter.appendChild(front); letter.appendChild(back);
+    copy.scrollTop = page.scrollTop;
+    strips[i] = { front, back, ft: front.querySelector('.tone'), bt: back.querySelector('.tone') };
+  });
+  page.style.visibility = 'hidden';
+  return strips;
+}
+
+function setFold(s, deg, lift) {
+  s.front.style.transform = `translateZ(${lift}px) rotateX(${deg}deg)`;
+  s.back.style.transform = `translateZ(${lift}px) rotateX(${deg}deg) rotateY(180deg)`;
+  const a = Math.abs(deg) / 180, side = Math.sin(a * Math.PI);
+  s.ft.style.opacity = (side * .45).toFixed(3);
+  s.bt.style.opacity = (Math.max(0, (1 - a)) * .5 + side * .15).toFixed(3);
+}
+
+function animate(dur, fn) {
+  return new Promise(res => {
+    const s0 = performance.now();
+    const step = () => {
+      const k = Math.min(1, (performance.now() - s0) / dur);
+      fn(ease(k), k);
+      if (k < 1 && fired) raf = requestAnimationFrame(step); else res();
+    };
+    step();
+  });
+}
+
+// sound
+function noise(dur) {
+  const rate = audio.sampleRate, buf = audio.createBuffer(1, Math.floor(rate * dur), rate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (Math.random() < .05 ? 1 : .3);
+  const s = audio.createBufferSource(); s.buffer = buf; return s;
+}
+function paper(at, dur, vol) {
+  if (!audio) return;
+  const t = audio.currentTime + at, n = noise(dur), bp = audio.createBiquadFilter(), g = audio.createGain();
+  bp.type = 'bandpass'; bp.frequency.setValueAtTime(2400, t); bp.frequency.linearRampToValueAtTime(1400, t + dur); bp.Q.value = .8;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + dur * .3); g.gain.linearRampToValueAtTime(0, t + dur);
+  n.connect(bp).connect(g).connect(audio.destination); n.start(t);
+}
+function crease(at) {
+  if (!audio) return;
+  const t = audio.currentTime + at, n = noise(.08), hp = audio.createBiquadFilter(), g = audio.createGain();
+  hp.type = 'highpass'; hp.frequency.value = 1800; g.gain.setValueAtTime(.3, t); g.gain.exponentialRampToValueAtTime(.001, t + .08);
+  n.connect(hp).connect(g).connect(audio.destination); n.start(t);
+}
+function thump(at, vol) {
+  if (!audio) return;
+  const t = audio.currentTime + at, o = audio.createOscillator(), g = audio.createGain();
+  o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(55, t + .15);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + .22);
+  o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .24);
+}
+function chord(at) {
+  if (!audio) return;
+  const t = audio.currentTime + at, lp = audio.createBiquadFilter(), g = audio.createGain();
+  lp.type = 'lowpass'; lp.frequency.value = 1300;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.09, t + 1.6); g.gain.linearRampToValueAtTime(0, t + 7);
+  lp.connect(g).connect(audio.destination);
+  [146.8, 220, 277.2, 329.6, 440].forEach(f => [-5, 5].forEach(c => { const o = audio.createOscillator(); o.type = 'triangle'; o.frequency.value = f; o.detune.value = c; o.connect(lp); o.start(t); o.stop(t + 7.1); }));
+  [880, 1108.7, 1318.5].forEach((f, i) => { const o = audio.createOscillator(), og = audio.createGain(), tt = t + 4.2 + i * .14; o.frequency.value = f; og.gain.setValueAtTime(.03, tt); og.gain.exponentialRampToValueAtTime(.0005, tt + 1.8); o.connect(og).connect(audio.destination); o.start(tt); o.stop(tt + 1.9); });
+}
+
+async function play() {
+  if (fired) return;
+  fired = true;
+  const W = stage.clientWidth, H = stage.clientHeight;
+  page.style.overflowY = 'hidden';
+  folds = buildLetter(W, H);
+  // envelope size and place
+  const ew = Math.min(W * .72, H * .78), eh = ew * .64;
+  Object.assign(env.style, { width: ew + 'px', height: eh + 'px', marginLeft: (-ew / 2) + 'px', marginTop: (-eh / 2 + H * .02) + 'px' });
+  const sealSize = ew * .2;
+  Object.assign(seal.style, { width: sealSize + 'px', height: sealSize + 'px', left: (ew / 2 - sealSize / 2) + 'px', top: (eh * .56 - sealSize / 2) + 'px' });
+  flap.style.transform = 'rotateX(180deg)';
+  const sc = (ew * .9) / W, targetY = (H * .02) - 0;
+  if (reduce) {
+    letter.style.opacity = 0; env.style.opacity = 1; flap.style.transform = 'none'; flap.style.zIndex = 5;
+    seal.style.opacity = 1; seal.querySelector('.crest').setAttribute('opacity', 1);
+    addr.style.opacity = 1; addr.querySelector('text').setAttribute('fill-opacity', 1);
+    return;
+  }
+  chord(.2);
+  status.textContent = 'She folds the letter';
+  crease(0); paper(0, 1.1, .12);
+  await animate(1150, e => setFold(folds[2], e * 179.4, 1));
+  crease(0); thump(0, .12);
+  if (!fired) return;
+  paper(.05, 1.1, .12);
+  await animate(1150, e => setFold(folds[0], -e * 179.4, 2));
+  crease(0); thump(0, .14);
+  if (!fired) return;
+  status.textContent = 'Into the envelope';
+  // shrink the folded letter onto the desk while the envelope rises
+  anims.push(env.animate([{ opacity: 0, transform: 'translateY(60px)' }, { opacity: 1, transform: 'none' }], { duration: 900, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' }));
+  await animate(900, e => { letter.style.transform = `translateY(${(-H * .2 * e).toFixed(1)}px) scale(${(1 - (1 - sc) * e).toFixed(4)})`; });
+  if (!fired) return;
+  paper(0, .7, .1);
+  letter.style.zIndex = 3; env.querySelector('.backside').style.zIndex = 1; env.style.zIndex = 'auto';
+  // the pocket and flap have to sit above the letter, the back below it
+  const pocket = env.querySelector('.pocket');
+  [pocket, flap, seal, addr].forEach(el => { el.style.zIndex = ''; });
+  env.style.zIndex = 2;
+  const front = env.cloneNode(false);
+  front.removeAttribute('id'); front.className = 'env'; front.style.cssText = env.style.cssText; front.style.zIndex = 4; front.style.opacity = 1;
+  stage.appendChild(front);
+  front.appendChild(pocket); front.appendChild(seal); front.appendChild(addr);
+  anims.push({ cancel: () => { env.appendChild(pocket); env.appendChild(flap); env.appendChild(seal); env.appendChild(addr); front.remove(); } });
+  flap.style.zIndex = 3;
+  await animate(800, e => { letter.style.transform = `translateY(${(-H * .2 * (1 - e) + H * .02 * e).toFixed(1)}px) scale(${sc.toFixed(4)})`; });
+  if (!fired) return;
+  status.textContent = 'She closes it';
+  paper(0, .6, .08);
+  await animate(750, e => { flap.style.transform = `rotateX(${(180 - 180 * e).toFixed(1)}deg)`; if (e > .5 && flap.parentNode !== front) { front.appendChild(flap); flap.style.zIndex = 5; } });
+  thump(0, .1);
+  if (!fired) return;
+  status.textContent = 'Sealed in wax';
+  anims.push(seal.animate([{ opacity: 0, transform: 'scale(.2)' }, { opacity: 1, transform: 'scale(1.12)', offset: .7 }, { opacity: 1, transform: 'scale(1.06)' }], { duration: 650, easing: 'cubic-bezier(.3,.7,.4,1)', fill: 'forwards' }));
+  await animate(1000, () => {});
+  if (!fired) return;
+  thump(0, .3);
+  anims.push(seal.animate([{ transform: 'scale(1.06)' }, { transform: 'scale(.94)' }, { transform: 'scale(1)' }], { duration: 380, easing: 'ease-out', fill: 'forwards' }));
+  const crest = seal.querySelector('.crest');
+  anims.push(crest.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, fill: 'forwards' }));
+  later(() => {
+    status.textContent = 'for Theo';
+    const tx = addr.querySelector('text');
+    anims.push(addr.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, fill: 'forwards' }));
+    anims.push(tx.animate([{ strokeDashoffset: 700 }, { strokeDashoffset: 0 }], { duration: 2000, easing: 'ease-in-out', fill: 'forwards' }));
+    anims.push(tx.animate([{ fillOpacity: 0 }, { fillOpacity: 1 }], { duration: 800, delay: 1500, fill: 'forwards' }));
+  }, 600);
+}
+
+function reset() {
+  fired = false;
+  cancelAnimationFrame(raf);
+  timers.forEach(clearTimeout); timers = [];
+  anims.forEach(a => a.cancel()); anims = [];
+  letter.innerHTML = ''; letter.style.transform = '';
+  env.style.opacity = 0; env.style.zIndex = '';
+  flap.style.transform = 'rotateX(180deg)'; flap.style.zIndex = '';
+  seal.style.opacity = 0; seal.querySelector('.crest').setAttribute('opacity', 0);
+  addr.style.opacity = 0;
+  page.style.visibility = ''; page.style.overflowY = '';
+  page.scrollTop = 0;
+  status.textContent = 'Waiting for the reader to reach the marked line';
+}
+
+const io = new IntersectionObserver(entries => {
+  for (const e of entries) if (e.isIntersecting) play();
+}, { root: page, rootMargin: '0px 0px -35% 0px', threshold: 1 });
+io.observe(marker);
+
+document.getElementById('jump').addEventListener('click', () => {
+  if (fired) reset();
+  page.scrollTo({ top: marker.offsetTop - page.clientHeight * .5, behavior: reduce ? 'auto' : 'smooth' });
+  later(() => { if (!fired) play(); }, 1100);
+});
+document.getElementById('replay').addEventListener('click', reset);
+soundBtn.addEventListener('click', async () => {
+  try {
+    if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') await audio.resume();
+    const on = soundBtn.getAttribute('aria-pressed') !== 'true';
+    soundBtn.setAttribute('aria-pressed', String(on));
+    soundBtn.textContent = on ? 'Sound: on' : 'Sound: off';
+    if (!on) { await audio.close(); audio = null; }
+  } catch (err) { soundBtn.textContent = 'Sound unavailable'; }
+});
+markBtn.addEventListener('click', () => {
+  const on = !marker.classList.contains('show');
+  marker.classList.toggle('show', on);
+  marker.textContent = on ? 'fold marker' : '';
+  markBtn.setAttribute('aria-pressed', String(on));
+  markBtn.textContent = on ? 'Hide marker' : 'Show marker';
+});
+}
+</script>
+</body>
+</html>

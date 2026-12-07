@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DreamKit Eyes in the Dark</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: being watched; slow, then everywhere at once.
+   IDEA: an aged book page that dims from the edges while eyes open in the dark around the words and follow the reader.
+   PICTURE: the page itself, large, a shrinking pool of light on the text and dozens of eyes in the margins.
+   COLOUR and TYPE: aged paper, true black, sick yellow, bone white and blood red eyes; EB Garamond for story, Inter for UI.
+   LAYOUT: one centred book stage, controls under it, a short how-it-works band. */
+:root{color-scheme:light dark;--bg:light-dark(#e6e1da,#0d0a0a);--ink:light-dark(#1f1715,#efe6e2);--muted:light-dark(#6f625c,#ab9d97);--accent:#6a0a10}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+button{font:inherit;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{max-width:760px;margin:0 auto;padding-bottom:0}
+.top h1{font:600 clamp(30px,5vw,44px)/1.05 'EB Garamond',Georgia,serif;margin:0 0 8px;text-wrap:balance}
+.top p{margin:0;color:var(--muted);max-width:60ch}
+.sample{font-size:13px;color:var(--muted);margin-top:6px}
+</style>
+<header class="band top">
+  <h1>Something in the margins is watching</h1>
+  <p>Scroll through the story. At the marked line the page darkens from the edges, and eyes start opening in the dark around the words. They follow your finger and your scrolling, and more keep opening.</p>
+  <p class="sample">Sample story text for the demo.</p>
+</header>
+
+<style>
+.wrap{max-width:760px;margin:0 auto;padding-top:20px}
+.stage{position:relative;height:clamp(460px,70vh,620px);border-radius:3px;overflow:hidden;background:#000}
+.page{position:absolute;inset:0;z-index:1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .2 0 0 0 0 .12 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(120% 90% at 50% 40%,#efe7d8 0%,#e1d5bf 70%,#c9b797 100%);background-color:#e9e0cf;color:#211a14;overflow-y:auto;box-shadow:inset 0 0 90px rgba(70,45,20,.3);padding:clamp(26px,6vw,64px) clamp(22px,7vw,72px) 46vh}
+.page .ch{font:500 13px/1 Inter,sans-serif;color:#7d6a55;margin:0 0 18px}
+.page h2{font:600 clamp(28px,4.6vw,38px)/1.08 'EB Garamond',Georgia,serif;margin:0 0 22px}
+.page p{font:18.5px/1.7 'EB Garamond',Georgia,serif;margin:0 0 1.1em;max-width:62ch}
+.page p.big{font-style:italic;font-size:21px}
+.fx{display:inline-block;width:1px;height:1em;vertical-align:middle}
+.fx.show{width:auto;height:auto;font:600 11.5px/1 Inter,sans-serif;font-style:normal;color:var(--accent);border:1px dashed var(--accent);border-radius:4px;padding:3px 6px;margin-left:6px}
+.dim{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0}
+svg.eyes{position:absolute;inset:0;z-index:3;width:100%;height:100%;pointer-events:none}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.controls .primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.status{font-size:14px;color:var(--muted);margin-left:auto}
+@media(max-width:600px){.status{margin-left:0;width:100%}}
+</style>
+<main class="band wrap">
+  <div class="stage" id="stage">
+    <article class="page" id="page" tabindex="0" aria-label="Story page, scroll to read">
+      <p class="ch">Chapter 2</p>
+      <h2>Lights Low</h2>
+      <p>Theo liked to read with the lamp turned low. It made the room feel smaller, safer, as if the world ended at the edge of the light.</p>
+      <p>Lately the edge had been moving. Each night the light seemed to reach a little less far, and the dark beyond it seemed a little more patient.</p>
+      <p>He told himself it was the bulb. He told himself a lot of things.</p>
+      <p>Tonight the corners of the room were so dark they looked deep, like holes, like something could stand in them.</p>
+      <p class="big">Then, one by one, the dark began to open its eyes.<span class="fx" id="eyes-marker" data-effect="eyes"></span></p>
+      <p>He kept his eyes on the page. So did they.</p>
+      <p>He read faster. He could feel them follow every line, waiting for him to reach the end.</p>
+      <p>He did not want to know what happened at the end.</p>
+    </article>
+    <div class="dim" id="dim"></div>
+  </div>
+
+  <div class="controls">
+    <button class="primary" id="jump" type="button">Scroll to the eyes</button>
+    <button id="replay" type="button">Replay</button>
+    <button id="sound" type="button" aria-pressed="false">Sound: off</button>
+    <button id="mark" type="button" aria-pressed="false">Show marker</button>
+    <span class="status" id="status" role="status">Waiting for the reader to reach the marked line</span>
+  </div>
+</main>
+
+<style>
+.how{max-width:760px;margin:0 auto;padding-top:8px}
+.how h2{font:600 26px/1.2 'EB Garamond',Georgia,serif;margin:0 0 12px}
+.how ol{margin:0 0 18px;padding-left:1.2em}
+.how li{margin-bottom:8px}
+pre{overflow-x:auto;background:light-dark(#fff,#191212);border:1px solid light-dark(#dcd3cb,#33282a);border-radius:8px;padding:14px 16px;font:13.5px/1.6 ui-monospace,Menlo,monospace;margin:0}
+</style>
+<section class="band how">
+  <h2>How it works</h2>
+  <ol>
+    <li><strong>Marker.</strong> An invisible tag sits on the line where the dark wakes up.</li>
+    <li><strong>The dark closes in.</strong> The page dims from the edges until only a pool of light is left on the words.</li>
+    <li><strong>The first eyes.</strong> A few pairs open in the margins, blinking. They follow the reader's finger or mouse, and drift when the page is scrolled, as if they sit deeper than the paper.</li>
+    <li><strong>More of them.</strong> Dozens open, some closer to the words, in yellow, bone white and red, each blinking on its own rhythm.</li>
+    <li><strong>All at once.</strong> Every eye turns to stare straight at the reader, blinks together, and a huge pair of eyes opens behind the page.</li>
+  </ol>
+  <pre><code>&lt;p&gt;…the dark began to open its eyes.&lt;span data-effect="eyes"&gt;&lt;/span&gt;&lt;/p&gt;</code></pre>
+</section>
+
+<script>
+{
+const stage = document.getElementById('stage');
+const page = document.getElementById('page');
+const marker = document.getElementById('eyes-marker');
+const dim = document.getElementById('dim');
+const status = document.getElementById('status');
+const soundBtn = document.getElementById('sound');
+const markBtn = document.getElementById('mark');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let fired = false, audio = null, anims = [], timers = [], svg = null, raf = 0, t0 = 0, eyes = [], giant = null;
+let tx = 0, ty = 0, gx = 0, gy = 0, lastPointer = -10, scrollShift = 0, lastScroll = 0, stare = 0, allBlink = -10;
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+const f1 = n => n.toFixed(1);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+let k = 5;
+const r = () => (k = (k * 9301 + 49297) % 233280) / 233280;
+
+const KINDS = [
+  { glow: '#e8cf5c', iris: '#d9b941', pupil: 'slit', sclera: null },
+  { glow: '#cfc8b4', iris: '#2b2420', pupil: 'round', sclera: '#d8d2c2' },
+  { glow: '#b3141c', iris: '#9e1018', pupil: 'round', sclera: null }
+];
+
+// one eye pair at (x, y): each eye is an almond that opens and closes, with a pupil that tracks
+function eyePair(id, x, y, a, kind, tilt) {
+  const K = KINDS[kind], gap = a * 3.1;
+  let s = `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(tilt)})" class="pair" opacity="0">`;
+  [-1, 1].forEach((side, j) => {
+    const ex = side * gap / 2, eid = `${id}-${j}`, almond = `M${-a} 0 Q0 ${-a * 1.05} ${a} 0 Q0 ${a * 1.05} ${-a} 0Z`;
+    s += `<g transform="translate(${f1(ex)} 0)">
+      <ellipse rx="${f1(a * 2.4)}" ry="${f1(a * 1.6)}" fill="url(#halo${kind})"/>
+      <clipPath id="c${eid}"><path class="lid" d="${almond}"/></clipPath>
+      <g clip-path="url(#c${eid})">
+        <path d="${almond}" fill="${K.sclera || K.glow}"/>
+        <g class="pupil">
+          ${K.sclera ? `<circle r="${f1(a * .5)}" fill="${K.iris}"/>` : ''}
+          ${K.pupil === 'slit' ? `<ellipse rx="${f1(a * .16)}" ry="${f1(a * .9)}" fill="#070403"/>` : `<circle r="${f1(a * (K.sclera ? .24 : .34))}" fill="#070403"/>`}
+          <circle cx="${f1(-a * .18)}" cy="${f1(-a * .2)}" r="${f1(Math.max(.8, a * .1))}" fill="#fff" opacity=".8"/>
+        </g>
+      </g></g>`;
+  });
+  return s + '</g>';
+}
+
+function build(W, H) {
+  k = 5;
+  const spots = [];
+  // margins first, then the dark corners, then closer to the words
+  for (let i = 0; i < 6; i++) spots.push([i % 2 ? W * (.88 + r() * .08) : W * (.04 + r() * .08), H * (.12 + r() * .76), 11 + r() * 6]);
+  for (let i = 0; i < 14; i++) spots.push([r() < .5 ? W * (.02 + r() * .14) : W * (.84 + r() * .14), H * (.05 + r() * .9), 7 + r() * 11]);
+  for (let i = 0; i < 12; i++) spots.push([W * (.1 + r() * .8), r() < .5 ? H * (.02 + r() * .12) : H * (.82 + r() * .16), 7 + r() * 10]);
+  let body = '';
+  spots.forEach((p, i) => { body += eyePair(i, p[0], p[1], p[2], i < 6 ? (i % 2) : Math.floor(r() * 3), (r() - .5) * 16); });
+  stage.insertAdjacentHTML('beforeend', `<svg class="eyes" viewBox="0 0 ${W} ${H}" aria-hidden="true">
+    <defs>${KINDS.map((K, i) => `<radialGradient id="halo${i}"><stop offset="0" stop-color="${K.glow}" stop-opacity=".35"/><stop offset=".5" stop-color="${K.glow}" stop-opacity=".08"/><stop offset="1" stop-color="${K.glow}" stop-opacity="0"/></radialGradient>`).join('')}
+      <radialGradient id="giantGlow"><stop offset="0" stop-color="#d6bf55" stop-opacity=".5"/><stop offset=".6" stop-color="#d6bf55" stop-opacity=".1"/><stop offset="1" stop-color="#d6bf55" stop-opacity="0"/></radialGradient>
+      <filter id="haze" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter>
+    </defs>
+    <g id="giant" opacity="0" filter="url(#haze)" style="mix-blend-mode:screen">${eyePair('g', W / 2, H * .45, Math.min(W, H) * .14, 0, 0).replace('class="pair" opacity="0"', 'class="giantpair"')}</g>
+    <g id="field">${body}</g>
+  </svg>`);
+  svg = stage.querySelector('svg.eyes');
+  eyes = [...svg.querySelectorAll('#field .pair')].map((g, i) => ({
+    g, x: spots[i][0], y: spots[i][1], a: spots[i][2], open: 0, opening: false,
+    lids: [...g.querySelectorAll('.lid')], pupils: [...g.querySelectorAll('.pupil')],
+    nextBlink: 2 + r() * 4, phase: r() * 6
+  }));
+  const gg = svg.querySelector('#giant');
+  giant = { g: gg, x: W / 2, y: H * .45, a: Math.min(W, H) * .14, open: 0, lids: [...gg.querySelectorAll('.lid')], pupils: [...gg.querySelectorAll('.pupil')] };
+  setLids(giant, 0);
+}
+
+function setLids(e, o) { e.lids.forEach(l => l.setAttribute('transform', `scale(1 ${Math.max(.02, o).toFixed(3)})`)); }
+
+function frame(now) {
+  const el = (now - t0) / 1000, W = stage.clientWidth, H = stage.clientHeight;
+  // where the eyes look: the finger if it moved lately, otherwise a slow drift along the lines of text
+  if (el - lastPointer > 1.8) { tx = W * (.5 + .22 * Math.sin(el * .7)); ty = H * (.42 + .12 * Math.sin(el * .45 + 1)); }
+  gx += (tx - gx) * .1; gy += (ty - gy) * .1;
+  scrollShift *= .92;
+  eyes.forEach(e => {
+    if (!e.opening) return;
+    // open slowly, blink now and then, all blink together near the end
+    e.open = Math.min(1, e.open + .025);
+    let o = e.open;
+    const sinceBlink = el - e.nextBlink;
+    if (sinceBlink > 0 && sinceBlink < .18) o *= Math.abs(sinceBlink - .09) / .09;
+    else if (sinceBlink >= .18) e.nextBlink = el + 2.5 + Math.random() * 5;
+    const sb = el - allBlink;
+    if (sb > 0 && sb < .3) o *= Math.abs(sb - .15) / .15;
+    setLids(e, o);
+    e.g.setAttribute('transform', `translate(${f1(e.x)} ${f1(e.y + scrollShift * (e.a / 12))}) rotate(${f1(Math.sin(e.phase) * 8)})`);
+    // pupils turn toward the target; when staring, straight at the reader and wider
+    const dx = gx - e.x, dy = gy - e.y, d = Math.hypot(dx, dy) || 1, m = e.a * .42 * (1 - stare);
+    e.pupils.forEach(p => p.setAttribute('transform', `translate(${f1(dx / d * m)} ${f1(dy / d * m * .7)}) scale(${(1 + stare * .45).toFixed(2)})`));
+  });
+  if (giant.opening) {
+    giant.open = Math.min(1, giant.open + .012);
+    let o = giant.open;
+    const gb = el - giant.blinkAt;
+    if (gb > 0 && gb < .4) o *= Math.abs(gb - .2) / .2;
+    setLids(giant, o);
+    const dx = gx - giant.x, dy = gy - giant.y, d = Math.hypot(dx, dy) || 1;
+    giant.pupils.forEach(p => p.setAttribute('transform', `translate(${f1(dx / d * giant.a * .3)} ${f1(dy / d * giant.a * .2)})`));
+  }
+  raf = requestAnimationFrame(frame);
+}
+
+function wake(list, gapMs) {
+  list.forEach((e, i) => later(() => { e.opening = true; e.g.setAttribute('opacity', 1); blinkSound(0); }, i * gapMs));
+}
+
+// sound
+function noise(dur) {
+  const rate = audio.sampleRate, buf = audio.createBuffer(1, Math.floor(rate * dur), rate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const s = audio.createBufferSource(); s.buffer = buf; return s;
+}
+function blinkSound(at) {
+  if (!audio) return;
+  const t = audio.currentTime + at, n = noise(.05), bp = audio.createBiquadFilter(), g = audio.createGain();
+  bp.type = 'bandpass'; bp.frequency.value = 1800 + Math.random() * 1500; bp.Q.value = 3;
+  g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + .05);
+  n.connect(bp).connect(g).connect(audio.destination); n.start(t);
+}
+function drone(at, dur, vol) {
+  if (!audio) return;
+  const t = audio.currentTime + at, g = audio.createGain(), lp = audio.createBiquadFilter();
+  lp.type = 'lowpass'; lp.frequency.setValueAtTime(140, t); lp.frequency.linearRampToValueAtTime(420, t + dur * .85);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + dur * .8); g.gain.linearRampToValueAtTime(0, t + dur);
+  lp.connect(g).connect(audio.destination);
+  [49, 51.9, 73.4, 98.7].forEach(f => { const o = audio.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; const og = audio.createGain(); og.gain.value = .22; o.connect(og).connect(lp); o.start(t); o.stop(t + dur); });
+}
+function whisper(at, dur, vol) {
+  if (!audio) return;
+  const t = audio.currentTime + at, n = noise(dur), bp = audio.createBiquadFilter(), g = audio.createGain();
+  bp.type = 'bandpass'; bp.Q.value = 5; bp.frequency.setValueAtTime(1100, t);
+  for (let j = 0; j < dur * 5; j++) bp.frequency.setValueAtTime(900 + Math.random() * 1400, t + j / 5);
+  g.gain.setValueAtTime(0, t);
+  for (let j = 0; j < dur * 8; j++) g.gain.setValueAtTime(vol * Math.random(), t + j / 8);
+  g.gain.setValueAtTime(0, t + dur);
+  n.connect(bp).connect(g).connect(audio.destination); n.start(t);
+}
+function sting(at) {
+  if (!audio) return;
+  const t = audio.currentTime + at;
+  [146.8, 155.6, 220, 311.1].forEach(f => {
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.type = 'sawtooth'; o.frequency.value = f;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.06, t + 1.2); g.gain.linearRampToValueAtTime(0, t + 3);
+    o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 3.1);
+  });
+}
+
+function play() {
+  if (fired) return;
+  fired = true;
+  const W = stage.clientWidth, H = stage.clientHeight;
+  build(W, H);
+  gx = tx = W / 2; gy = ty = H * .42;
+  dim.style.background = 'radial-gradient(60% 46% at 50% 45%, rgba(0,0,0,0) 0%, rgba(0,0,0,.35) 50%, rgba(0,0,0,.92) 85%, #000 100%)';
+  if (reduce) {
+    dim.style.opacity = 1;
+    eyes.forEach(e => { e.opening = true; e.open = 1; e.g.setAttribute('opacity', 1); setLids(e, 1); });
+    t0 = performance.now(); raf = requestAnimationFrame(frame);
+    return;
+  }
+  status.textContent = 'The dark closes in';
+  drone(0, 13, .14);
+  anims.push(dim.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 2200, easing: 'ease-in', fill: 'forwards' }));
+  later(() => { status.textContent = 'Something in the margins opens its eyes'; wake(eyes.slice(0, 6), 450); }, 1500);
+  later(() => { status.textContent = 'More of them'; whisper(0, 4, .05); wake(eyes.slice(6, 20), 160); }, 4400);
+  later(() => { wake(eyes.slice(20), 90); }, 6400);
+  later(() => {
+    status.textContent = 'They all look at you';
+    const s0 = performance.now();
+    const ramp = () => { stare = clamp((performance.now() - s0) / 500); if (stare < 1 && fired) requestAnimationFrame(ramp); };
+    ramp();
+    tx = W / 2; ty = H / 2; lastPointer = (performance.now() - t0) / 1000 + 20;
+  }, 8600);
+  later(() => { allBlink = (performance.now() - t0) / 1000; blinkSound(0); blinkSound(.02); blinkSound(.04); }, 9600);
+  later(() => {
+    status.textContent = 'And something bigger';
+    sting(0);
+    giant.opening = true; giant.g.setAttribute('opacity', .55); giant.blinkAt = (performance.now() - t0) / 1000 + 2.4;
+    anims.push(dim.animate([{ background: dim.style.background }, { background: 'radial-gradient(40% 30% at 50% 45%, rgba(0,0,0,.25) 0%, rgba(0,0,0,.7) 55%, #000 100%)' }], { duration: 2000, fill: 'forwards' }));
+  }, 10300);
+  t0 = performance.now();
+  raf = requestAnimationFrame(frame);
+}
+
+function reset() {
+  timers.forEach(clearTimeout); timers = [];
+  anims.forEach(a => a.cancel()); anims = [];
+  cancelAnimationFrame(raf); raf = 0;
+  if (svg) { svg.remove(); svg = null; }
+  eyes = []; giant = null; stare = 0; allBlink = -10; lastPointer = -10; scrollShift = 0;
+  dim.style.opacity = 0;
+  page.scrollTop = 0; lastScroll = 0;
+  fired = false;
+  status.textContent = 'Waiting for the reader to reach the marked line';
+}
+
+stage.addEventListener('pointermove', e => {
+  if (!fired || stare > 0) return;
+  const rr = stage.getBoundingClientRect();
+  tx = e.clientX - rr.left; ty = e.clientY - rr.top; lastPointer = (performance.now() - t0) / 1000;
+});
+page.addEventListener('scroll', () => {
+  const d = page.scrollTop - lastScroll; lastScroll = page.scrollTop;
+  if (!fired) return;
+  scrollShift = Math.max(-40, Math.min(40, scrollShift - d * .8));
+  if (stare === 0) { ty = clamp(ty + d * .6, 0, stage.clientHeight); lastPointer = (performance.now() - t0) / 1000; }
+});
+
+const io = new IntersectionObserver(entries => {
+  for (const e of entries) if (e.isIntersecting) play();
+}, { root: page, rootMargin: '0px 0px -35% 0px', threshold: 1 });
+io.observe(marker);
+
+document.getElementById('jump').addEventListener('click', () => {
+  if (fired) reset();
+  page.scrollTo({ top: marker.offsetTop - page.clientHeight * .45, behavior: reduce ? 'auto' : 'smooth' });
+  later(() => { if (!fired) play(); }, 1100);
+});
+document.getElementById('replay').addEventListener('click', reset);
+soundBtn.addEventListener('click', async () => {
+  try {
+    if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') await audio.resume();
+    const on = soundBtn.getAttribute('aria-pressed') !== 'true';
+    soundBtn.setAttribute('aria-pressed', String(on));
+    soundBtn.textContent = on ? 'Sound: on' : 'Sound: off';
+    if (!on) { await audio.close(); audio = null; }
+  } catch (err) { soundBtn.textContent = 'Sound unavailable'; }
+});
+markBtn.addEventListener('click', () => {
+  const on = !marker.classList.contains('show');
+  marker.classList.toggle('show', on);
+  marker.textContent = on ? 'eyes marker' : '';
+  markBtn.setAttribute('aria-pressed', String(on));
+  markBtn.textContent = on ? 'Hide marker' : 'Show marker';
+});
+}
+</script>
+</body>
+</html>

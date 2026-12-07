@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DreamKit Possessed Text</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: wrongness that spreads; the words themselves turn on the reader.
+   IDEA: an aged book page whose letters come alive, twitch, flip, tear loose and spell a warning.
+   PICTURE: the page itself, large; its own letters are the monster.
+   COLOUR and TYPE: aged paper, ink brown-black, clotted red; EB Garamond for story and warning, Inter for UI.
+   LAYOUT: one centred book stage, controls under it, a short how-it-works band. */
+:root{color-scheme:light dark;--bg:light-dark(#e6e1da,#0d0a0a);--ink:light-dark(#1f1715,#efe6e2);--muted:light-dark(#6f625c,#ab9d97);--accent:#6a0a10}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+button{font:inherit;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{max-width:760px;margin:0 auto;padding-bottom:0}
+.top h1{font:600 clamp(30px,5vw,44px)/1.05 'EB Garamond',Georgia,serif;margin:0 0 8px;text-wrap:balance}
+.top p{margin:0;color:var(--muted);max-width:60ch}
+.sample{font-size:13px;color:var(--muted);margin-top:6px}
+</style>
+<header class="band top">
+  <h1>The words turn on the reader</h1>
+  <p>Scroll through the story. At the marked line the letters start to twitch, then flip and shudder, then tear loose from the page and swarm together into a warning, while everything else rewrites itself.</p>
+  <p class="sample">Sample story text for the demo.</p>
+</header>
+
+<style>
+.wrap{max-width:760px;margin:0 auto;padding-top:20px}
+.stage{position:relative;height:clamp(460px,70vh,620px);border-radius:3px;overflow:hidden;background:#0a0606}
+.page{position:absolute;inset:0;z-index:1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .2 0 0 0 0 .12 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(120% 90% at 50% 40%,#efe7d8 0%,#e1d5bf 70%,#c9b797 100%);background-color:#e9e0cf;color:#211a14;overflow-y:auto;box-shadow:inset 0 0 90px rgba(70,45,20,.3);padding:clamp(26px,6vw,64px) clamp(22px,7vw,72px) 46vh}
+.page .ch{font:500 13px/1 Inter,sans-serif;color:#7d6a55;margin:0 0 18px}
+.page h2{font:600 clamp(28px,4.6vw,38px)/1.08 'EB Garamond',Georgia,serif;margin:0 0 22px}
+.page p{font:18.5px/1.7 'EB Garamond',Georgia,serif;margin:0 0 1.1em;max-width:62ch}
+.page p.big{font-style:italic;font-size:21px}
+.w{white-space:nowrap}
+.c{display:inline-block;transition:color 1.2s ease,text-shadow 1.2s ease}
+.page.ink .c{color:#1a0c08;text-shadow:0 0 1.5px rgba(60,10,5,.5)}
+.c.red{color:#6a0a10!important;text-shadow:0 0 6px rgba(140,10,20,.35)!important}
+.c.gone{visibility:hidden}
+.fx{display:inline-block;width:1px;height:1em;vertical-align:middle}
+.fx.show{width:auto;height:auto;font:600 11.5px/1 Inter,sans-serif;font-style:normal;color:var(--accent);border:1px dashed var(--accent);border-radius:4px;padding:3px 6px;margin-left:6px}
+.shade{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;background:radial-gradient(95% 80% at 50% 45%,rgba(40,10,6,0) 35%,rgba(30,4,4,.5) 80%,rgba(5,0,0,.85) 100%);mix-blend-mode:multiply}
+.swarm{position:absolute;inset:0;z-index:3;pointer-events:none}
+.swarm .fly{position:absolute;left:0;top:0;font:18.5px/1 'EB Garamond',Georgia,serif;color:#1a0c08;will-change:transform;transform-origin:0 0}
+.swarm .fly.set{color:#3a0306;text-shadow:0 0 10px rgba(150,10,20,.55),0 0 2px rgba(90,0,0,.6);font-weight:700}
+.measure{position:absolute;left:0;right:0;top:38%;text-align:center;visibility:hidden;font:700 clamp(40px,9.5vw,80px)/1.05 'EB Garamond',Georgia,serif;letter-spacing:.04em}
+.flash{position:absolute;inset:0;z-index:4;background:#5a0006;opacity:0;pointer-events:none;mix-blend-mode:multiply}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.controls .primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.status{font-size:14px;color:var(--muted);margin-left:auto}
+@media(max-width:600px){.status{margin-left:0;width:100%}}
+</style>
+<main class="band wrap">
+  <div class="stage" id="stage">
+    <article class="page" id="page" tabindex="0" aria-label="Story page, scroll to read">
+      <p class="ch">Chapter 4</p>
+      <h2>The Margins</h2>
+      <p class="story">Nora had read the book every night for a week. It was an ordinary book, about an ordinary house, and she could not stop reading it.</p>
+      <p class="story">Each night the story seemed a little closer to her own. The house in the book had her blue curtains. The woman in the book had her habit of reading in bed with one sock off.</p>
+      <p class="story">Tonight she noticed the words were not lying still. When she looked straight at a line it was fine. At the edge of her eye, the letters crawled.</p>
+      <p class="story">She told herself she was tired. She turned the page anyway.</p>
+      <p class="story big">Then the letters stopped pretending, and every word on the page turned to look at her.<span class="fx" id="text-marker" data-effect="possessed"></span></p>
+      <p class="story">She did not close the book. Something would not let her.</p>
+    </article>
+    <div class="shade" id="shade"></div>
+    <div class="swarm" id="swarm"><div class="measure" id="measure"></div></div>
+    <div class="flash" id="flash"></div>
+  </div>
+
+  <div class="controls">
+    <button class="primary" id="jump" type="button">Scroll to the possession</button>
+    <button id="replay" type="button">Replay</button>
+    <button id="sound" type="button" aria-pressed="false">Sound: off</button>
+    <button id="mark" type="button" aria-pressed="false">Show marker</button>
+    <span class="status" id="status" role="status">Waiting for the reader to reach the marked line</span>
+  </div>
+</main>
+
+<style>
+.how{max-width:760px;margin:0 auto;padding-top:8px}
+.how h2{font:600 26px/1.2 'EB Garamond',Georgia,serif;margin:0 0 12px}
+.how ol{margin:0 0 18px;padding-left:1.2em}
+.how li{margin-bottom:8px}
+pre{overflow-x:auto;background:light-dark(#fff,#191212);border:1px solid light-dark(#dcd3cb,#33282a);border-radius:8px;padding:14px 16px;font:13.5px/1.6 ui-monospace,Menlo,monospace;margin:0}
+</style>
+<section class="band how">
+  <h2>How it works</h2>
+  <ol>
+    <li><strong>Marker.</strong> An invisible tag sits on the line where the possession starts.</li>
+    <li><strong>The twitch.</strong> A few letters start to jerk in place. Then dozens more, and some flip upside down.</li>
+    <li><strong>The shudder.</strong> The ink darkens and every letter on the page shakes at once.</li>
+    <li><strong>The swarm.</strong> Letters tear loose from their words, fly to the center, and lock together into a warning, flickering through other letters on the way.</li>
+    <li><strong>The rewrite.</strong> The rest of the page retypes itself, word by word, into the same three words in red.</li>
+  </ol>
+  <pre><code>&lt;p&gt;…every word on the page turned to look at her.&lt;span data-effect="possessed"&gt;&lt;/span&gt;&lt;/p&gt;</code></pre>
+</section>
+
+<script>
+{
+const stage = document.getElementById('stage');
+const page = document.getElementById('page');
+const marker = document.getElementById('text-marker');
+const shade = document.getElementById('shade');
+const swarm = document.getElementById('swarm');
+const measure = document.getElementById('measure');
+const flash = document.getElementById('flash');
+const status = document.getElementById('status');
+const soundBtn = document.getElementById('sound');
+const markBtn = document.getElementById('mark');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const WARNING = 'STOP READING';
+const CHANT = ['let', 'me', 'out'];
+let fired = false, audio = null, anims = [], timers = [], originals = [];
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+// split every story paragraph into words and letters, keeping the marker in place
+document.querySelectorAll('.story').forEach(p => {
+  originals.push(p.innerHTML);
+  wrapLetters(p);
+});
+function wrapLetters(p) {
+  const nodes = [...p.childNodes];
+  p.textContent = '';
+  for (const n of nodes) {
+    if (n.nodeType !== 3) { p.appendChild(n); continue; }
+    n.textContent.split(/(\s+)/).forEach(part => {
+      if (!part) return;
+      if (/^\s+$/.test(part)) { p.appendChild(document.createTextNode(part)); return; }
+      const w = document.createElement('span');
+      w.className = 'w';
+      for (const ch of part) { const c = document.createElement('span'); c.className = 'c'; c.textContent = ch; w.appendChild(c); }
+      p.appendChild(w);
+    });
+  }
+}
+
+const visibleLetters = () => {
+  const s = stage.getBoundingClientRect();
+  return [...page.querySelectorAll('.c')].filter(c => {
+    const r = c.getBoundingClientRect();
+    return r.bottom > s.top + 4 && r.top < s.bottom - 4 && /\S/.test(c.textContent);
+  });
+};
+
+function twitch(c, strength, flip) {
+  const frames = [];
+  for (let i = 0; i < 6; i++) frames.push({ transform: `translate(${rand(-strength, strength).toFixed(1)}px, ${rand(-strength, strength).toFixed(1)}px) rotate(${(flip ? 180 : 0) + rand(-strength * 5, strength * 5)}deg)` });
+  anims.push(c.animate(frames, { duration: rand(380, 900), iterations: Infinity, easing: 'steps(1, end)', direction: 'alternate' }));
+}
+
+// sound
+function noise(dur) {
+  const rate = audio.sampleRate, buf = audio.createBuffer(1, Math.floor(rate * dur), rate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const s = audio.createBufferSource(); s.buffer = buf; return s;
+}
+function whisper(at, dur, vol) {
+  if (!audio) return;
+  const t = audio.currentTime + at;
+  [700, 1200, 2400].forEach((f, i) => {
+    const src = noise(dur), bp = audio.createBiquadFilter(), g = audio.createGain();
+    bp.type = 'bandpass'; bp.Q.value = 6; bp.frequency.setValueAtTime(f, t);
+    for (let j = 0; j < dur * 6; j++) bp.frequency.setValueAtTime(f * rand(.7, 1.4), t + j / 6);
+    g.gain.setValueAtTime(0, t);
+    for (let j = 0; j < dur * 9; j++) g.gain.setValueAtTime(vol * Math.random() * (1 - i * .25), t + j / 9);
+    g.gain.setValueAtTime(0, t + dur);
+    src.connect(bp).connect(g).connect(audio.destination); src.start(t);
+  });
+}
+function ticks(at, dur, rate) {
+  if (!audio) return;
+  for (let i = 0; i < dur * rate; i++) {
+    const t = audio.currentTime + at + i / rate + Math.random() * .03, o = audio.createOscillator(), g = audio.createGain();
+    o.type = 'square'; o.frequency.value = rand(1800, 4200);
+    g.gain.setValueAtTime(.025, t); g.gain.exponentialRampToValueAtTime(.0005, t + .015);
+    o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .02);
+  }
+}
+function drone(at, dur, vol) {
+  if (!audio) return;
+  const t = audio.currentTime + at, g = audio.createGain(), lp = audio.createBiquadFilter();
+  lp.type = 'lowpass'; lp.frequency.setValueAtTime(150, t); lp.frequency.linearRampToValueAtTime(600, t + dur * .8);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + dur * .7); g.gain.linearRampToValueAtTime(0, t + dur);
+  lp.connect(g).connect(audio.destination);
+  [55, 58.3, 82.4, 110.5].forEach(f => { const o = audio.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; const og = audio.createGain(); og.gain.value = .22; o.connect(og).connect(lp); o.start(t); o.stop(t + dur); });
+}
+function sting(at) {
+  if (!audio) return;
+  const t = audio.currentTime + at;
+  [311.1, 329.6, 466.2, 659.3, 698.5].forEach(f => {
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t); o.frequency.linearRampToValueAtTime(f * .97, t + 1.6);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.05, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + 1.8);
+    o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 1.9);
+  });
+  const n = noise(.5), lp = audio.createBiquadFilter(), g = audio.createGain();
+  lp.type = 'lowpass'; lp.frequency.value = 300; g.gain.setValueAtTime(.5, t); g.gain.exponentialRampToValueAtTime(.001, t + .5);
+  n.connect(lp).connect(g).connect(audio.destination); n.start(t);
+}
+
+function swarmIn() {
+  status.textContent = 'The letters tear loose';
+  const sRect = stage.getBoundingClientRect();
+  measure.innerHTML = [...WARNING].map(ch => ch === ' ' ? ' ' : `<span>${ch}</span>`).join('');
+  const targets = [...measure.querySelectorAll('span')].map(s => s.getBoundingClientRect());
+  const targetSize = parseFloat(getComputedStyle(measure).fontSize);
+  const pool = visibleLetters().sort(() => Math.random() - .5);
+  const letters = [...WARNING.replace(/ /g, '')];
+  const glyphs = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  // extra letters that fly in, circle and fall away, so it reads as a swarm
+  const extras = pool.slice(letters.length, letters.length + 70);
+  extras.forEach((c, i) => {
+    const r = c.getBoundingClientRect(), fs = parseFloat(getComputedStyle(c).fontSize);
+    const el = document.createElement('span');
+    el.className = 'fly'; el.textContent = c.textContent; el.style.fontSize = fs + 'px';
+    swarm.appendChild(el); c.classList.add('gone');
+    const x0 = r.left - sRect.left, y0 = r.top - sRect.top, cx = sRect.width / 2 + rand(-160, 160), cy = sRect.height * .42 + rand(-90, 90);
+    anims.push(el.animate([
+      { transform: `translate(${x0}px, ${y0}px) rotate(0deg)`, opacity: 1 },
+      { transform: `translate(${cx}px, ${cy}px) rotate(${rand(-540, 540)}deg) scale(1.6)`, opacity: 1, offset: .55 },
+      { transform: `translate(${cx + rand(-300, 300)}px, ${sRect.height + 60}px) rotate(${rand(-900, 900)}deg) scale(.8)`, opacity: 0 }
+    ], { duration: rand(1300, 2100), delay: i * 14, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'both' }));
+  });
+  letters.forEach((ch, i) => {
+    const c = pool[i], r = c.getBoundingClientRect(), fs = parseFloat(getComputedStyle(c).fontSize), t = targets[i];
+    const el = document.createElement('span');
+    el.className = 'fly'; el.textContent = c.textContent; el.style.fontSize = targetSize + 'px';
+    swarm.appendChild(el); c.classList.add('gone');
+    const s0 = fs / targetSize, x0 = r.left - sRect.left, y0 = r.top - sRect.top - targetSize * s0 * .1;
+    const x1 = t.left - sRect.left, y1 = t.top - sRect.top;
+    const mx = (x0 + x1) / 2 + rand(-200, 200), my = Math.min(y0, y1) - rand(40, 160);
+    const delay = 120 + i * 70, dur = 1500;
+    anims.push(el.animate([
+      { transform: `translate(${x0}px, ${y0}px) scale(${s0}) rotate(0deg)` },
+      { transform: `translate(${mx}px, ${my}px) scale(${(s0 + 1) / 2}) rotate(${rand(-360, 360)}deg)`, offset: .45 },
+      { transform: `translate(${x1 + rand(-6, 6)}px, ${y1 + rand(-6, 6)}px) scale(1.08) rotate(${rand(-12, 12)}deg)`, offset: .85 },
+      { transform: `translate(${x1}px, ${y1}px) scale(1) rotate(0deg)` }
+    ], { duration: dur, delay, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'both' }));
+    let n = 0;
+    const flick = setInterval(() => { el.textContent = pick(glyphs); if (++n > 9) { clearInterval(flick); el.textContent = ch; el.classList.add('set'); } }, (dur * .8) / 10);
+    timers.push(flick);
+  });
+}
+
+function rewrite() {
+  status.textContent = 'The page rewrites itself';
+  const words = [...page.querySelectorAll('.story .w')];
+  let i = 0;
+  words.forEach((w, n) => {
+    later(() => {
+      const word = CHANT[i++ % CHANT.length];
+      w.innerHTML = [...word].map(ch => `<span class="c red">${ch}</span>`).join('');
+      w.querySelectorAll('.c').forEach(c => twitch(c, .9, Math.random() < .08));
+    }, n * 18 + rand(0, 120));
+  });
+}
+
+function play() {
+  if (fired) return;
+  fired = true;
+  page.style.overflowY = 'hidden';
+  if (reduce) {
+    page.classList.add('ink');
+    anims.push(shade.animate([{ opacity: 0 }, { opacity: .7 }], { duration: 600, fill: 'forwards' }));
+    rewrite();
+    return;
+  }
+  status.textContent = 'A few letters twitch';
+  drone(0, 9, .14); whisper(.3, 7, .05);
+  const vis = visibleLetters().sort(() => Math.random() - .5);
+  vis.slice(0, 10).forEach(c => twitch(c, 1.2, false));
+  ticks(0, 1, 6);
+  later(() => {
+    status.textContent = 'More of them, and some turn over';
+    vis.slice(10, 70).forEach((c, i) => twitch(c, 1.6, i % 6 === 0));
+    page.classList.add('ink');
+    ticks(0, 1.2, 14);
+  }, 1000);
+  anims.push(shade.animate([{ opacity: 0 }, { opacity: .4, offset: .35 }, { opacity: .85 }], { duration: 6500, delay: 600, easing: 'ease-in', fill: 'both' }));
+  later(() => {
+    status.textContent = 'The whole page shudders';
+    vis.slice(70).forEach((c, i) => twitch(c, 1.1, i % 15 === 0));
+    anims.push(stage.animate([{ transform: 'none' }, { transform: 'translate(1px,-1px)' }, { transform: 'translate(-1px,1px)' }, { transform: 'none' }], { duration: 110, iterations: 8 }));
+    ticks(0, .8, 30);
+    whisper(0, 1.5, .09);
+  }, 2200);
+  later(swarmIn, 3100);
+  later(() => {
+    status.textContent = 'STOP READING';
+    sting(0);
+    anims.push(flash.animate([{ opacity: 0 }, { opacity: .7 }, { opacity: 0 }], { duration: 380, easing: 'ease-out' }));
+    anims.push(stage.animate([{ transform: 'none' }, { transform: 'translate(-6px,3px)' }, { transform: 'translate(5px,-4px)' }, { transform: 'none' }], { duration: 280 }));
+  }, 5450);
+  later(() => {
+    swarm.querySelectorAll('.fly.set').forEach(el => {
+      const base = getComputedStyle(el).transform;
+      anims.push(el.animate([{ transform: base }, { transform: `${base} translate(${rand(-2, 2)}px, ${rand(-2, 2)}px) rotate(${rand(-4, 4)}deg)` }, { transform: base }], { duration: rand(500, 1100), iterations: Infinity, easing: 'steps(1, end)' }));
+    });
+  }, 5700);
+  later(rewrite, 5800);
+}
+
+function reset() {
+  timers.forEach(t => { clearTimeout(t); clearInterval(t); }); timers = [];
+  anims.forEach(a => a.cancel()); anims = [];
+  swarm.querySelectorAll('.fly').forEach(e => e.remove());
+  measure.innerHTML = '';
+  const ps = document.querySelectorAll('.story');
+  ps.forEach((p, i) => { p.innerHTML = originals[i]; });
+  // restore the marker reference after re-render, then re-split letters
+  ps.forEach(wrapLetters);
+  const m = document.getElementById('text-marker');
+  io.disconnect(); io.observe(m);
+  page.classList.remove('ink');
+  page.style.overflowY = '';
+  page.scrollTop = 0;
+  fired = false;
+  status.textContent = 'Waiting for the reader to reach the marked line';
+}
+
+const io = new IntersectionObserver(entries => {
+  for (const e of entries) if (e.isIntersecting) play();
+}, { root: page, rootMargin: '0px 0px -35% 0px', threshold: 1 });
+io.observe(marker);
+
+document.getElementById('jump').addEventListener('click', () => {
+  if (fired) reset();
+  const m = document.getElementById('text-marker');
+  page.scrollTo({ top: m.offsetTop - page.clientHeight * .5, behavior: reduce ? 'auto' : 'smooth' });
+  later(() => { if (!fired) play(); }, 1100);
+});
+document.getElementById('replay').addEventListener('click', reset);
+soundBtn.addEventListener('click', async () => {
+  try {
+    if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') await audio.resume();
+    const on = soundBtn.getAttribute('aria-pressed') !== 'true';
+    soundBtn.setAttribute('aria-pressed', String(on));
+    soundBtn.textContent = on ? 'Sound: on' : 'Sound: off';
+    if (!on) { await audio.close(); audio = null; }
+  } catch (err) { soundBtn.textContent = 'Sound unavailable'; }
+});
+markBtn.addEventListener('click', () => {
+  const m = document.getElementById('text-marker');
+  const on = !m.classList.contains('show');
+  m.classList.toggle('show', on);
+  m.textContent = on ? 'possessed marker' : '';
+  markBtn.setAttribute('aria-pressed', String(on));
+  markBtn.textContent = on ? 'Hide marker' : 'Show marker';
+});
+}
+</script>
+</body>
+</html>

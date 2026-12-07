@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DreamKit Reader Choice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a held moment where the story hands the pen to the reader.
+   IDEA: at the fork, the page itself splits down the middle and the two halves pull apart, with light coming through the gap. Each half becomes one of the two paths, lit in its own colour. The reader taps one: that half swings back to fill the page, the other falls away, and the story carries on down the path they chose.
+   PICTURE: the page itself, split in two.
+   COLOUR and TYPE: book paper and ink; warm lantern amber for one path, cold river blue for the other, a white seam of light; Source Serif story, Space Grotesk for the choice titles, Inter UI.
+   LAYOUT: one centred book stage, controls under it, a short how-it-works band. */
+:root{color-scheme:light dark;--bg:light-dark(#e8e5df,#0b0a09);--ink:light-dark(#1d1b18,#ecebe7);--muted:light-dark(#68625a,#a8a39b);--accent:#2f6fe0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+button{font:inherit;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{max-width:760px;margin:0 auto;padding-bottom:0}
+.top h1{font:700 clamp(28px,4.8vw,42px)/1.08 'Space Grotesk',sans-serif;margin:0 0 10px;text-wrap:balance}
+.top p{margin:0;color:var(--muted);max-width:60ch}
+.sample{font-size:13px;color:var(--muted);margin-top:6px}
+
+.wrap{max-width:760px;margin:0 auto;padding-top:20px}
+.stage{position:relative;height:clamp(460px,70vh,620px);border-radius:3px;overflow:hidden;background:#141210;perspective:1200px}
+.page{position:absolute;inset:0;z-index:1;overflow-y:auto;color:#2a241d;padding:clamp(26px,6vw,64px) clamp(22px,7vw,72px) 46vh;
+  background:radial-gradient(120% 80% at 0% 0%,rgba(120,90,40,.08),transparent 60%),linear-gradient(180deg,#f3ecdd,#e9dfc8)}
+.page .ch{font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.1em;color:#8a7b66;margin:0 0 18px}
+.page h2{font:700 clamp(26px,4.4vw,34px)/1.1 'Space Grotesk',sans-serif;margin:0 0 22px}
+.page p{font:18px/1.7 'Source Serif 4',Georgia,serif;margin:0 0 1.1em;max-width:62ch}
+.page p.big{font-style:italic;color:#14110d}
+.page .path{border-left:3px solid var(--pc,#b07a2a);padding-left:14px;margin:0 0 1.2em}
+.page .path .tag{font:600 11px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;color:var(--pc,#b07a2a);margin:0 0 10px}
+.fx{display:inline-block;width:1px;height:1em;vertical-align:middle}
+.fx.show{width:auto;height:auto;font:600 11.5px/1 Inter,sans-serif;font-style:normal;color:var(--accent);border:1px dashed var(--accent);border-radius:4px;padding:3px 6px;margin-left:6px}
+
+.seam{position:absolute;z-index:2;left:50%;top:0;bottom:0;width:0;margin-left:0;pointer-events:none;opacity:0;
+  background:linear-gradient(90deg,transparent,rgba(255,250,235,.95),transparent);box-shadow:0 0 40px 18px rgba(255,240,210,.35)}
+.half{position:absolute;inset:0;z-index:3;transform-style:preserve-3d}
+.half .page{overflow:hidden}
+.half .shade{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0}
+.half.l .shade{background:linear-gradient(90deg,rgba(40,24,6,.15),rgba(120,70,10,.55))}
+.half.r .shade{background:linear-gradient(270deg,rgba(6,18,40,.15),rgba(10,40,90,.6))}
+.choice{position:absolute;z-index:5;top:50%;width:min(40%,240px);translate:-50% -50%;opacity:0;text-align:left;padding:16px 16px 14px;border-radius:14px;border:0;cursor:pointer;
+  font:inherit;color:#fff;box-shadow:0 18px 40px rgba(0,0,0,.35);transition:transform .2s ease}
+.choice:hover{transform:translateY(-3px)}
+.choice:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.choice .k{display:block;font:700 10.5px/1 'IBM Plex Mono',monospace;letter-spacing:.16em;opacity:.8;margin-bottom:8px}
+.choice .t{display:block;font:700 clamp(17px,4.2vw,21px)/1.15 'Space Grotesk',sans-serif;margin-bottom:6px}
+.choice .d{display:block;font:400 13.5px/1.4 Inter,sans-serif;opacity:.9}
+.choice.a{background:linear-gradient(160deg,#c98a2c,#8a4f12)}
+.choice.b{background:linear-gradient(160deg,#3a78b8,#173d6b)}
+.ask{position:absolute;z-index:6;left:50%;top:14px;translate:-50% 0;padding:6px 14px;border-radius:999px;background:rgba(15,12,10,.8);color:#f3efe6;font:600 12.5px/1 Inter,sans-serif;opacity:0;white-space:nowrap}
+
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.controls .primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.status{font-size:14px;color:var(--muted);margin-left:auto}
+@media(max-width:600px){.status{margin-left:0;width:100%}}
+
+.how{max-width:760px;margin:0 auto;padding-top:8px}
+.how h2{font:700 22px/1.2 'Space Grotesk',sans-serif;margin:0 0 12px}
+.how ol{margin:0 0 18px;padding-left:1.2em}
+.how li{margin-bottom:8px}
+pre.code{overflow-x:auto;background:light-dark(#fff,#111317);border:1px solid light-dark(#d6dae0,#262a31);border-radius:8px;padding:14px 16px;font:13.5px/1.6 ui-monospace,Menlo,monospace;margin:0}
+</style>
+</head>
+<body>
+
+<header class="band top">
+  <h1>The page splits and the reader picks a path</h1>
+  <p>Scroll through the story. At the fork, the page splits down the middle and the halves pull apart with light between them. Each half becomes one path. Tap one: that half swings back to fill the page, the other falls away, and the story carries on down the path you chose.</p>
+  <p class="sample">Sample story text for the demo.</p>
+</header>
+
+<main class="band wrap">
+  <div class="stage" id="stage">
+    <article class="page" id="page" tabindex="0" aria-label="Story page, scroll to read">
+      <p class="ch">CHAPTER 6 · THE WOOD</p>
+      <h2>The Fork</h2>
+      <p>The moon had gone behind the clouds an hour ago, and Wren had been walking by feel ever since, one hand on the cold bark of each tree as she passed it.</p>
+      <p>Somewhere behind her, far back, a branch snapped. Then another. Whatever it was, it was not trying to be quiet any more.</p>
+      <p>Then the path split in two.</p>
+      <p>To the left, far off between the trees, she could see lanterns. A dozen of them, warm and gold, and the faint sound of someone singing.</p>
+      <p>To the right, there was no light at all. Only the sound of fast water, and the cold smell of a river.</p>
+      <p class="big">Behind her, the footsteps were getting closer. She had to choose.<span class="fx" id="choice-marker" data-effect="reader-choice" data-a="pathA" data-b="pathB" data-effect-text="Which way does Wren go?"></span></p>
+      <div id="after"></div>
+    </article>
+    <div class="seam" id="seam"></div>
+    <div class="ask" id="ask"></div>
+  </div>
+
+  <template id="pathA" data-title="Toward the lanterns" data-teaser="Warm light, singing, people. Safety, maybe." data-color="#b07a2a">
+    <p>Wren ran for the light. The lanterns grew bigger and brighter, and the singing grew louder, and then she was stumbling into a clearing full of people around a long table.</p>
+    <p>They all stopped singing at once and turned to look at her. Every one of them was smiling. Every one of them had a place set in front of them, and there was one empty chair.</p>
+    <p>"There you are," said the woman at the head of the table. "We've been waiting for you."</p>
+  </template>
+  <template id="pathB" data-title="Toward the river" data-teaser="Dark and cold. But water hides your trail." data-color="#2f6fb0">
+    <p>Wren went right, into the dark, toward the sound of the water. The ground dropped away and she slid the last few feet down a muddy bank into the shallows, gasping at the cold.</p>
+    <p>She waded out until the current pulled at her knees and let it carry her trail away. Up on the bank, the footsteps came to the edge, and stopped.</p>
+    <p>For a long time, nothing moved. Then, very softly, something up there began to hum the same song she had heard from the lanterns.</p>
+  </template>
+
+  <div class="controls">
+    <button class="primary" id="jump" type="button">Scroll to the fork</button>
+    <button id="replay" type="button">Choose again</button>
+    <button id="sound" type="button" aria-pressed="false">Sound: off</button>
+    <button id="mark" type="button" aria-pressed="false">Show marker</button>
+    <span class="status" id="status" role="status">Waiting for the reader to reach the fork</span>
+  </div>
+</main>
+
+<section class="band how">
+  <h2>How it works</h2>
+  <ol>
+    <li><strong>Marker and paths.</strong> An invisible tag sits on the line where the reader must choose. It points to the two paths, which are written into the story ahead of time but kept hidden. Each has a title, a one-line teaser and a colour.</li>
+    <li><strong>Split.</strong> A seam of light opens down the middle of the page, and the two halves pull apart and tilt away from each other.</li>
+    <li><strong>Two paths.</strong> Each half takes on its path's colour, and a card appears on it with the title and the teaser. A short question sits at the top. The cards are real buttons, so they work with a keyboard and screen readers too.</li>
+    <li><strong>Pick.</strong> The chosen half swings back to fill the page, the other half drops away, and the path's paragraphs fade in under the line where the reader stopped, marked with the path's colour.</li>
+    <li><strong>Carries on.</strong> The page scrolls a little to show the new text. "Choose again" puts the story back at the fork.</li>
+  </ol>
+  <pre class="code"><code>&lt;p&gt;…She had to choose.&lt;span data-effect="reader-choice" data-a="pathA" data-b="pathB"
+   data-effect-text="Which way does Wren go?"&gt;&lt;/span&gt;&lt;/p&gt;
+&lt;template id="pathA" data-title="Toward the lanterns" data-teaser="…" data-color="#b07a2a"&gt;…&lt;/template&gt;</code></pre>
+</section>
+
+<script>
+{
+const stage = document.getElementById('stage');
+const page = document.getElementById('page');
+const seam = document.getElementById('seam'), ask = document.getElementById('ask');
+const after = document.getElementById('after');
+const status = document.getElementById('status');
+const soundBtn = document.getElementById('sound'), markBtn = document.getElementById('mark');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const marker = document.getElementById('choice-marker');
+let fired = false, chosen = false, audio = null, anims = [], timers = [], halves = [], cards = [];
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+
+// sound
+function noiseBuf(sec, shape) { const n = Math.floor(audio.sampleRate * sec), b = audio.createBuffer(1, n, audio.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * shape(i / n); return b; }
+function tear() {
+  if (!audio) return;
+  const t = audio.currentTime, n = audio.createBufferSource(), bp = audio.createBiquadFilter(), g = audio.createGain();
+  n.buffer = noiseBuf(.7, x => (Math.random() < .3 ? 1 : .4) * Math.sin(x * Math.PI)); bp.type = 'bandpass'; bp.frequency.setValueAtTime(1200, t); bp.frequency.linearRampToValueAtTime(3000, t + .6); g.gain.value = .3;
+  n.connect(bp).connect(g).connect(audio.destination); n.start(t);
+  [392, 523.3, 659.3].forEach((f, i) => { const o = audio.createOscillator(), og = audio.createGain(), tt = t + .3 + i * .08; o.frequency.value = f; og.gain.setValueAtTime(0, tt); og.gain.linearRampToValueAtTime(.04, tt + .1); og.gain.exponentialRampToValueAtTime(.0005, tt + 2); o.connect(og).connect(audio.destination); o.start(tt); o.stop(tt + 2.05); });
+}
+function pick(warm) {
+  if (!audio) return;
+  const t = audio.currentTime;
+  (warm ? [523.3, 659.3, 784] : [440, 523.3, 622.3]).forEach((f, i) => { const o = audio.createOscillator(), og = audio.createGain(), tt = t + i * .06; o.type = 'triangle'; o.frequency.value = f; og.gain.setValueAtTime(.05, tt); og.gain.exponentialRampToValueAtTime(.0005, tt + 1.1); o.connect(og).connect(audio.destination); o.start(tt); o.stop(tt + 1.15); });
+}
+
+function makeHalf(side) {
+  const h = document.createElement('div'); h.className = 'half ' + side;
+  const copy = page.cloneNode(true); copy.removeAttribute('id'); copy.removeAttribute('tabindex'); copy.setAttribute('aria-hidden', 'true');
+  h.appendChild(copy);
+  const sh = document.createElement('div'); sh.className = 'shade'; h.appendChild(sh);
+  h.style.clipPath = side === 'l' ? 'inset(0 50% 0 0)' : 'inset(0 0 0 50%)';
+  h.style.transformOrigin = side === 'l' ? '0% 50%' : '100% 50%';
+  stage.appendChild(h);
+  copy.scrollTop = page.scrollTop;
+  return { h, sh };
+}
+
+function makeCard(tpl, cls, side) {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'choice ' + cls;
+  b.innerHTML = `<span class="k">PATH ${cls.toUpperCase()}</span><span class="t"></span><span class="d"></span>`;
+  b.querySelector('.t').textContent = tpl.dataset.title;
+  b.querySelector('.d').textContent = tpl.dataset.teaser;
+  b.style.left = side === 'l' ? '25%' : '75%';
+  b.addEventListener('click', () => choose(cls));
+  stage.appendChild(b);
+  return b;
+}
+
+function split() {
+  if (fired) return;
+  fired = true;
+  page.scrollTo({ top: page.scrollTop, behavior: 'auto' });
+  page.style.overflowY = 'hidden';
+  const A = document.getElementById(marker.dataset.a), B = document.getElementById(marker.dataset.b);
+  status.textContent = 'The path splits';
+  ask.textContent = marker.dataset.effectText || 'Choose a path';
+  halves = [makeHalf('l'), makeHalf('r')];
+  page.style.visibility = 'hidden';
+  cards = [makeCard(A, 'a', 'l'), makeCard(B, 'b', 'r')];
+  if (reduce) {
+    halves.forEach(x => x.sh.style.opacity = 1); cards.forEach(c => c.style.opacity = 1); ask.style.opacity = 1;
+    cards[0].focus({ preventScroll: true }); status.textContent = 'Choose a path'; return;
+  }
+  tear();
+  // a seam of light opens, the halves pull apart and tilt away
+  anims.push(seam.animate([{ opacity: 0, width: '0px', marginLeft: '0px' }, { opacity: 1, width: '28px', marginLeft: '-14px' }], { duration: 700, easing: 'ease-out', fill: 'forwards' }));
+  anims.push(halves[0].h.animate([{ transform: 'none' }, { transform: 'translateX(-5%) rotateY(10deg)' }], { duration: 900, delay: 150, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' }));
+  anims.push(halves[1].h.animate([{ transform: 'none' }, { transform: 'translateX(5%) rotateY(-10deg)' }], { duration: 900, delay: 150, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' }));
+  halves.forEach(x => anims.push(x.sh.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900, delay: 300, fill: 'forwards' })));
+  cards.forEach((c, i) => anims.push(c.animate([{ opacity: 0, transform: 'translateY(24px) scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 500, delay: 800 + i * 120, easing: 'cubic-bezier(.2,.9,.3,1.2)', fill: 'forwards' })));
+  anims.push(ask.animate([{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], { duration: 400, delay: 1100, fill: 'forwards' }));
+  later(() => { status.textContent = 'Choose a path'; cards[0].focus({ preventScroll: true }); }, 1150);
+}
+
+function choose(which) {
+  if (chosen) return;
+  chosen = true;
+  const tpl = document.getElementById(marker.dataset[which]);
+  const keep = which === 'a' ? 0 : 1, drop = 1 - keep;
+  pick(which === 'a');
+  status.textContent = 'You chose: ' + tpl.dataset.title.toLowerCase();
+  // the path goes into the story now, under the line where the reader stopped
+  after.innerHTML = '';
+  const block = document.createElement('div'); block.className = 'path'; block.style.setProperty('--pc', tpl.dataset.color);
+  block.innerHTML = `<p class="tag">${which === 'a' ? 'PATH A' : 'PATH B'} · ${tpl.dataset.title.toUpperCase()}</p>`;
+  block.appendChild(tpl.content.cloneNode(true));
+  after.appendChild(block);
+  const finish = () => {
+    halves.forEach(x => x.h.remove()); cards.forEach(c => c.remove()); halves = []; cards = [];
+    seam.style.opacity = 0; ask.style.opacity = 0;
+    seam.getAnimations().forEach(a => a.cancel()); ask.getAnimations().forEach(a => a.cancel());
+    page.style.visibility = ''; page.style.overflowY = '';
+    page.focus({ preventScroll: true });
+    if (!reduce) anims.push(block.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 700, easing: 'ease-out' }));
+    // show the start of the new text
+    const top = block.getBoundingClientRect().top - page.getBoundingClientRect().top + page.scrollTop - page.clientHeight * .35;
+    page.scrollTo({ top: Math.max(page.scrollTop, top), behavior: reduce ? 'auto' : 'smooth' });
+  };
+  if (reduce) return finish();
+  cards.forEach((c, i) => anims.push(c.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: i === keep ? 'scale(1.06)' : 'translateY(30px)' }], { duration: 300, fill: 'forwards' })));
+  anims.push(ask.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' }));
+  // the other half drops away, the chosen half swings back and its colour fades
+  const H = halves[drop].h, K = halves[keep].h;
+  anims.push(H.animate([{ transform: getComputedStyle(H).transform, opacity: 1 }, { transform: `translate(${drop === 0 ? -20 : 20}%,110%) rotate(${drop === 0 ? -14 : 14}deg)`, opacity: 0 }], { duration: 750, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards' }));
+  anims.push(K.animate([{ transform: getComputedStyle(K).transform }, { transform: 'none' }], { duration: 600, delay: 150, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' }));
+  anims.push(halves[keep].sh.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 600, delay: 150, fill: 'forwards' }));
+  anims.push(seam.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, delay: 300, fill: 'forwards' }));
+  // the kept half widens back to a whole page (its other side is the same page)
+  const from = keep === 0 ? 'inset(0 50% 0 0)' : 'inset(0 0 0 50%)';
+  anims.push(K.animate([{ clipPath: from }, { clipPath: 'inset(0 0 0 0)' }], { duration: 600, delay: 250, easing: 'ease-in-out', fill: 'forwards' }));
+  later(finish, 900);
+}
+
+function reset() {
+  fired = false; chosen = false;
+  timers.forEach(clearTimeout); timers = [];
+  anims.forEach(a => a.cancel()); anims = [];
+  halves.forEach(x => x.h.remove()); cards.forEach(c => c.remove()); halves = []; cards = [];
+  seam.style.opacity = 0; ask.style.opacity = 0;
+  after.innerHTML = '';
+  page.style.visibility = ''; page.style.overflowY = '';
+  page.scrollTop = 0;
+  io.disconnect(); io.observe(marker);
+  status.textContent = 'Waiting for the reader to reach the fork';
+}
+
+const io = new IntersectionObserver(entries => {
+  for (const e of entries) if (e.isIntersecting) split();
+}, { root: page, rootMargin: '0px 0px -35% 0px', threshold: 1 });
+io.observe(marker);
+
+document.getElementById('jump').addEventListener('click', () => {
+  if (fired) reset();
+  const to = marker.getBoundingClientRect().top - page.getBoundingClientRect().top + page.scrollTop - page.clientHeight * .5;
+  const from = page.scrollTop, t1 = performance.now();
+  if (reduce) { page.scrollTop = to; split(); return; }
+  const step = now => { const k = Math.min(1, (now - t1) / 900), e = 1 - Math.pow(1 - k, 3); if (!fired) page.scrollTop = from + (to - from) * e; if (k < 1 && !fired) requestAnimationFrame(step); else if (!fired) split(); };
+  requestAnimationFrame(step);
+});
+document.getElementById('replay').addEventListener('click', () => {
+  // back to the fork, ready to choose again
+  reset();
+  const to = marker.getBoundingClientRect().top - page.getBoundingClientRect().top + page.scrollTop - page.clientHeight * .5;
+  page.scrollTop = to;
+  setTimeout(split, 200);
+});
+soundBtn.addEventListener('click', async () => {
+  try {
+    if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') await audio.resume();
+    const on = soundBtn.getAttribute('aria-pressed') !== 'true';
+    soundBtn.setAttribute('aria-pressed', String(on));
+    soundBtn.textContent = on ? 'Sound: on' : 'Sound: off';
+    if (!on) { await audio.close(); audio = null; }
+  } catch (err) { soundBtn.textContent = 'Sound unavailable'; }
+});
+markBtn.addEventListener('click', () => {
+  const on = !marker.classList.contains('show');
+  marker.classList.toggle('show', on);
+  marker.textContent = on ? 'reader-choice marker' : '';
+  markBtn.setAttribute('aria-pressed', String(on));
+  markBtn.textContent = on ? 'Hide marker' : 'Show marker';
+});
+}
+</script>
+</body>
+</html>

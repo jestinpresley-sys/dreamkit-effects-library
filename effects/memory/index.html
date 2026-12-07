@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DreamKit Memory Fade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tender and drifting; the present dissolves into somewhere warmer.
+   IDEA: at the moment a smell pulls the character back in time, the page ripples like an old film dissolve, drains of colour into sepia, and the edges go soft and hazy, with grain and a warm light leak. The reader reads the flashback inside that memory. When the present calls her back, the colour flows in again.
+   PICTURE: the page itself, turned into an old photograph while the memory lasts.
+   COLOUR and TYPE: cool modern white page and ink, then warm sepia and amber light; Source Serif story, Space Grotesk titles, Inter UI.
+   LAYOUT: one centred book stage, controls under it, a short how-it-works band. */
+:root{color-scheme:light dark;--bg:light-dark(#e6e7ea,#08090b);--ink:light-dark(#1a1d22,#e9ecf0);--muted:light-dark(#5f6670,#a1a9b3);--accent:#a0652a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+button{font:inherit;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{max-width:760px;margin:0 auto;padding-bottom:0}
+.top h1{font:700 clamp(28px,4.8vw,42px)/1.08 'Space Grotesk',sans-serif;margin:0 0 10px;text-wrap:balance}
+.top p{margin:0;color:var(--muted);max-width:60ch}
+.sample{font-size:13px;color:var(--muted);margin-top:6px}
+
+.wrap{max-width:760px;margin:0 auto;padding-top:20px}
+.stage{position:relative;height:clamp(460px,70vh,620px);border-radius:3px;overflow:hidden;background:#eef0f2}
+.page{position:absolute;inset:0;z-index:1;overflow-y:auto;color:#1f2a36;padding:clamp(26px,6vw,64px) clamp(22px,7vw,72px) 46vh;background:linear-gradient(180deg,#f7f9fb,#e9eef2)}
+.page .ch{font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.1em;color:#6f7d8c;margin:0 0 18px}
+.page h2{font:700 clamp(26px,4.4vw,34px)/1.1 'Space Grotesk',sans-serif;margin:0 0 22px;color:#1d3c5a}
+.page p{font:18px/1.7 'Source Serif 4',Georgia,serif;margin:0 0 1.1em;max-width:62ch}
+.page p.big{font-style:italic}
+.page .tag{color:#2a6f97}
+.page p.mem{color:#3a2c1c}
+.page p.mem em{color:#b03a2e;font-style:normal}
+.fx{display:inline-block;width:1px;height:1em;vertical-align:middle}
+.fx.show{width:auto;height:auto;font:600 11.5px/1 Inter,sans-serif;font-style:normal;color:var(--accent);border:1px dashed var(--accent);border-radius:4px;padding:3px 6px;margin-left:6px}
+
+.haze{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+  -webkit-mask-image:radial-gradient(70% 62% at 50% 50%,transparent 45%,#000 100%);mask-image:radial-gradient(70% 62% at 50% 50%,transparent 45%,#000 100%)}
+.vignette{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;background:radial-gradient(75% 65% at 50% 50%,transparent 50%,rgba(70,40,10,.38) 100%)}
+.leak{position:absolute;z-index:4;pointer-events:none;opacity:0;width:70%;height:70%;border-radius:50%;mix-blend-mode:screen;filter:blur(30px);
+  background:radial-gradient(closest-side,rgba(255,150,60,.55),rgba(255,90,40,.25) 55%,transparent)}
+canvas.grain{position:absolute;inset:0;z-index:5;width:100%;height:100%;pointer-events:none;opacity:0;mix-blend-mode:multiply}
+
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.controls .primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.status{font-size:14px;color:var(--muted);margin-left:auto}
+@media(max-width:600px){.status{margin-left:0;width:100%}}
+
+.how{max-width:760px;margin:0 auto;padding-top:8px}
+.how h2{font:700 22px/1.2 'Space Grotesk',sans-serif;margin:0 0 12px}
+.how ol{margin:0 0 18px;padding-left:1.2em}
+.how li{margin-bottom:8px}
+pre.code{overflow-x:auto;background:light-dark(#fff,#111317);border:1px solid light-dark(#d6dae0,#262a31);border-radius:8px;padding:14px 16px;font:13.5px/1.6 ui-monospace,Menlo,monospace;margin:0}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="ripple" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.0005 0.045" numOctaves="1" seed="3" result="n"/>
+    <feOffset id="rippleRoll" in="n" dx="0" dy="0" result="nr"/>
+    <feDisplacementMap id="rippleAmt" in="SourceGraphic" in2="nr" scale="0" xChannelSelector="R" yChannelSelector="B"/>
+  </filter>
+</svg>
+
+<header class="band top">
+  <h1>The page drains to sepia and drifts into a flashback</h1>
+  <p>Scroll through the story. When a smell pulls the character back in time, the page ripples like an old film dissolve, drains to sepia, and its edges go soft, with grain and a warm light leak. The reader reads the memory inside that look. When the present calls her back, the colour flows in again.</p>
+  <p class="sample">Sample story text for the demo.</p>
+</header>
+
+<main class="band wrap">
+  <div class="stage" id="stage">
+    <article class="page" id="page" tabindex="0" aria-label="Story page, scroll to read">
+      <p class="ch">CHAPTER 6 · ST. ANNE'S, 4TH FLOOR</p>
+      <h2>Oranges</h2>
+      <p>The waiting room had the kind of light that made everyone look ill, even the people who weren't. Nell had been there four hours. Her grandfather had been in surgery for three of them.</p>
+      <p>A nurse came through with a cart, and on the cart was a bowl of oranges, and one of them had been peeled.</p>
+      <p class="big">The smell reached her, sharp and sweet, and suddenly she was nine years old again.<span class="fx" id="mem-in" data-effect="memory-fade" data-mode="enter"></span></p>
+      <p class="mem">Summer, 1994. The orchard behind his house, rows and rows of trees, and the light coming down through them in long gold lines.</p>
+      <p class="mem">He lifted her onto his shoulders so she could reach the high branches, and told her the best ones were always at the top, because they got the most sun. She believed him. She still did.</p>
+      <p class="mem">They ate them sitting on the tailgate of his truck, juice running down to their elbows, and he peeled hers in one long spiral without breaking it, the way only he could. <em>"Make a wish,"</em> he said, holding it up. She did. She never told him what it was.</p>
+      <p class="big">"Nell?" Someone was saying her name. The orchard folded away, and the waiting room came back.<span class="fx" id="mem-out" data-effect="memory-fade" data-mode="exit"></span></p>
+      <p>The surgeon was standing in the doorway, still in her cap, and she was smiling.</p>
+      <p>"He's awake," she said. "He's asking for you. And he says he wants an orange."</p>
+    </article>
+    <div class="haze" id="haze"></div>
+    <div class="vignette" id="vignette"></div>
+    <div class="leak" id="leak"></div>
+    <canvas class="grain" id="grain" aria-hidden="true"></canvas>
+  </div>
+
+  <div class="controls">
+    <button class="primary" id="jump" type="button">Scroll to the memory</button>
+    <button id="replay" type="button">Replay</button>
+    <button id="sound" type="button" aria-pressed="false">Sound: off</button>
+    <button id="mark" type="button" aria-pressed="false">Show markers</button>
+    <span class="status" id="status" role="status">Waiting for the reader to reach the marked line</span>
+  </div>
+</main>
+
+<section class="band how">
+  <h2>How it works</h2>
+  <ol>
+    <li><strong>Two markers.</strong> One invisible tag sits on the line where the memory starts, and another where the present comes back. The flashback is everything in between, so the reader controls how long it lasts by how fast they read.</li>
+    <li><strong>Dissolve in.</strong> The page ripples in slow horizontal waves, like an old film dissolve, while the colour drains out to sepia over about two and a half seconds.</li>
+    <li><strong>Inside the memory.</strong> The edges of the page stay soft and hazy with a warm vignette, a faint film grain flickers over everything, and an amber light leak drifts slowly across one side.</li>
+    <li><strong>Dissolve out.</strong> At the second marker the page ripples again, the haze and grain clear, and the colour flows back into the present.</li>
+  </ol>
+  <pre class="code"><code>&lt;p&gt;…she was nine years old again.&lt;span data-effect="memory-fade" data-mode="enter"&gt;&lt;/span&gt;&lt;/p&gt;
+&lt;p&gt;…the flashback…&lt;/p&gt;
+&lt;p&gt;…the waiting room came back.&lt;span data-effect="memory-fade" data-mode="exit"&gt;&lt;/span&gt;&lt;/p&gt;</code></pre>
+</section>
+
+<script>
+{
+const stage = document.getElementById('stage');
+const page = document.getElementById('page');
+const haze = document.getElementById('haze'), vignette = document.getElementById('vignette'), leak = document.getElementById('leak');
+const grain = document.getElementById('grain'), gctx = grain.getContext('2d');
+const roll = document.getElementById('rippleRoll'), amt = document.getElementById('rippleAmt');
+const status = document.getElementById('status');
+const soundBtn = document.getElementById('sound'), markBtn = document.getElementById('mark');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mIn = document.getElementById('mem-in'), mOut = document.getElementById('mem-out');
+let state = 'present', audio = null, anims = [], timers = [], raf = 0, mix = 0, target = 0, ripple = 0, rippleT = 0, lastGrain = 0, hum = null;
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+// one value, 0 for the present and 1 for the memory, drives the look; ripple runs during each crossing
+function look() {
+  const k = mix;
+  page.style.filter = `${ripple > .01 ? 'url(#ripple) ' : ''}saturate(${1 - .75 * k}) sepia(${.85 * k}) contrast(${1 - .08 * k}) brightness(${1 + .03 * k})`;
+  haze.style.opacity = k; vignette.style.opacity = k;
+}
+grain.width = 160; grain.height = 200;
+function drawGrain() {
+  const img = gctx.createImageData(160, 200);
+  for (let i = 0; i < img.data.length; i += 4) { const v = 150 + Math.random() * 105; img.data[i] = v; img.data[i + 1] = v * .96; img.data[i + 2] = v * .9; img.data[i + 3] = 255; }
+  gctx.putImageData(img, 0, 0);
+  // a scratch now and then
+  if (Math.random() < .25) { gctx.fillStyle = 'rgba(60,40,20,.5)'; gctx.fillRect(Math.random() * 160, 0, .6, 200); }
+}
+
+function frame(now) {
+  // ease the mix toward its target over about 2.5 s
+  const before = mix;
+  mix += (target - mix) * .035;
+  if (Math.abs(target - mix) < .002) mix = target;
+  // ripple swells and dies during a crossing
+  if (rippleT) {
+    const e = (now - rippleT) / 2400;
+    ripple = e >= 1 ? 0 : Math.sin(Math.min(1, e) * Math.PI);
+    if (e >= 1) rippleT = 0;
+    amt.setAttribute('scale', (16 * ripple).toFixed(2));
+    roll.setAttribute('dy', ((now / 25) % 400).toFixed(1));
+  }
+  look();
+  // grain flickers at film speed while in the memory
+  if (mix > .01 && now - lastGrain > 80) { drawGrain(); lastGrain = now; grain.style.opacity = (mix * rnd(.18, .26)).toFixed(3); }
+  if (mix <= .01) grain.style.opacity = 0;
+  if (mix !== target || rippleT || mix > 0) raf = requestAnimationFrame(frame); else raf = 0;
+}
+function run() { if (!raf) raf = requestAnimationFrame(frame); }
+
+// warm light leak drifting along one edge
+function startLeak() {
+  const side = Math.random() < .5;
+  leak.style.left = side ? '-30%' : '60%'; leak.style.top = '-20%';
+  anims.push(leak.animate([
+    { opacity: 0, transform: 'translate(0,0) scale(.8)' },
+    { opacity: .85, transform: `translate(${side ? 30 : -30}px,120px) scale(1)`, offset: .3 },
+    { opacity: .45, transform: `translate(${side ? 10 : -10}px,260px) scale(1.15)`, offset: .7 },
+    { opacity: 0, transform: `translate(${side ? -20 : 20}px,400px) scale(.9)` }
+  ], { duration: 9000, easing: 'ease-in-out' }));
+  later(() => { if (state === 'memory') startLeak(); }, rnd(7000, 9500));
+}
+
+// sound: a soft projector whir and a warm pad while remembering
+function startHum() {
+  if (!audio || hum) return;
+  const t = audio.currentTime, g = audio.createGain();
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.05, t + 2.5);
+  const oscs = [196, 246.9, 293.7].map(f => { const o = audio.createOscillator(); o.type = 'sine'; o.frequency.value = f; o.detune.value = rnd(-6, 6); o.connect(g); o.start(t); return o; });
+  const n = audio.createBufferSource(), len = audio.sampleRate * 2, b = audio.createBuffer(1, len, audio.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (.5 + .5 * Math.sin(i / audio.sampleRate * Math.PI * 2 * 24));
+  const bp = audio.createBiquadFilter(), ng = audio.createGain(); bp.type = 'bandpass'; bp.frequency.value = 1800; bp.Q.value = 1; ng.gain.value = .25;
+  n.buffer = b; n.loop = true; n.connect(bp).connect(ng).connect(g); n.start(t);
+  g.connect(audio.destination);
+  hum = { stop: () => { try { g.gain.setTargetAtTime(0, audio.currentTime, .6); oscs.forEach(o => o.stop(audio.currentTime + 3)); n.stop(audio.currentTime + 3); } catch (e) {} } };
+}
+function stopHum() { if (hum) { hum.stop(); hum = null; } }
+
+function enter() {
+  if (state !== 'present') return;
+  state = 'memory';
+  status.textContent = 'Remembering';
+  if (reduce) { mix = target = 1; look(); haze.style.opacity = 1; grain.style.opacity = 0; return; }
+  target = 1; rippleT = performance.now(); run();
+  later(startLeak, 1200);
+  startHum();
+}
+function exit() {
+  if (state !== 'memory') return;
+  state = 'returned';
+  status.textContent = 'Back in the present';
+  if (reduce) { mix = target = 0; look(); return; }
+  target = 0; rippleT = performance.now(); run();
+  anims.push(leak.animate([{ opacity: getComputedStyle(leak).opacity }, { opacity: 0 }], { duration: 800, fill: 'forwards' }));
+  stopHum();
+  later(() => { status.textContent = 'Keep reading'; }, 2600);
+}
+
+function reset() {
+  state = 'present'; mix = target = 0; ripple = 0; rippleT = 0;
+  cancelAnimationFrame(raf); raf = 0;
+  timers.forEach(clearTimeout); timers = [];
+  anims.forEach(a => a.cancel()); anims = [];
+  stopHum();
+  page.style.filter = ''; haze.style.opacity = 0; vignette.style.opacity = 0; grain.style.opacity = 0; leak.style.opacity = 0;
+  amt.setAttribute('scale', 0);
+  page.scrollTop = 0;
+  io.disconnect(); io.observe(mIn); io.observe(mOut);
+  status.textContent = 'Waiting for the reader to reach the marked line';
+}
+
+const io = new IntersectionObserver(entries => {
+  for (const e of entries) if (e.isIntersecting) (e.target.dataset.mode === 'exit' ? exit : enter)();
+}, { root: page, rootMargin: '0px 0px -35% 0px', threshold: 1 });
+io.observe(mIn); io.observe(mOut);
+
+function scrollToEl(el, frac, done) {
+  const top = el.getBoundingClientRect().top - page.getBoundingClientRect().top + page.scrollTop;
+  const from = page.scrollTop, to = top - page.clientHeight * frac, t1 = performance.now();
+  if (reduce) { page.scrollTop = to; done && done(); return; }
+  const step = now => { const k = Math.min(1, (now - t1) / 900), e = 1 - Math.pow(1 - k, 3); page.scrollTop = from + (to - from) * e; if (k < 1) requestAnimationFrame(step); else done && done(); };
+  requestAnimationFrame(step);
+}
+document.getElementById('jump').addEventListener('click', () => {
+  if (state !== 'present') reset();
+  scrollToEl(mIn, .5, () => enter());
+});
+document.getElementById('replay').addEventListener('click', reset);
+soundBtn.addEventListener('click', async () => {
+  try {
+    if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') await audio.resume();
+    const on = soundBtn.getAttribute('aria-pressed') !== 'true';
+    soundBtn.setAttribute('aria-pressed', String(on));
+    soundBtn.textContent = on ? 'Sound: on' : 'Sound: off';
+    if (on && state === 'memory') startHum();
+    if (!on) { stopHum(); await audio.close(); audio = null; }
+  } catch (err) { soundBtn.textContent = 'Sound unavailable'; }
+});
+markBtn.addEventListener('click', () => {
+  const on = !mIn.classList.contains('show');
+  [[mIn, 'memory starts'], [mOut, 'memory ends']].forEach(([m, label]) => { m.classList.toggle('show', on); m.textContent = on ? label : ''; });
+  markBtn.setAttribute('aria-pressed', String(on));
+  markBtn.textContent = on ? 'Hide markers' : 'Show markers';
+});
+}
+</script>
+</body>
+</html>

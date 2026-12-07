@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DreamKit Blood Drip</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: slow dread, then too much; no cartoon, no jump-scare gimmicks.
+   IDEA: an aged book page that starts bleeding from the top edge while you read it.
+   PICTURE: the page itself, large, with glossy blood seeping in and running down over the text.
+   COLOUR and TYPE: aged paper, ink brown-black, arterial and dried reds; EB Garamond for story and titles, Inter for UI.
+   LAYOUT: one centred book stage, controls under it, a short how-it-works band. */
+:root{color-scheme:light dark;--bg:light-dark(#e6e1da,#0d0a0a);--ink:light-dark(#1f1715,#efe6e2);--muted:light-dark(#6f625c,#ab9d97);--accent:#7a0710}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+button{font:inherit;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{max-width:760px;margin:0 auto;padding-bottom:0}
+.top h1{font:600 clamp(30px,5vw,44px)/1.05 'EB Garamond',Georgia,serif;margin:0 0 8px;text-wrap:balance}
+.top p{margin:0;color:var(--muted);max-width:60ch}
+.sample{font-size:13px;color:var(--muted);margin-top:6px}
+</style>
+<header class="band top">
+  <h1>The page bleeds when the story does</h1>
+  <p>Scroll through the story. At the marked line the light flickers, blood seeps in from the top of the page and runs down over the words, and something written underneath starts to show through.</p>
+  <p class="sample">Sample story text for the demo.</p>
+</header>
+
+<style>
+.wrap{max-width:760px;margin:0 auto;padding-top:20px}
+.stage{position:relative;height:clamp(460px,70vh,620px);border-radius:3px;overflow:hidden;background:#140b0a}
+.page{position:absolute;inset:0;z-index:1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .2 0 0 0 0 .12 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(120% 90% at 50% 40%,#efe7d8 0%,#e1d5bf 70%,#c9b797 100%);background-color:#e9e0cf;color:#211a14;overflow-y:auto;box-shadow:inset 0 0 90px rgba(70,45,20,.3);padding:clamp(26px,6vw,64px) clamp(22px,7vw,72px) 46vh}
+.page .ch{font:500 13px/1 Inter,sans-serif;color:#7d6a55;margin:0 0 18px}
+.page h2{font:600 clamp(28px,4.6vw,38px)/1.08 'EB Garamond',Georgia,serif;margin:0 0 22px}
+.page p{font:18.5px/1.7 'EB Garamond',Georgia,serif;margin:0 0 1.1em;max-width:62ch}
+.page p.big{font-style:italic;font-size:21px}
+.fx{display:inline-block;width:1px;height:1em;vertical-align:middle}
+.fx.show{width:auto;height:auto;font:600 11.5px/1 Inter,sans-serif;font-style:normal;color:var(--accent);border:1px dashed var(--accent);border-radius:4px;padding:3px 6px;margin-left:6px}
+.shade{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;background:radial-gradient(95% 80% at 50% 45%,rgba(60,10,8,0) 35%,rgba(40,4,4,.55) 80%,rgba(10,0,0,.85) 100%);mix-blend-mode:multiply}
+.msg{position:absolute;left:0;right:0;top:66%;z-index:3;text-align:center;pointer-events:none;opacity:0;font:500 clamp(40px,9vw,76px)/1 'EB Garamond',Georgia,serif;font-style:italic;color:#4a0308;letter-spacing:.04em;filter:url(#smear)}
+svg.blood{position:absolute;inset:0;z-index:4;width:100%;height:100%;pointer-events:none}
+.flicker{position:absolute;inset:0;z-index:6;background:#000;opacity:0;pointer-events:none}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.controls .primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.status{font-size:14px;color:var(--muted);margin-left:auto}
+@media(max-width:600px){.status{margin-left:0;width:100%}}
+</style>
+<main class="band wrap">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="smear" x="-10%" y="-30%" width="120%" height="160%"><feTurbulence type="fractalNoise" baseFrequency=".04 .18" numOctaves="2" seed="8" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="9"/></filter>
+  </svg>
+  <div class="stage" id="stage">
+    <article class="page" id="page" tabindex="0" aria-label="Story page, scroll to read">
+      <p class="ch">Chapter 6</p>
+      <h2>The Room Above</h2>
+      <p>The house had been quiet for three nights. Mara told herself that was a good thing. She read in bed with the lamp turned low, the way she had as a girl, and tried not to listen for footsteps on the floor above.</p>
+      <p>No one lived in the room above. The landlord had said so twice, a little too quickly.</p>
+      <p>Around midnight she heard it. Not footsteps. A soft, patient sound, like a tap left running, somewhere over her head.</p>
+      <p>Tick. Tick. Tick.</p>
+      <p>She turned the page. Something warm landed on the back of her hand.</p>
+      <p class="big">She looked down, and the top of the page was already turning red.<span class="fx" id="drip-marker" data-effect="bleed"></span></p>
+      <p>It was coming through the ceiling.</p>
+    </article>
+    <div class="shade" id="shade"></div>
+    <div class="msg" id="msg" aria-hidden="true">look up</div>
+    <div class="flicker" id="flicker"></div>
+  </div>
+
+  <div class="controls">
+    <button class="primary" id="jump" type="button">Scroll to the blood</button>
+    <button id="replay" type="button">Replay</button>
+    <button id="sound" type="button" aria-pressed="false">Sound: off</button>
+    <button id="mark" type="button" aria-pressed="false">Show marker</button>
+    <span class="status" id="status" role="status">Waiting for the reader to reach the marked line</span>
+  </div>
+</main>
+
+<style>
+.how{max-width:760px;margin:0 auto;padding-top:8px}
+.how h2{font:600 26px/1.2 'EB Garamond',Georgia,serif;margin:0 0 12px}
+.how ol{margin:0 0 18px;padding-left:1.2em}
+.how li{margin-bottom:8px}
+pre{overflow-x:auto;background:light-dark(#fff,#191212);border:1px solid light-dark(#dcd3cb,#33282a);border-radius:8px;padding:14px 16px;font:13.5px/1.6 ui-monospace,Menlo,monospace;margin:0}
+</style>
+<section class="band how">
+  <h2>How it works</h2>
+  <ol>
+    <li><strong>Marker.</strong> An invisible tag sits on the line where the blood starts.</li>
+    <li><strong>The flicker.</strong> When the reader reaches it, the light stutters and the edges of the page darken.</li>
+    <li><strong>The seep.</strong> Blood soaks in along the top edge of the page, glossy and uneven.</li>
+    <li><strong>The drips.</strong> Dozens of drips of different thickness run down over the text at different speeds, some stopping halfway and some reaching the bottom, where it pools. Loose drops fall straight through.</li>
+    <li><strong>Showing through.</strong> As the page soaks, two words written underneath bleed through the paper.</li>
+  </ol>
+  <pre><code>&lt;p&gt;…the top of the page was already turning red.&lt;span data-effect="bleed"&gt;&lt;/span&gt;&lt;/p&gt;</code></pre>
+</section>
+
+<script>
+{
+const stage = document.getElementById('stage');
+const page = document.getElementById('page');
+const marker = document.getElementById('drip-marker');
+const shade = document.getElementById('shade');
+const msg = document.getElementById('msg');
+const flicker = document.getElementById('flicker');
+const status = document.getElementById('status');
+const soundBtn = document.getElementById('sound');
+const markBtn = document.getElementById('mark');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let fired = false, audio = null, anims = [], timers = [], svg = null, raf = 0, B = null;
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+const f1 = n => n.toFixed(1);
+
+
+// blood: built once, then moved every frame so it flows instead of stepping
+function buildBlood(W, H) {
+  let k = 31;
+  const r = () => (k = (k * 9301 + 49297) % 233280) / 233280;
+  const tones = ['#7a0710', '#6a050d', '#8a0b14', '#560309'];
+  const tone = () => tones[Math.floor(r() * tones.length)];
+  const band = 34 + H * .04;
+  const edgeNoise = [];
+  for (let x = -40; x <= W + 40; x += 22) edgeNoise.push([x, (r() - .4) * 22]);
+  const drips = [], drops = [];
+  const n = Math.round(W / 30);
+  let els = '';
+  for (let i = 0; i < n; i++) {
+    const w = 2.5 + r() ** 2.2 * 15;
+    const d = { x: (i + r()) / n * W, w, reach: r() < .2 ? H + 40 : 20 + r() ** 1.4 * (H - band - 60),
+      delay: .5 + r() * 3.6, base: (70 + r() * 150 + w * 6) * Math.max(1, H / 700), f: 1.5 + r() * 2.5, ph: r() * 6.3, len: 0, done: false, arrived: false, c: tone() };
+    drips.push(d);
+    els += `<rect class="st" x="${f1(d.x - w / 2)}" y="-10" width="${f1(w)}" height="0" rx="${f1(w / 2)}" fill="${d.c}"/><circle class="hd" cx="${f1(d.x)}" cy="0" r="0" fill="${d.c}"/>`;
+  }
+  for (let i = 0; i < 9; i++) {
+    const dr = { x: r() * W, rr: 2.5 + r() * 3, delay: 1.6 + r() * 4.6, y: 0, v: 0, done: false };
+    drops.push(dr);
+    els += `<circle class="dp" cx="${f1(dr.x)}" cy="0" r="${f1(dr.rr)}" fill="#6a050d" opacity="0"/>`;
+  }
+  stage.insertAdjacentHTML('beforeend', `<svg class="blood" viewBox="0 0 ${W} ${H}" aria-hidden="true">
+    <defs>
+      <filter id="gloss" x="-5%" y="-10%" width="110%" height="120%" color-interpolation-filters="sRGB">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="4" result="b"/>
+        <feColorMatrix in="b" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 22 -9" result="g"/>
+        <feGaussianBlur in="g" stdDeviation="2.5" result="db"/>
+        <feSpecularLighting in="db" surfaceScale="4" specularConstant=".85" specularExponent="26" lighting-color="#ffffff" result="spec"><feDistantLight azimuth="235" elevation="52"/></feSpecularLighting>
+        <feComposite in="spec" in2="g" operator="in" result="si"/>
+        <feComposite in="si" in2="g" operator="arithmetic" k1="0" k2=".6" k3="1" k4="0"/>
+      </filter>
+    </defs>
+    <g filter="url(#gloss)"><path class="seep" fill="#5a040b"/>${els}<path class="pool" fill="#4f0309"/></g></svg>`);
+  svg = stage.querySelector('svg.blood');
+  const st = svg.querySelectorAll('.st'), hd = svg.querySelectorAll('.hd'), dp = svg.querySelectorAll('.dp');
+  drips.forEach((d, i) => { d.st = st[i]; d.hd = hd[i]; });
+  drops.forEach((d, i) => { d.el = dp[i]; });
+  return { W, H, band, edgeNoise, drips, drops, seep: svg.querySelector('.seep'), pool: svg.querySelector('.pool'), level: 0, t0: performance.now(), last: performance.now() };
+}
+
+// a smooth closed curve through points, using midpoints
+function smooth(pts) {
+  let d = `M${f1(pts[0][0])} ${f1(pts[0][1])}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2;
+    d += ` Q${f1(pts[i][0])} ${f1(pts[i][1])} ${f1(mx)} ${f1(my)}`;
+  }
+  const l = pts[pts.length - 1];
+  return d + ` L${f1(l[0])} ${f1(l[1])}`;
+}
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - (1 - x) ** 3;
+
+function frame(now) {
+  if (!B) return;
+  const el = (now - B.t0) / 1000, dt = Math.min(.25, (now - B.last) / 1000);
+  B.last = now;
+  const { W, H, band } = B;
+  // seep: rises in from the top, its lower edge slowly moving like liquid
+  const grow = ease((el - .7) / 2.4), hT = band * grow;
+  const pts = B.edgeNoise.map(([x, nz], i) => [x, hT + nz * grow + 3.5 * grow * Math.sin(el * 1.3 + i * .9)]);
+  B.seep.setAttribute('d', `M${W + 40} -40 L-40 -40 L${smooth(pts).slice(1)} Z`);
+  // drips: each forms a bead at the edge, lets go, slows as it runs out
+  for (const d of B.drips) {
+    const local = el - d.delay;
+    if (local < 0 || hT < 4) continue;
+    if (local < .6) {
+      d.hd.setAttribute('cy', f1(hT));
+      d.hd.setAttribute('r', f1(d.w * .9 * ease(local / .6)));
+      continue;
+    }
+    const left = Math.max(0, 1 - d.len / d.reach);
+    if (!d.done) {
+      const start = Math.min(1, (local - .6) / .8);
+      const v = d.base * (.18 + .82 * left ** .7) * (.75 + .25 * Math.sin(local * d.f + d.ph)) * start * start;
+      d.len += v * dt;
+      if (left < .015) { d.done = true; plink(0, .04 + Math.random() * .05); }
+    }
+    const tip = hT + d.len;
+    if (!d.arrived && tip > H - B.level - 4) { d.arrived = true; d.done = true; plink(0, .07); }
+    const shown = Math.min(tip, H + 20);
+    d.st.setAttribute('height', f1(shown + 10));
+    d.hd.setAttribute('cy', f1(shown));
+    d.hd.setAttribute('r', f1(d.w * (.7 + .25 * left) + .4 * Math.sin(el * 3 + d.ph)));
+  }
+  // loose drops fall under gravity and land in the pool
+  for (const p of B.drops) {
+    if (p.done || el < p.delay) continue;
+    if (p.v === 0) { p.y = hT; p.el.setAttribute('opacity', 1); }
+    p.v += 1500 * dt; p.y += p.v * dt;
+    if (p.y > H - B.level) { p.done = true; p.el.setAttribute('opacity', 0); B.level += 2; plink(0, .1); }
+    else p.el.setAttribute('cy', f1(p.y));
+  }
+  // pool: rises as drips arrive, with a slow ripple on top
+  const arrived = B.drips.filter(d => d.arrived).length;
+  B.level = Math.min(H * .16, B.level + arrived * 2.2 * dt);
+  if (B.level > .5) {
+    const top = [];
+    for (let x = -40; x <= W + 40; x += 30) top.push([x, H - B.level + 2.2 * Math.sin(el * 1.7 + x * .03) + 1.4 * Math.sin(el * 2.6 - x * .05)]);
+    B.pool.setAttribute('d', `M-40 ${H + 40} L${smooth(top).slice(1)} L${W + 40} ${H + 40} Z`);
+  }
+  if (el < 24) raf = requestAnimationFrame(frame);
+}
+
+// sound
+function hum(at, dur) {
+  if (!audio) return;
+  const t = audio.currentTime + at, o = audio.createOscillator(), g = audio.createGain(), lp = audio.createBiquadFilter();
+  o.type = 'sawtooth'; o.frequency.value = 60; lp.type = 'lowpass'; lp.frequency.value = 500;
+  g.gain.setValueAtTime(0, t);
+  for (let i = 0; i < 8; i++) g.gain.setValueAtTime(Math.random() < .5 ? .08 : 0, t + dur * i / 8);
+  g.gain.setValueAtTime(0, t + dur);
+  o.connect(lp).connect(g).connect(audio.destination); o.start(t); o.stop(t + dur + .05);
+}
+function plink(at, vol) {
+  if (!audio) return;
+  const t = audio.currentTime + at, o = audio.createOscillator(), g = audio.createGain();
+  o.type = 'sine';
+  const f = 700 + Math.random() * 600;
+  o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * .45, t + .09);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .004); g.gain.exponentialRampToValueAtTime(.0005, t + .14);
+  o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .16);
+}
+function drone(at, dur) {
+  if (!audio) return;
+  const t = audio.currentTime + at, g = audio.createGain(), lp = audio.createBiquadFilter();
+  lp.type = 'lowpass'; lp.frequency.setValueAtTime(120, t); lp.frequency.linearRampToValueAtTime(380, t + dur);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.16, t + dur * .7); g.gain.linearRampToValueAtTime(0, t + dur);
+  lp.connect(g).connect(audio.destination);
+  [41.2, 43.6, 61.7, 87.3].forEach(f => { const o = audio.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; const og = audio.createGain(); og.gain.value = .25; o.connect(og).connect(lp); o.start(t); o.stop(t + dur); });
+}
+function seepSound(at, dur) {
+  if (!audio) return;
+  const rate = audio.sampleRate, buf = audio.createBuffer(1, Math.floor(rate * dur), rate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (Math.random() < .02 ? 1 : .25);
+  const src = audio.createBufferSource(); src.buffer = buf;
+  const lp = audio.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900;
+  const g = audio.createGain(), t = audio.currentTime + at;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.25, t + 1.5); g.gain.linearRampToValueAtTime(0, t + dur);
+  src.connect(lp).connect(g).connect(audio.destination); src.start(t);
+}
+
+function play() {
+  if (fired) return;
+  fired = true;
+  status.textContent = 'The light flickers';
+  if (reduce) {
+    anims.push(shade.animate([{ opacity: 0 }, { opacity: .8 }], { duration: 800, fill: 'forwards' }));
+    anims.push(msg.animate([{ opacity: 0 }, { opacity: .8 }], { duration: 800, fill: 'forwards' }));
+    return;
+  }
+  hum(0, .9);
+  anims.push(flicker.animate([{ opacity: 0 }, { opacity: .55 }, { opacity: 0 }, { opacity: .75 }, { opacity: .1 }, { opacity: .6 }, { opacity: 0 }], { duration: 900, easing: 'steps(1,end)' }));
+  anims.push(shade.animate([{ opacity: 0 }, { opacity: .35, offset: .3 }, { opacity: .85 }], { duration: 9000, delay: 300, easing: 'ease-in', fill: 'forwards' }));
+  B = buildBlood(stage.clientWidth, stage.clientHeight);
+  raf = requestAnimationFrame(frame);
+  later(() => { status.textContent = 'It seeps in from the top of the page'; drone(0, 9); seepSound(0, 7); }, 700);
+  later(() => { status.textContent = 'It runs down over the words'; }, 2400);
+  later(() => {
+    status.textContent = 'Something shows through the paper';
+    anims.push(msg.animate([{ opacity: 0 }, { opacity: .5, offset: .5 }, { opacity: .85 }], { duration: 3200, easing: 'ease-in', fill: 'forwards' }));
+    hum(1.4, .4);
+    anims.push(flicker.animate([{ opacity: 0 }, { opacity: .5 }, { opacity: 0 }], { duration: 260, delay: 1400, easing: 'steps(1,end)' }));
+  }, 6200);
+}
+
+function reset() {
+  timers.forEach(clearTimeout); timers = [];
+  anims.forEach(a => a.cancel()); anims = [];
+  cancelAnimationFrame(raf); raf = 0; B = null;
+  if (svg) { svg.remove(); svg = null; }
+  page.scrollTop = 0;
+  fired = false;
+  status.textContent = 'Waiting for the reader to reach the marked line';
+}
+
+const io = new IntersectionObserver(entries => {
+  for (const e of entries) if (e.isIntersecting) play();
+}, { root: page, rootMargin: '0px 0px -35% 0px', threshold: 1 });
+io.observe(marker);
+
+document.getElementById('jump').addEventListener('click', () => {
+  if (fired) reset();
+  page.scrollTo({ top: marker.offsetTop - page.clientHeight * .45, behavior: reduce ? 'auto' : 'smooth' });
+  later(() => { if (!fired) play(); }, 1100);
+});
+document.getElementById('replay').addEventListener('click', reset);
+soundBtn.addEventListener('click', async () => {
+  try {
+    if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') await audio.resume();
+    const on = soundBtn.getAttribute('aria-pressed') !== 'true';
+    soundBtn.setAttribute('aria-pressed', String(on));
+    soundBtn.textContent = on ? 'Sound: on' : 'Sound: off';
+    if (!on) { await audio.close(); audio = null; }
+  } catch (err) { soundBtn.textContent = 'Sound unavailable'; }
+});
+markBtn.addEventListener('click', () => {
+  const on = !marker.classList.contains('show');
+  marker.classList.toggle('show', on);
+  marker.textContent = on ? 'bleed marker' : '';
+  markBtn.setAttribute('aria-pressed', String(on));
+  markBtn.textContent = on ? 'Hide marker' : 'Show marker';
+});
+}
+</script>
+</body>
+</html>

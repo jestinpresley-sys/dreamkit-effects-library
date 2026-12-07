@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DreamKit Car Crash</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: blinding headlights, then a crushing, metallic instant.
+   IDEA: the page is the side of the car. Headlights flare in from the right, and on impact the page folds up like sheet metal from that side, accordion-crushed, with sparks and a hard jolt. After a moment it springs back out, but the dents stay.
+   PICTURE: the page's own text, crumpled into folds.
+   COLOUR and TYPE: cool white page and ink; steel highlights and shadows; warm headlight white and spark orange; Source Serif story, Space Grotesk titles, Inter UI.
+   LAYOUT: one centred book stage, controls under it, a short how-it-works band. */
+:root{color-scheme:light dark;--bg:light-dark(#e6e7ea,#08090b);--ink:light-dark(#1a1d22,#e9ecf0);--muted:light-dark(#5f6670,#a1a9b3);--accent:#2f6fe0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+button{font:inherit;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{max-width:760px;margin:0 auto;padding-bottom:0}
+.top h1{font:700 clamp(28px,4.8vw,42px)/1.08 'Space Grotesk',sans-serif;margin:0 0 10px;text-wrap:balance}
+.top p{margin:0;color:var(--muted);max-width:60ch}
+.sample{font-size:13px;color:var(--muted);margin-top:6px}
+
+.wrap{max-width:760px;margin:0 auto;padding-top:20px}
+.stage{position:relative;height:clamp(460px,70vh,620px);border-radius:3px;overflow:hidden;background:radial-gradient(90% 70% at 100% 50%,#1b222c,#07090c 70%);perspective:900px}
+.page{position:absolute;inset:0;z-index:1;overflow-y:auto;color:#20242a;padding:clamp(26px,6vw,64px) clamp(22px,7vw,72px) 46vh;background:linear-gradient(180deg,#f5f5f2,#e8e9e4)}
+.page .ch{font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.1em;color:#7d8189;margin:0 0 18px}
+.page h2{font:700 clamp(26px,4.4vw,34px)/1.1 'Space Grotesk',sans-serif;margin:0 0 22px}
+.page p{font:18px/1.7 'Source Serif 4',Georgia,serif;margin:0 0 1.1em;max-width:62ch}
+.page p.big{font-style:italic;color:#0e1014}
+.fx{display:inline-block;width:1px;height:1em;vertical-align:middle}
+.fx.show{width:auto;height:auto;font:600 11.5px/1 Inter,sans-serif;font-style:normal;color:var(--accent);border:1px dashed var(--accent);border-radius:4px;padding:3px 6px;margin-left:6px}
+
+.strips{position:absolute;inset:0;z-index:2;pointer-events:none;transform-style:preserve-3d}
+.strip{position:absolute;top:0;bottom:0;overflow:hidden;transform-origin:0 50%;backface-visibility:visible}
+.strip .page{position:absolute;top:0;bottom:0;left:auto;right:auto;overflow:hidden}
+.strip .shade{position:absolute;inset:0;z-index:5;opacity:0}
+.dents{position:absolute;left:0;width:100%;z-index:2;pointer-events:none}
+.lights{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;mix-blend-mode:screen;
+  background:radial-gradient(30% 22% at 104% 38%,rgba(255,250,230,.95),rgba(255,240,200,.35) 45%,transparent 70%),radial-gradient(30% 22% at 104% 66%,rgba(255,250,230,.95),rgba(255,240,200,.35) 45%,transparent 70%),linear-gradient(270deg,rgba(255,240,210,.45),transparent 60%)}
+canvas.sparks{position:absolute;inset:0;z-index:4;width:100%;height:100%;pointer-events:none}
+.flash{position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0;background:linear-gradient(270deg,#fff,rgba(255,250,235,.7) 40%,transparent 80%)}
+
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.controls .primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.status{font-size:14px;color:var(--muted);margin-left:auto}
+@media(max-width:600px){.status{margin-left:0;width:100%}}
+
+.how{max-width:760px;margin:0 auto;padding-top:8px}
+.how h2{font:700 22px/1.2 'Space Grotesk',sans-serif;margin:0 0 12px}
+.how ol{margin:0 0 18px;padding-left:1.2em}
+.how li{margin-bottom:8px}
+pre.code{overflow-x:auto;background:light-dark(#fff,#111317);border:1px solid light-dark(#d6dae0,#262a31);border-radius:8px;padding:14px 16px;font:13.5px/1.6 ui-monospace,Menlo,monospace;margin:0}
+</style>
+</head>
+<body>
+
+<header class="band top">
+  <h1>The page crumples in from the side like metal</h1>
+  <p>Scroll through the story. At the marked line, headlights flare in from the right and the page takes the hit: it folds up from that side like sheet metal, accordion-crushed, with sparks and a hard jolt. After a moment it springs back out, but the dents stay.</p>
+  <p class="sample">Sample story text for the demo.</p>
+</header>
+
+<main class="band wrap">
+  <div class="stage" id="stage">
+    <article class="page" id="page" tabindex="0" aria-label="Story page, scroll to read">
+      <p class="ch">CHAPTER 11 · ROUTE 9</p>
+      <h2>Green Light</h2>
+      <p>It was after midnight and the road was empty, wet and black and shining under the streetlights. Theo was driving. I had my feet up on the dash, which he hated, and the radio on, which he hated more.</p>
+      <p>"Put your feet down," he said, for the third time.</p>
+      <p>"Make me," I said, and he laughed, and the light ahead turned green, and he rolled through the intersection without slowing down. There was no reason to slow down. It was green.</p>
+      <p>I saw the headlights first. Two of them, huge and high, coming from the right, not slowing at all.</p>
+      <p class="big">I said his name, and the truck hit us broadside.<span class="fx" id="crash-marker" data-effect="car-crash" data-side="right"></span></p>
+      <p>The sound was not a bang. It was a long, grinding scream of metal folding into metal, and it went on for far longer than it should have.</p>
+      <p>When it stopped, the door beside me was where my shoulder used to be. The radio was still playing. Theo's hand was on my arm, holding on, and he was saying my name over and over, very quietly.</p>
+    </article>
+    <div class="strips" id="strips"></div>
+    <div class="lights" id="lights"></div>
+    <canvas class="sparks" id="sparks" aria-hidden="true"></canvas>
+    <div class="flash" id="flash"></div>
+  </div>
+
+  <div class="controls">
+    <button class="primary" id="jump" type="button">Scroll to the crash</button>
+    <button id="replay" type="button">Replay</button>
+    <button id="sound" type="button" aria-pressed="false">Sound: off</button>
+    <button id="mark" type="button" aria-pressed="false">Show marker</button>
+    <span class="status" id="status" role="status">Waiting for the reader to reach the marked line</span>
+  </div>
+</main>
+
+<section class="band how">
+  <h2>How it works</h2>
+  <ol>
+    <li><strong>Marker.</strong> An invisible tag sits on the line where the truck hits. It says which side the hit comes from.</li>
+    <li><strong>Headlights.</strong> The page dims as if at night, then two blinding lights flare in from that side and wash across it, with a tire screech.</li>
+    <li><strong>Impact.</strong> A white flash, a hard jolt, and the page is cut into tall strips. The strips on the impact side fold back and forth into an accordion, crushed toward the middle like a car door, with light catching the folds and shadow in the creases. Sparks spray from the crushed edge.</li>
+    <li><strong>Springs back.</strong> After a moment the metal groans and the page pushes back out flat, but faint dents stay along the lines where it folded, scrolling with the text.</li>
+  </ol>
+  <pre class="code"><code>&lt;p&gt;…and the truck hit us broadside.&lt;span data-effect="car-crash" data-side="right"&gt;&lt;/span&gt;&lt;/p&gt;</code></pre>
+</section>
+
+<script>
+{
+const stage = document.getElementById('stage');
+const page = document.getElementById('page');
+const stripsEl = document.getElementById('strips'), lights = document.getElementById('lights'), flash = document.getElementById('flash');
+const cv = document.getElementById('sparks'), ctx = cv.getContext('2d');
+const status = document.getElementById('status');
+const soundBtn = document.getElementById('sound'), markBtn = document.getElementById('mark');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const markerEl = () => document.getElementById('crash-marker');
+let fired = false, audio = null, anims = [], timers = [], raf = 0, W = 0, H = 0, dpr = 1, parts = [], dents = null, crushX = 0;
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+function size() {
+  W = stage.clientWidth; H = stage.clientHeight; dpr = Math.min(2, devicePixelRatio || 1);
+  cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function frame() {
+  ctx.clearRect(0, 0, W, H);
+  const dt = 1 / 60;
+  parts = parts.filter(p => (p.life += dt) < p.max);
+  for (const p of parts) {
+    p.vy += 900 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+    const a = 1 - p.life / p.max;
+    ctx.strokeStyle = `rgba(255,${180 + 70 * a | 0},${80 * a | 0},${a})`; ctx.lineWidth = p.s;
+    ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * .025, p.y - p.vy * .025); ctx.stroke();
+  }
+  if (parts.length) raf = requestAnimationFrame(frame); else raf = 0;
+}
+function sprayAt(x) {
+  for (let i = 0; i < 70; i++) parts.push({ x: x + rnd(-6, 6), y: rnd(.15, .85) * H, vx: rnd(-650, -120), vy: rnd(-420, 80), life: 0, max: rnd(.3, .9), s: rnd(1, 2.2) });
+  if (!raf) raf = requestAnimationFrame(frame);
+}
+
+// sound
+function noiseBuf(sec, shape) { const n = Math.floor(audio.sampleRate * sec), b = audio.createBuffer(1, n, audio.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * shape(i / n); return b; }
+function screech(sec) {
+  if (!audio) return;
+  const t = audio.currentTime, n = audio.createBufferSource(), bp = audio.createBiquadFilter(), g = audio.createGain();
+  n.buffer = noiseBuf(sec, x => 1); bp.type = 'bandpass'; bp.Q.value = 14; bp.frequency.setValueAtTime(1500, t); bp.frequency.linearRampToValueAtTime(1900, t + sec);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.45, t + .15); g.gain.setValueAtTime(.45, t + sec - .05); g.gain.linearRampToValueAtTime(0, t + sec);
+  n.connect(bp).connect(g).connect(audio.destination); n.start(t);
+}
+function crunch() {
+  if (!audio) return;
+  const t = audio.currentTime;
+  const o = audio.createOscillator(), og = audio.createGain();
+  o.frequency.setValueAtTime(80, t); o.frequency.exponentialRampToValueAtTime(30, t + .5);
+  og.gain.setValueAtTime(1, t); og.gain.exponentialRampToValueAtTime(.001, t + .7);
+  o.connect(og).connect(audio.destination); o.start(t); o.stop(t + .72);
+  const n = audio.createBufferSource(), bp = audio.createBiquadFilter(), g = audio.createGain();
+  n.buffer = noiseBuf(1.4, x => Math.pow(1 - x, 1.5) * (Math.random() < .4 ? 1 : .4)); bp.type = 'bandpass'; bp.Q.value = .8; bp.frequency.setValueAtTime(900, t); bp.frequency.exponentialRampToValueAtTime(250, t + 1.2);
+  g.gain.value = .9; n.connect(bp).connect(g).connect(audio.destination); n.start(t);
+  // metal scream: a few detuned saws grinding down
+  [210, 233, 317].forEach(f => { const s = audio.createOscillator(), sg = audio.createGain(), lp = audio.createBiquadFilter(); s.type = 'sawtooth'; s.frequency.setValueAtTime(f * 2, t); s.frequency.exponentialRampToValueAtTime(f * .7, t + 1.3); lp.type = 'lowpass'; lp.frequency.value = 1600; sg.gain.setValueAtTime(.04, t); sg.gain.exponentialRampToValueAtTime(.0005, t + 1.4); s.connect(lp).connect(sg).connect(audio.destination); s.start(t); s.stop(t + 1.45); });
+  // glass
+  for (let i = 0; i < 18; i++) { const s = audio.createOscillator(), sg = audio.createGain(), tt = t + .05 + Math.random() * .6; s.frequency.value = rnd(3000, 7000); sg.gain.setValueAtTime(.02, tt); sg.gain.exponentialRampToValueAtTime(.0003, tt + .12); s.connect(sg).connect(audio.destination); s.start(tt); s.stop(tt + .13); }
+}
+function groan() {
+  if (!audio) return;
+  const t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain(), lp = audio.createBiquadFilter();
+  o.type = 'sawtooth'; o.frequency.setValueAtTime(70, t); o.frequency.linearRampToValueAtTime(110, t + .9);
+  lp.type = 'lowpass'; lp.frequency.value = 500;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.08, t + .3); g.gain.linearRampToValueAtTime(0, t + .9);
+  o.connect(lp).connect(g).connect(audio.destination); o.start(t); o.stop(t + .92);
+}
+
+function play() {
+  if (fired) return;
+  fired = true;
+  size();
+  const st = page.scrollTop;
+  page.scrollTo({ top: st, behavior: 'auto' });
+  const fromLeft = (markerEl().dataset.side || 'right') === 'left';
+
+  // cut the page into tall strips, each showing its slice of the page
+  const N = W < 520 ? 14 : 18, w = W / N;
+  const strips = [];
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < N; i++) {
+    const s = document.createElement('div'); s.className = 'strip';
+    s.style.left = (i * w) + 'px'; s.style.width = (w + .6) + 'px';
+    const pc = page.cloneNode(true); pc.removeAttribute('id'); pc.removeAttribute('tabindex'); pc.setAttribute('aria-hidden', 'true');
+    pc.style.width = W + 'px'; pc.style.left = (-i * w) + 'px';
+    s.appendChild(pc);
+    const sh = document.createElement('div'); sh.className = 'shade'; s.appendChild(sh);
+    frag.appendChild(s); strips.push({ s, pc, sh, i });
+  }
+
+  // which strips crush: the impact half, folded zig-zag toward the middle
+  const order = fromLeft ? strips.slice(0, Math.ceil(N * .5)).reverse() : strips.slice(Math.floor(N * .5));
+  const M = order.length, theta = 74, cosT = Math.cos(theta * Math.PI / 180), sinT = Math.sin(theta * Math.PI / 180);
+  const startX = fromLeft ? (N - M) * w : (N - M) * w; // the first strip that bends stays put
+  crushX = fromLeft ? M * w : (N - M) * w;
+
+  if (reduce) { status.textContent = 'Crash'; makeDents(order, w, st, fromLeft); return; }
+
+  // headlights flare in
+  status.textContent = 'Headlights';
+  screech(.75);
+  if (fromLeft) lights.style.transform = 'scaleX(-1)';
+  anims.push(lights.animate([{ opacity: 0 }, { opacity: .55, offset: .5 }, { opacity: 1 }], { duration: 750, easing: 'ease-in', fill: 'forwards' }));
+  anims.push(page.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(.62) contrast(1.05)', offset: .35 }, { filter: 'brightness(.7) contrast(1.05)' }], { duration: 750, easing: 'ease-in', fill: 'forwards' }));
+
+  later(() => {
+    if (!fired) return;
+    status.textContent = 'Impact';
+    crunch();
+    stripsEl.appendChild(frag);
+    strips.forEach(p => p.pc.scrollTop = st);
+    page.style.visibility = 'hidden';
+    anims.push(flash.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-out' }));
+    if (fromLeft) flash.style.transform = 'scaleX(-1)';
+    anims.push(lights.animate([{ opacity: 1 }, { opacity: .25 }], { duration: 500, fill: 'forwards' }));
+    stripsEl.style.filter = 'brightness(.78) contrast(1.05)';
+    // the whole page lurches away from the hit
+    const push = fromLeft ? 1 : -1;
+    anims.push(stripsEl.animate([{ transform: 'none' }, { transform: `translate(${push * 26}px,-6px) rotate(${push * .8}deg)`, offset: .25 }, { transform: `translate(${push * -6}px,3px)`, offset: .55 }, { transform: `translate(${push * 3}px,-1px)`, offset: .8 }, { transform: 'none' }], { duration: 700, easing: 'ease-out' }));
+
+    // fold: each crushed strip turns about its own edge; together they zig-zag like an accordion
+    let x = fromLeft ? M * w : (N - M) * w, z = 0;
+    order.forEach((p, k) => {
+      const even = k % 2 === 0;
+      const a = (even ? 1 : -1) * theta * (fromLeft ? -1 : 1);
+      const dy = rnd(-8, 8), rx = rnd(-5, 5);
+      const delay = (M - 1 - k) * 12;
+      let tx;
+      if (fromLeft) {
+        // folds stack leftward from the middle; the strip's right edge is its hinge
+        p.s.style.transformOrigin = '100% 50%';
+        const right = x; x -= w * cosT;
+        tx = right - (p.i + 1) * w;
+      } else {
+        p.s.style.transformOrigin = '0 50%';
+        tx = x - p.i * w; x += w * cosT;
+      }
+      const zz = z; z = even ? -w * sinT : 0;
+      anims.push(p.s.animate([
+        { transform: 'none' },
+        { transform: `translate3d(${tx}px,${dy}px,${zz}px) rotateY(${a}deg) rotateX(${rx}deg)` }
+      ], { duration: 360, delay, easing: 'cubic-bezier(.15,.9,.25,1)', fill: 'forwards' }));
+      // light on one face of each fold, shadow on the next
+      p.sh.style.background = even
+        ? 'linear-gradient(90deg,rgba(255,255,255,.55),rgba(255,255,255,0) 40%,rgba(0,0,0,.25))'
+        : 'linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,.25) 60%,rgba(255,255,255,.3))';
+      anims.push(p.sh.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay, fill: 'forwards' }));
+    });
+    // the rest of the page buckles a little near the crush
+    strips.filter(p => !order.includes(p)).forEach(p => {
+      const near = fromLeft ? p.i - M : (N - M) - 1 - p.i;
+      if (near > 2) return;
+      anims.push(p.s.animate([{ transform: 'none' }, { transform: `translate3d(0,${rnd(-3, 3)}px,${(3 - near) * -6}px) rotateY(${(fromLeft ? 1 : -1) * (3 - near) * 4}deg)` }], { duration: 360, easing: 'cubic-bezier(.15,.9,.25,1)', fill: 'forwards' }));
+    });
+    sprayAt(fromLeft ? M * w * cosT : W - M * w * cosT + rnd(0, 20));
+
+    // springs back out, dents stay
+    later(() => {
+      if (!fired) return;
+      status.textContent = 'Springing back';
+      groan();
+      anims.push(lights.animate([{ opacity: .25 }, { opacity: 0 }], { duration: 900, fill: 'forwards' }));
+      stripsEl.style.transition = 'filter .85s'; stripsEl.style.filter = 'brightness(1)';
+      strips.forEach(p => {
+        const cur = getComputedStyle(p.s).transform;
+        p.s.getAnimations().forEach(a => a.cancel());
+        anims.push(p.s.animate([{ transform: cur }, { transform: 'none' }], { duration: 850, easing: 'cubic-bezier(.4,0,.2,1.15)', fill: 'forwards' }));
+        p.sh.getAnimations().forEach(a => a.cancel());
+        p.sh.style.opacity = 1;
+        anims.push(p.sh.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 850, fill: 'forwards' }));
+      });
+      later(() => {
+        if (!fired) return;
+        page.style.visibility = '';
+        stripsEl.innerHTML = '';
+        makeDents(order, w, st, fromLeft);
+        page.getAnimations().forEach(a => a.cancel());
+        stripsEl.style.filter = ''; stripsEl.style.transition = '';
+        status.textContent = 'Keep reading';
+      }, 900);
+    }, 1900);
+  }, 750);
+}
+
+// faint creases left where it folded, drawn into the page so they scroll with it
+function makeDents(order, w, st, fromLeft) {
+  dents = document.createElement('canvas'); dents.className = 'dents';
+  dents.width = W * dpr; dents.height = H * dpr; dents.style.top = st + 'px'; dents.style.height = H + 'px';
+  const d = dents.getContext('2d'); d.setTransform(dpr, 0, 0, dpr, 0, 0);
+  order.forEach((p, k) => {
+    const x = fromLeft ? (p.i + 1) * w : p.i * w;
+    const g = d.createLinearGradient(x - 10, 0, x + 10, 0);
+    const dark = k % 2 ? .16 : .1;
+    g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(.45, `rgba(0,0,0,${dark})`); g.addColorStop(.55, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    d.fillStyle = g;
+    d.beginPath();
+    for (let y = 0; y <= H; y += 20) { const xx = x + Math.sin(y * .05 + k) * 2; y === 0 ? d.moveTo(xx - 10, y) : d.lineTo(xx - 10, y); }
+    for (let y = H; y >= 0; y -= 20) { const xx = x + Math.sin(y * .05 + k) * 2; d.lineTo(xx + 10, y); }
+    d.closePath(); d.fill();
+  });
+  page.appendChild(dents);
+}
+
+function reset() {
+  fired = false;
+  cancelAnimationFrame(raf); raf = 0; parts = [];
+  timers.forEach(clearTimeout); timers = [];
+  anims.forEach(a => a.cancel()); anims = [];
+  stripsEl.innerHTML = ''; stripsEl.style.filter = ''; stripsEl.style.transition = '';
+  if (dents) { dents.remove(); dents = null; }
+  page.style.visibility = ''; lights.style.transform = ''; flash.style.transform = '';
+  if (W) ctx.clearRect(0, 0, W, H);
+  page.scrollTop = 0;
+  io.disconnect(); const m = markerEl(); if (m) io.observe(m);
+  status.textContent = 'Waiting for the reader to reach the marked line';
+}
+
+const io = new IntersectionObserver(entries => {
+  for (const e of entries) if (e.isIntersecting) play();
+}, { root: page, rootMargin: '0px 0px -35% 0px', threshold: 1 });
+io.observe(markerEl());
+
+document.getElementById('jump').addEventListener('click', () => {
+  if (fired) reset();
+  const m = markerEl();
+  const top = m.getBoundingClientRect().top - page.getBoundingClientRect().top + page.scrollTop;
+  const from = page.scrollTop, to = top - page.clientHeight * .5, t0 = performance.now();
+  if (reduce) { page.scrollTop = to; play(); return; }
+  const step = now => { const k = Math.min(1, (now - t0) / 800), e = 1 - Math.pow(1 - k, 3); if (!fired) page.scrollTop = from + (to - from) * e; if (k < 1 && !fired) requestAnimationFrame(step); else if (!fired) play(); };
+  requestAnimationFrame(step);
+});
+document.getElementById('replay').addEventListener('click', reset);
+soundBtn.addEventListener('click', async () => {
+  try {
+    if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') await audio.resume();
+    const on = soundBtn.getAttribute('aria-pressed') !== 'true';
+    soundBtn.setAttribute('aria-pressed', String(on));
+    soundBtn.textContent = on ? 'Sound: on' : 'Sound: off';
+    if (!on) { await audio.close(); audio = null; }
+  } catch (err) { soundBtn.textContent = 'Sound unavailable'; }
+});
+markBtn.addEventListener('click', () => {
+  const m = markerEl();
+  if (!m) return;
+  const on = !m.classList.contains('show');
+  m.classList.toggle('show', on);
+  m.textContent = on ? 'car-crash marker' : '';
+  markBtn.setAttribute('aria-pressed', String(on));
+  markBtn.textContent = on ? 'Hide marker' : 'Show marker';
+});
+}
+</script>
+</body>
+</html>

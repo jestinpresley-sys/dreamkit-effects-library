@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DreamKit Explosion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: overwhelming, then ringing silence.
+   IDEA: the blast happens on the page. A white flash wipes it out, a shockwave rolls across, the page shakes hard, and a scorch mark burns outward from the centre with a glowing edge. Then the reader's senses come back slowly, the way they do after a blast.
+   PICTURE: the page itself, burned and blackened from the middle out.
+   COLOUR and TYPE: warm book paper and ink; white-hot flash, orange fire edge, soot black; Source Serif story, Space Grotesk titles, Inter UI.
+   LAYOUT: one centred book stage, controls under it, a short how-it-works band. */
+:root{color-scheme:light dark;--bg:light-dark(#e8e5df,#0b0a09);--ink:light-dark(#1d1b18,#ecebe7);--muted:light-dark(#68625a,#a8a39b);--accent:#d35400}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+button{font:inherit;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{max-width:760px;margin:0 auto;padding-bottom:0}
+.top h1{font:700 clamp(28px,4.8vw,42px)/1.08 'Space Grotesk',sans-serif;margin:0 0 10px;text-wrap:balance}
+.top p{margin:0;color:var(--muted);max-width:60ch}
+.sample{font-size:13px;color:var(--muted);margin-top:6px}
+
+.wrap{max-width:760px;margin:0 auto;padding-top:20px}
+.stage{position:relative;height:clamp(460px,70vh,620px);border-radius:3px;overflow:hidden;background:#e9dfc8}
+.page{position:absolute;inset:0;z-index:1;overflow-y:auto;color:#2a241d;padding:clamp(26px,6vw,64px) clamp(22px,7vw,72px) 46vh;
+  background:radial-gradient(120% 80% at 0% 0%,rgba(120,90,40,.08),transparent 60%),linear-gradient(180deg,#f3ecdd,#e9dfc8)}
+.page .ch{font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.1em;color:#8a7b66;margin:0 0 18px}
+.page h2{font:700 clamp(26px,4.4vw,34px)/1.1 'Space Grotesk',sans-serif;margin:0 0 22px}
+.page p{font:18px/1.7 'Source Serif 4',Georgia,serif;margin:0 0 1.1em;max-width:62ch;position:relative;z-index:1}
+.page p.big{font-style:italic;color:#14110d}
+.fx{display:inline-block;width:1px;height:1em;vertical-align:middle}
+.fx.show{width:auto;height:auto;font:600 11.5px/1 Inter,sans-serif;font-style:normal;color:var(--accent);border:1px dashed var(--accent);border-radius:4px;padding:3px 6px;margin-left:6px}
+
+/* the scorch is burned into the page, so it scrolls with the words */
+canvas.scorch{position:absolute;left:0;width:100%;z-index:2;pointer-events:none;mix-blend-mode:multiply}
+canvas.glow{position:absolute;left:0;width:100%;z-index:3;pointer-events:none;mix-blend-mode:screen}
+canvas.fx-air{position:absolute;inset:0;z-index:4;width:100%;height:100%;pointer-events:none}
+.wave{position:absolute;z-index:5;left:0;top:0;width:10px;height:10px;border-radius:50%;pointer-events:none;opacity:0;
+  box-shadow:0 0 0 6px rgba(255,255,255,.25),0 0 40px 18px rgba(255,220,170,.25);border:2px solid rgba(255,255,255,.5);translate:-50% -50%}
+.flash{position:absolute;inset:0;z-index:6;pointer-events:none;opacity:0;background:radial-gradient(circle at var(--x,50%) var(--y,50%),#fff 0,#fff 30%,#fff6e0 60%,#ffd9a0 100%)}
+
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.controls .primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.status{font-size:14px;color:var(--muted);margin-left:auto}
+@media(max-width:600px){.status{margin-left:0;width:100%}}
+
+.how{max-width:760px;margin:0 auto;padding-top:8px}
+.how h2{font:700 22px/1.2 'Space Grotesk',sans-serif;margin:0 0 12px}
+.how ol{margin:0 0 18px;padding-left:1.2em}
+.how li{margin-bottom:8px}
+pre.code{overflow-x:auto;background:light-dark(#fff,#111317);border:1px solid light-dark(#d6dae0,#262a31);border-radius:8px;padding:14px 16px;font:13.5px/1.6 ui-monospace,Menlo,monospace;margin:0}
+</style>
+</head>
+<body>
+
+<header class="band top">
+  <h1>A blast whites out the page and scorches it</h1>
+  <p>Scroll through the story. At the marked line a white flash wipes out the page, a shockwave rolls across it, everything shakes hard, and a scorch mark burns outward from the centre with a glowing edge. Then the page comes back slowly, the way your senses do after a blast.</p>
+  <p class="sample">Sample story text for the demo.</p>
+</header>
+
+<main class="band wrap">
+  <div class="stage" id="stage">
+    <article class="page" id="page" tabindex="0" aria-label="Story page, scroll to read">
+      <p class="ch">CHAPTER 7 · LEVEL B2</p>
+      <h2>Ignition</h2>
+      <p>The parking garage was empty except for us and a gray sedan three spaces down. Reyes had parked there because it was close to the stairs. That was all. It was close to the stairs.</p>
+      <p>"Keys," I said. She tossed them across the roof of the car, and I caught them one-handed, and we both laughed at that, because I never catch anything.</p>
+      <p>That was when I noticed the sedan's windows were fogged. In a cold garage. With nobody inside.</p>
+      <p>I opened my mouth to say her name.</p>
+      <p class="big">The world went white.<span class="fx" id="boom-marker" data-effect="explosion"></span></p>
+      <p>There was no sound at first. Just pressure, a giant hand slamming me into the concrete, and then a long, high ringing where the sound should have been.</p>
+      <p>When the white faded, the sedan was a shape of fire, and the ceiling above it was black. I could not hear my own voice calling for her. I could only feel it in my throat.</p>
+      <p>Then, from somewhere behind the smoke, very faint, she called back.</p>
+    </article>
+    <canvas class="fx-air" id="air" aria-hidden="true"></canvas>
+    <div class="wave" id="wave"></div>
+    <div class="flash" id="flash"></div>
+  </div>
+
+  <div class="controls">
+    <button class="primary" id="jump" type="button">Scroll to the blast</button>
+    <button id="replay" type="button">Replay</button>
+    <button id="sound" type="button" aria-pressed="false">Sound: off</button>
+    <button id="mark" type="button" aria-pressed="false">Show marker</button>
+    <span class="status" id="status" role="status">Waiting for the reader to reach the marked line</span>
+  </div>
+</main>
+
+<section class="band how">
+  <h2>How it works</h2>
+  <ol>
+    <li><strong>Marker.</strong> An invisible tag sits on the line where the world goes white.</li>
+    <li><strong>Flash.</strong> A quick rumble, then the whole page goes white for a moment and fades back through orange.</li>
+    <li><strong>Shockwave and shake.</strong> A ring of pressure races out across the page, the page lurches toward the reader, and a hard shake dies away over about a second and a half.</li>
+    <li><strong>Scorch.</strong> A burn mark spreads out from the centre in an uneven shape, with a glowing orange edge that cools to brown and black. Sparks, embers and smoke drift up from it.</li>
+    <li><strong>Ringing.</strong> For a couple of seconds the page is blurred and washed out, then it slowly sharpens, like hearing coming back. The scorch stays burned into the page as the reader keeps going.</li>
+  </ol>
+  <pre class="code"><code>&lt;p&gt;The world went white.&lt;span data-effect="explosion"&gt;&lt;/span&gt;&lt;/p&gt;</code></pre>
+</section>
+
+<script>
+{
+const stage = document.getElementById('stage');
+const page = document.getElementById('page');
+const air = document.getElementById('air'), actx = air.getContext('2d');
+const wave = document.getElementById('wave'), flash = document.getElementById('flash');
+const status = document.getElementById('status');
+const soundBtn = document.getElementById('sound'), markBtn = document.getElementById('mark');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const markerEl = () => document.getElementById('boom-marker');
+let fired = false, audio = null, anims = [], timers = [], raf = 0, W = 0, H = 0, dpr = 1, parts = [];
+let scorch = null, glow = null, sctx = null, gctx = null, grid = null, GW = 0, GH = 0, t0 = 0, P = null;
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+function size() {
+  W = stage.clientWidth; H = stage.clientHeight; dpr = Math.min(2, devicePixelRatio || 1);
+  air.width = W * dpr; air.height = H * dpr; actx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+// smooth value noise so the burn edge is ragged, not a circle
+function noise2(seed) {
+  const N = seed || 9, g = Array.from({ length: N * N }, () => Math.random());
+  return (u, v) => {
+    const x = u * (N - 1), y = v * (N - 1), xi = Math.min(N - 2, Math.floor(x)), yi = Math.min(N - 2, Math.floor(y)), fx = x - xi, fy = y - yi;
+    const s = t => t * t * (3 - 2 * t), a = g[yi * N + xi], b = g[yi * N + xi + 1], c = g[(yi + 1) * N + xi], d = g[(yi + 1) * N + xi + 1];
+    return (a + (b - a) * s(fx)) * (1 - s(fy)) + (c + (d - c) * s(fx)) * s(fy);
+  };
+}
+
+// a low-res grid of burn times: each cell catches when the front reaches it, earlier near the centre
+function buildGrid() {
+  GW = 160; GH = Math.round(GW * H / W);
+  const n1 = noise2(7), n2 = noise2(22), R = Math.hypot(W, H) * .5;
+  grid = new Float32Array(GW * GH); const depth = new Float32Array(GW * GH);
+  for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
+    const x = (i + .5) / GW * W, y = (j + .5) / GH * H, u = i / GW, v = j / GH;
+    const d = Math.hypot(x - P.x, y - P.y) / R;
+    const n = n1(u, v) * .6 + n2(u, v) * .4;
+    grid[j * GW + i] = d * 2.6 / (.6 + n * .9);  // seconds until the burn reaches it
+    depth[j * GW + i] = Math.max(0, Math.min(.82, (1 - d / (.26 + n * .32)) * 1.5)); // how burned it ends up
+  }
+  grid.depth = depth;
+}
+const small = document.createElement('canvas'), smallG = document.createElement('canvas');
+function drawBurn(t) {
+  small.width = GW; small.height = GH; smallG.width = GW; smallG.height = GH;
+  const s = small.getContext('2d'), g = smallG.getContext('2d');
+  const si = s.createImageData(GW, GH), gi = g.createImageData(GW, GH);
+  for (let k = 0; k < GW * GH; k++) {
+    const age = t - grid[k], dep = grid.depth[k];
+    if (age <= 0 || dep <= 0) continue;
+    const a = Math.min(1, age / .6) * dep;
+    // burned paper: amber at the fringe, brown, then char at the heart (multiply: lower is darker)
+    const ramp = [[255, 255, 255], [226, 176, 108], [150, 92, 46], [92, 58, 34], [58, 40, 28]];
+    const f = Math.min(.999, a) * (ramp.length - 1), i0 = Math.floor(f), fr = f - i0, c0 = ramp[i0], c1 = ramp[i0 + 1];
+    si.data[k * 4] = c0[0] + (c1[0] - c0[0]) * fr; si.data[k * 4 + 1] = c0[1] + (c1[1] - c0[1]) * fr; si.data[k * 4 + 2] = c0[2] + (c1[2] - c0[2]) * fr; si.data[k * 4 + 3] = 255;
+    // the glowing edge where the burn front is right now
+    if (age < .6) { const e = 1 - age / .6; gi.data[k * 4] = 255; gi.data[k * 4 + 1] = 120 + 110 * e; gi.data[k * 4 + 2] = 30 + 60 * e * e; gi.data[k * 4 + 3] = 255 * e * Math.min(1, dep * 4); }
+  }
+  s.putImageData(si, 0, 0); g.putImageData(gi, 0, 0);
+  sctx.clearRect(0, 0, W, H); sctx.fillStyle = '#fff'; sctx.fillRect(0, 0, W, H);
+  sctx.imageSmoothingEnabled = true; sctx.filter = 'blur(1.2px)'; sctx.drawImage(small, 0, 0, W, H); sctx.filter = 'none';
+  gctx.clearRect(0, 0, W, H); gctx.filter = 'blur(3px)'; gctx.drawImage(smallG, 0, 0, W, H); gctx.filter = 'none';
+}
+
+function frame(now) {
+  const t = (now - t0) / 1000;
+  if (t < 7) drawBurn(t);
+  // embers and smoke rise from the burn
+  if (t < 3.5) {
+    for (let i = 0; i < 3; i++) { const a = rnd(0, Math.PI * 2), r = rnd(0, Math.min(W, H) * .35 * Math.min(1, t / 1.2)); parts.push({ x: P.x + Math.cos(a) * r, y: P.y + Math.sin(a) * r, vx: rnd(-20, 20), vy: rnd(-90, -30), life: 0, max: rnd(.6, 1.6), s: rnd(1, 2.4), kind: 'ember' }); }
+    if (Math.random() < .35) parts.push({ x: P.x + rnd(-60, 60), y: P.y + rnd(-30, 30), vx: rnd(-15, 15), vy: rnd(-40, -15), life: 0, max: rnd(2, 3.5), s: rnd(20, 40), kind: 'smoke' });
+  }
+  actx.clearRect(0, 0, W, H);
+  const dt = 1 / 60;
+  parts = parts.filter(p => (p.life += dt) < p.max);
+  for (const p of parts) {
+    if (p.kind === 'spark') p.vy += 500 * dt;
+    p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .985; p.vy *= .985;
+    const a = 1 - p.life / p.max;
+    if (p.kind === 'smoke') {
+      const r = p.s * (1 + p.life);
+      const gr = actx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+      gr.addColorStop(0, `rgba(40,34,28,${a * .28})`); gr.addColorStop(1, 'rgba(40,34,28,0)');
+      actx.fillStyle = gr; actx.beginPath(); actx.arc(p.x, p.y, r, 0, Math.PI * 2); actx.fill();
+    } else {
+      actx.fillStyle = p.kind === 'spark' ? `rgba(255,${200 + 55 * a | 0},${120 * a | 0},${a})` : `rgba(255,${120 + 80 * a | 0},30,${a})`;
+      actx.fillRect(p.x, p.y, p.s, p.s);
+    }
+  }
+  if (t < 8 || parts.length) raf = requestAnimationFrame(frame);
+}
+
+// sound: a deep boom with a crack on top, then the ringing
+function noiseBuf(sec, shape) { const n = Math.floor(audio.sampleRate * sec), b = audio.createBuffer(1, n, audio.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * shape(i / n); return b; }
+function rumble() {
+  if (!audio) return;
+  const t = audio.currentTime, n = audio.createBufferSource(), lp = audio.createBiquadFilter(), g = audio.createGain();
+  n.buffer = noiseBuf(.25, x => x); lp.type = 'lowpass'; lp.frequency.value = 120; g.gain.value = .5;
+  n.connect(lp).connect(g).connect(audio.destination); n.start(t);
+}
+function boom() {
+  if (!audio) return;
+  const t = audio.currentTime;
+  const o = audio.createOscillator(), og = audio.createGain();
+  o.frequency.setValueAtTime(90, t); o.frequency.exponentialRampToValueAtTime(22, t + 1.6);
+  og.gain.setValueAtTime(.9, t); og.gain.exponentialRampToValueAtTime(.001, t + 2);
+  o.connect(og).connect(audio.destination); o.start(t); o.stop(t + 2.05);
+  const n = audio.createBufferSource(), lp = audio.createBiquadFilter(), g = audio.createGain();
+  n.buffer = noiseBuf(3, x => Math.pow(1 - x, 2.2)); lp.type = 'lowpass'; lp.frequency.setValueAtTime(6000, t); lp.frequency.exponentialRampToValueAtTime(180, t + 1.2);
+  g.gain.value = .8; n.connect(lp).connect(g).connect(audio.destination); n.start(t);
+  const r = audio.createOscillator(), rg = audio.createGain();
+  r.frequency.value = 4200;
+  rg.gain.setValueAtTime(0, t + .2); rg.gain.linearRampToValueAtTime(.035, t + .6); rg.gain.exponentialRampToValueAtTime(.0005, t + 5);
+  r.connect(rg).connect(audio.destination); r.start(t + .2); r.stop(t + 5);
+}
+
+function play() {
+  if (fired) return;
+  fired = true;
+  size();
+  P = { x: W * rnd(.44, .56), y: H * rnd(.42, .52) };
+  // the burn canvases sit inside the page at the spot the reader is looking at
+  const st = page.scrollTop;
+  scorch = document.createElement('canvas'); scorch.className = 'scorch';
+  glow = document.createElement('canvas'); glow.className = 'glow';
+  [scorch, glow].forEach(c => { c.width = W * dpr; c.height = H * dpr; c.style.top = st + 'px'; c.style.height = H + 'px'; page.appendChild(c); });
+  sctx = scorch.getContext('2d'); gctx = glow.getContext('2d');
+  sctx.setTransform(dpr, 0, 0, dpr, 0, 0); gctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  buildGrid();
+  if (reduce) { drawBurn(9); gctx.clearRect(0, 0, W, H); status.textContent = 'Blast'; return; }
+
+  status.textContent = 'Rumble';
+  rumble();
+  anims.push(stage.animate([{ transform: 'none' }, { transform: 'translate(1px,-1px)' }, { transform: 'translate(-1px,1px)' }, { transform: 'none' }], { duration: 160, iterations: 1 }));
+
+  later(() => {
+    if (!fired) return;
+    status.textContent = 'Blast';
+    boom();
+    flash.style.setProperty('--x', P.x + 'px'); flash.style.setProperty('--y', P.y + 'px');
+    anims.push(flash.animate([
+      { opacity: 1, filter: 'none' }, { opacity: 1, offset: .12 },
+      { opacity: .85, filter: 'sepia(1) saturate(4) hue-rotate(-20deg)', offset: .3 },
+      { opacity: 0, filter: 'sepia(1) saturate(4) hue-rotate(-30deg)' }
+    ], { duration: 1100, easing: 'ease-out', fill: 'forwards' }));
+    // shockwave ring
+    wave.style.left = P.x + 'px'; wave.style.top = P.y + 'px';
+    const R = Math.hypot(W, H) * 1.3;
+    anims.push(wave.animate([{ width: '10px', height: '10px', opacity: 1 }, { width: R + 'px', height: R + 'px', opacity: 0 }], { duration: 750, easing: 'cubic-bezier(.1,.6,.3,1)' }));
+    // the page lurches toward the reader and shakes hard
+    const shake = [];
+    for (let i = 0; i <= 24; i++) { const k = Math.pow(1 - i / 24, 2), a = 22 * k; shake.push({ transform: `translate(${rnd(-a, a).toFixed(1)}px,${rnd(-a, a).toFixed(1)}px) rotate(${rnd(-1.2, 1.2) * k}deg) scale(${1 + .05 * k})` }); }
+    shake.push({ transform: 'none' });
+    anims.push(stage.animate(shake, { duration: 1500, easing: 'linear' }));
+    // the senses: washed out and blurred, slowly coming back
+    anims.push(page.animate([{ filter: 'blur(3px) brightness(1.4) saturate(.2)' }, { filter: 'blur(2px) brightness(1.15) saturate(.4)', offset: .4 }, { filter: 'blur(0) brightness(1) saturate(1)' }], { duration: 3400, easing: 'ease-in' }));
+    // sparks thrown out
+    for (let i = 0; i < 90; i++) { const a = rnd(0, Math.PI * 2), v = rnd(200, 700); parts.push({ x: P.x, y: P.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 100, life: 0, max: rnd(.4, 1.2), s: rnd(1.5, 3), kind: 'spark' }); }
+    t0 = performance.now();
+    raf = requestAnimationFrame(frame);
+  }, 260);
+
+  later(() => { if (fired) status.textContent = 'Ringing'; }, 1500);
+  later(() => { if (fired) status.textContent = 'Keep reading'; }, 4200);
+}
+
+function reset() {
+  fired = false;
+  cancelAnimationFrame(raf); raf = 0; parts = [];
+  timers.forEach(clearTimeout); timers = [];
+  anims.forEach(a => a.cancel()); anims = [];
+  if (scorch) { scorch.remove(); glow.remove(); scorch = glow = null; }
+  if (W) actx.clearRect(0, 0, W, H);
+  page.scrollTop = 0;
+  io.disconnect(); const m = markerEl(); if (m) io.observe(m);
+  status.textContent = 'Waiting for the reader to reach the marked line';
+}
+
+const io = new IntersectionObserver(entries => {
+  for (const e of entries) if (e.isIntersecting) play();
+}, { root: page, rootMargin: '0px 0px -35% 0px', threshold: 1 });
+io.observe(markerEl());
+
+document.getElementById('jump').addEventListener('click', () => {
+  if (fired) reset();
+  const m = markerEl();
+  const top = m.getBoundingClientRect().top - page.getBoundingClientRect().top + page.scrollTop;
+  page.scrollTo({ top: top - page.clientHeight * .5, behavior: reduce ? 'auto' : 'smooth' });
+  later(() => { if (!fired) play(); }, 1100);
+});
+document.getElementById('replay').addEventListener('click', reset);
+soundBtn.addEventListener('click', async () => {
+  try {
+    if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') await audio.resume();
+    const on = soundBtn.getAttribute('aria-pressed') !== 'true';
+    soundBtn.setAttribute('aria-pressed', String(on));
+    soundBtn.textContent = on ? 'Sound: on' : 'Sound: off';
+    if (!on) { await audio.close(); audio = null; }
+  } catch (err) { soundBtn.textContent = 'Sound unavailable'; }
+});
+markBtn.addEventListener('click', () => {
+  const m = markerEl();
+  if (!m) return;
+  const on = !m.classList.contains('show');
+  m.classList.toggle('show', on);
+  m.textContent = on ? 'explosion marker' : '';
+  markBtn.setAttribute('aria-pressed', String(on));
+  markBtn.textContent = on ? 'Hide marker' : 'Show marker';
+});
+}
+</script>
+</body>
+</html>

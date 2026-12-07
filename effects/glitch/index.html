@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DreamKit Glitch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cold, clinical, then broken; the machine is not well.
+   IDEA: the page is a ship's log that corrupts as you read it: it tears into strips, the colours split, the words rot, and something types through the noise.
+   PICTURE: the page itself, breaking like a bad signal.
+   COLOUR and TYPE: pale display white, ink, signal red and cyan, terminal black; Space Grotesk for titles, Source Serif for the log, IBM Plex Mono for the machine, Inter for UI.
+   LAYOUT: one centred book stage, controls under it, a short how-it-works band. */
+:root{color-scheme:light dark;--bg:light-dark(#e4e6e9,#08090b);--ink:light-dark(#1a1d22,#e9ecf0);--muted:light-dark(#5f6670,#a1a9b3);--accent:#e0003c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+button{font:inherit;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{max-width:760px;margin:0 auto;padding-bottom:0}
+.top h1{font:700 clamp(28px,4.8vw,42px)/1.08 'Space Grotesk',sans-serif;margin:0 0 10px;text-wrap:balance}
+.top p{margin:0;color:var(--muted);max-width:60ch}
+.sample{font-size:13px;color:var(--muted);margin-top:6px}
+</style>
+<header class="band top">
+  <h1>The page glitches like a corrupted signal</h1>
+  <p>Scroll through the story. At the marked line the page starts to fail: it tears into slipping strips, the colors split apart, the words rot into noise, it cuts to black, and when it comes back something is typing through it.</p>
+  <p class="sample">Sample story text for the demo.</p>
+</header>
+
+<style>
+.wrap{max-width:760px;margin:0 auto;padding-top:20px}
+.stage{position:relative;height:clamp(460px,70vh,620px);border-radius:3px;overflow:hidden;background:#000}
+.page{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,#f4f5f6,#e9ebee);color:#1b1e24;overflow-y:auto;padding:clamp(26px,6vw,64px) clamp(22px,7vw,72px) 46vh}
+.page .ch{font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#6a717c;margin:0 0 18px}
+.page h2{font:700 clamp(26px,4.4vw,36px)/1.1 'Space Grotesk',sans-serif;margin:0 0 22px}
+.page p{font:18px/1.7 'Source Serif 4',Georgia,serif;margin:0 0 1.1em;max-width:62ch}
+.page p.big{font-style:italic;font-size:20px}
+.fx{display:inline-block;width:1px;height:1em;vertical-align:middle}
+.fx.show{width:auto;height:auto;font:600 11.5px/1 Inter,sans-serif;font-style:normal;color:var(--accent);border:1px dashed var(--accent);border-radius:4px;padding:3px 6px;margin-left:6px}
+.layer{position:absolute;inset:0;pointer-events:none}
+.rgb{z-index:2;mix-blend-mode:multiply;opacity:0}
+.rgb .page,.strip .page{position:absolute;overflow:hidden}
+.rgb .page{background:none!important}
+.rgb.r .page{color:#ff1e50!important}
+.rgb.c .page{color:#00d8ff!important}
+.rgb .page *{color:inherit!important}
+.strips{z-index:3}
+.strip{position:absolute;inset:0;display:none}
+.blocks{z-index:4}
+.blocks i{position:absolute;display:block;mix-blend-mode:difference}
+.scan{z-index:5;opacity:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,rgba(0,0,0,0) 1px 3px)}
+canvas.noise{position:absolute;inset:0;z-index:6;width:100%;height:100%;pointer-events:none;opacity:0;image-rendering:pixelated;mix-blend-mode:screen}
+.blackout{z-index:7;background:#000;opacity:0;display:grid;place-items:center}
+.blackout .line{width:100%;height:2px;background:#e8f6ff;box-shadow:0 0 12px #9fe8ff;transform:scaleY(0)}
+.msg{z-index:8;display:grid;place-items:center;opacity:0}
+.msg pre{margin:0;padding:14px 18px;background:rgba(8,8,10,.86);color:#ff2a55;font:600 clamp(15px,2.6vw,20px)/1.4 'IBM Plex Mono',monospace;letter-spacing:.04em;white-space:pre-wrap;max-width:86%;text-shadow:0 0 8px rgba(255,40,80,.6);border-left:3px solid #ff2a55}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.controls .primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.status{font-size:14px;color:var(--muted);margin-left:auto}
+@media(max-width:600px){.status{margin-left:0;width:100%}}
+</style>
+<main class="band wrap">
+  <div class="stage" id="stage">
+    <article class="page" id="page" tabindex="0" aria-label="Story page, scroll to read">
+      <p class="ch">SHIP'S LOG · ARGO VII · DAY 412</p>
+      <h2>Routine Maintenance</h2>
+      <p>Hull integrity nominal. Reactor output steady at ninety-six percent. The crew remains in cryosleep, all six pods green. I continue to monitor.</p>
+      <p>At 03:14 ship time I registered movement in the aft corridor. Cameras show nothing. Doors 4 and 7 cycled open and closed without authorization. I have logged this as a sensor fault.</p>
+      <p>At 03:51 I registered the sound of footsteps on the observation deck. There is no one awake to make them. I have logged this as a sensor fault.</p>
+      <p>I have run a full diagnostic. All systems report normal. I am confident there is nothing aboard this ship except the crew and myself.</p>
+      <p class="big">Then, as I wrote that sentence, the log began to corrupt.<span class="fx" id="glitch-marker" data-effect="glitch"></span></p>
+      <p>I did not write what came next.</p>
+    </article>
+    <div class="layer rgb r" id="rgbR"></div>
+    <div class="layer rgb c" id="rgbC"></div>
+    <div class="layer strips" id="strips"></div>
+    <div class="layer blocks" id="blocks"></div>
+    <div class="layer scan" id="scan"></div>
+    <canvas class="noise" id="noise" aria-hidden="true"></canvas>
+    <div class="layer blackout" id="blackout"><div class="line"></div></div>
+    <div class="layer msg" id="msg"><pre id="msgText"></pre></div>
+  </div>
+
+  <div class="controls">
+    <button class="primary" id="jump" type="button">Scroll to the glitch</button>
+    <button id="replay" type="button">Replay</button>
+    <button id="sound" type="button" aria-pressed="false">Sound: off</button>
+    <button id="mark" type="button" aria-pressed="false">Show marker</button>
+    <span class="status" id="status" role="status">Waiting for the reader to reach the marked line</span>
+  </div>
+</main>
+
+<style>
+.how{max-width:760px;margin:0 auto;padding-top:8px}
+.how h2{font:700 22px/1.2 'Space Grotesk',sans-serif;margin:0 0 12px}
+.how ol{margin:0 0 18px;padding-left:1.2em}
+.how li{margin-bottom:8px}
+pre.code{overflow-x:auto;background:light-dark(#fff,#111317);border:1px solid light-dark(#d6dae0,#262a31);border-radius:8px;padding:14px 16px;font:13.5px/1.6 ui-monospace,Menlo,monospace;margin:0}
+</style>
+<section class="band how">
+  <h2>How it works</h2>
+  <ol>
+    <li><strong>Marker.</strong> An invisible tag sits on the line where the log starts to corrupt.</li>
+    <li><strong>First faults.</strong> The page flickers and a strip of it slips sideways for a split second.</li>
+    <li><strong>Breaking up.</strong> In faster and faster bursts, the page tears into horizontal strips that jump sideways, red and cyan copies of the text split apart, colored blocks and static flash over it, and letters rot into symbols.</li>
+    <li><strong>Signal lost.</strong> The screen collapses to a single bright line and goes black.</li>
+    <li><strong>Something else.</strong> It comes back corrupted and dim, and a message types itself through the noise in red.</li>
+  </ol>
+  <pre class="code"><code>&lt;p&gt;…the log began to corrupt.&lt;span data-effect="glitch"&gt;&lt;/span&gt;&lt;/p&gt;</code></pre>
+</section>
+
+<script>
+{
+const stage = document.getElementById('stage');
+const page = document.getElementById('page');
+const marker = document.getElementById('glitch-marker');
+const rgbR = document.getElementById('rgbR'), rgbC = document.getElementById('rgbC');
+const stripsEl = document.getElementById('strips'), blocks = document.getElementById('blocks');
+const scan = document.getElementById('scan'), blackout = document.getElementById('blackout');
+const msg = document.getElementById('msg'), msgText = document.getElementById('msgText');
+const noiseC = document.getElementById('noise'), nctx = noiseC.getContext('2d');
+const status = document.getElementById('status');
+const soundBtn = document.getElementById('sound');
+const markBtn = document.getElementById('mark');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const GLYPHS = '█▓▒░#@%&$¥§Ø∆¶Ξ/\\|<>01⌁⌇⎍';
+const MESSAGE = '> INTRUDER COUNT: 1\n> LOCATION: BEHIND YOU\n> PLEASE CONTINUE READING';
+let fired = false, audio = null, anims = [], timers = [], raf = 0, H = 0, W = 0, original = '', chars = [], strips = [], intensity = 0, noiseOn = 0;
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+const rnd = (a, b) => a + Math.random() * (b - a);
+const N_STRIPS = 14;
+
+// the page's text, kept as a list per paragraph so letters can rot one at a time
+function capture() {
+  original = page.innerHTML;
+  chars = [...page.querySelectorAll('p, h2')].map(el => ({ el, text: [...el.textContent], rot: new Set() }));
+}
+function render() {
+  chars.forEach(c => { c.el.textContent = c.text.map((ch, i) => c.rot.has(i) && ch.trim() ? GLYPHS[(i * 7 + c.rot.size) % GLYPHS.length] : ch).join(''); });
+  const html = page.innerHTML, st = page.scrollTop;
+  [rgbR, rgbC].forEach(l => { l.firstChild.innerHTML = html; l.firstChild.scrollTop = st; });
+  strips.forEach(s => { s.firstChild.innerHTML = html; s.firstChild.scrollTop = st; });
+}
+function rot(n) {
+  for (let k = 0; k < n; k++) {
+    const c = chars[Math.floor(Math.random() * chars.length)], i = Math.floor(Math.random() * c.text.length);
+    c.rot.add(i);
+  }
+}
+
+function build() {
+  W = stage.clientWidth; H = stage.clientHeight;
+  noiseC.width = Math.ceil(W / 3); noiseC.height = Math.ceil(H / 3);
+  const copy = () => { const p = page.cloneNode(true); p.removeAttribute('id'); p.removeAttribute('tabindex'); p.setAttribute('aria-hidden', 'true'); return p; };
+  [rgbR, rgbC].forEach(l => { l.innerHTML = ''; l.appendChild(copy()); l.firstChild.scrollTop = page.scrollTop; });
+  stripsEl.innerHTML = ''; strips = [];
+  for (let i = 0; i < N_STRIPS; i++) {
+    const s = document.createElement('div'); s.className = 'strip';
+    const top = i / N_STRIPS * 100, bottom = 100 - (i + 1) / N_STRIPS * 100;
+    s.style.clipPath = `inset(${top}% 0 ${bottom}% 0)`;
+    s.appendChild(copy()); stripsEl.appendChild(s); s.firstChild.scrollTop = page.scrollTop;
+    strips.push(s);
+  }
+}
+
+// one burst of breakage, sized by how far gone the page is
+function burst(power) {
+  const dur = rnd(70, 180) + power * 160;
+  const split = 2 + power * 14;
+  rgbR.style.opacity = rgbC.style.opacity = 1;
+  rgbR.style.transform = `translate(${split.toFixed(1)}px, ${rnd(-1, 1).toFixed(1)}px)`;
+  rgbC.style.transform = `translate(${(-split).toFixed(1)}px, ${rnd(-1, 1).toFixed(1)}px)`;
+  strips.forEach(s => {
+    if (Math.random() < .25 + power * .5) {
+      s.style.display = 'block';
+      s.style.transform = `translateX(${rnd(-1, 1) * (8 + power * 90)}px)`;
+      s.style.filter = Math.random() < power * .25 ? 'invert(1) hue-rotate(160deg)' : Math.random() < .3 ? 'saturate(3) hue-rotate(-30deg)' : 'none';
+    } else s.style.display = 'none';
+  });
+  blocks.innerHTML = '';
+  const nb = Math.floor(power * 14 * Math.random());
+  for (let i = 0; i < nb; i++) {
+    const b = document.createElement('i');
+    Object.assign(b.style, { left: rnd(0, W) + 'px', top: rnd(0, H) + 'px', width: rnd(20, 220) + 'px', height: rnd(3, 30) + 'px', background: ['#00e5ff', '#ff1e50', '#ffffff', '#00ff88'][i % 4] });
+    blocks.appendChild(b);
+  }
+  scan.style.opacity = .5 + power * .5;
+  noiseOn = power;
+  stage.style.transform = `translate(${rnd(-2, 2) * (1 + power * 3)}px, ${rnd(-1, 1) * power * 3}px)`;
+  rot(Math.round(2 + power * 30)); render();
+  zap(dur / 1000, power);
+  later(calm, dur);
+}
+function calm() {
+  strips.forEach(s => s.style.display = 'none');
+  blocks.innerHTML = '';
+  rgbR.style.transform = `translate(${(intensity * 3).toFixed(1)}px,0)`; rgbC.style.transform = `translate(${(-intensity * 3).toFixed(1)}px,0)`;
+  rgbR.style.opacity = rgbC.style.opacity = intensity > .1 ? .6 : 0;
+  scan.style.opacity = intensity * .6;
+  noiseOn = intensity * .15;
+  stage.style.transform = '';
+}
+
+function frame() {
+  if (noiseOn > .01) {
+    const img = nctx.createImageData(noiseC.width, noiseC.height), d = img.data;
+    for (let i = 0; i < d.length; i += 4) { const v = Math.random() < .5 ? 0 : 255; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = Math.random() < noiseOn * .6 ? 255 : 0; }
+    nctx.putImageData(img, 0, 0);
+    noiseC.style.opacity = Math.min(.55, noiseOn);
+  } else noiseC.style.opacity = 0;
+  raf = requestAnimationFrame(frame);
+}
+
+// sound
+function zap(dur, power) {
+  if (!audio) return;
+  const t = audio.currentTime, rate = audio.sampleRate, n = Math.floor(rate * dur), buf = audio.createBuffer(1, n, rate), d = buf.getChannelData(0);
+  const hold = Math.floor(rnd(8, 60));
+  let v = 0;
+  for (let i = 0; i < n; i++) { if (i % hold === 0) v = Math.random() * 2 - 1; d[i] = v; }
+  const s = audio.createBufferSource(); s.buffer = buf;
+  const g = audio.createGain(); g.gain.value = .1 + power * .25;
+  s.connect(g).connect(audio.destination); s.start(t);
+  if (Math.random() < .5) { const o = audio.createOscillator(), og = audio.createGain(); o.type = 'square'; o.frequency.value = pickFreq(); og.gain.setValueAtTime(.04 + power * .05, t); og.gain.setValueAtTime(0, t + dur * .8); o.connect(og).connect(audio.destination); o.start(t); o.stop(t + dur); }
+}
+const pickFreq = () => [880, 1320, 220, 3520, 110][Math.floor(Math.random() * 5)];
+function hum(dur) {
+  if (!audio) return;
+  const t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain(), lp = audio.createBiquadFilter();
+  o.type = 'sawtooth'; o.frequency.value = 50; lp.type = 'lowpass'; lp.frequency.value = 300;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.1, t + dur * .8); g.gain.setValueAtTime(0, t + dur);
+  o.connect(lp).connect(g).connect(audio.destination); o.start(t); o.stop(t + dur);
+}
+function powerDown() {
+  if (!audio) return;
+  const t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(1800, t); o.frequency.exponentialRampToValueAtTime(40, t + .6);
+  g.gain.setValueAtTime(.2, t); g.gain.exponentialRampToValueAtTime(.001, t + .7);
+  o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .72);
+}
+function bootChirp() {
+  if (!audio) return;
+  const t = audio.currentTime;
+  [220, 440, 880].forEach((f, i) => { const o = audio.createOscillator(), g = audio.createGain(), tt = t + i * .08; o.type = 'square'; o.frequency.value = f; g.gain.setValueAtTime(.04, tt); g.gain.exponentialRampToValueAtTime(.001, tt + .07); o.connect(g).connect(audio.destination); o.start(tt); o.stop(tt + .08); });
+}
+function key() {
+  if (!audio) return;
+  const t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain();
+  o.type = 'square'; o.frequency.value = rnd(1400, 1800);
+  g.gain.setValueAtTime(.025, t); g.gain.exponentialRampToValueAtTime(.0005, t + .025);
+  o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .03);
+}
+
+function play() {
+  if (fired) return;
+  fired = true;
+  page.style.overflowY = 'hidden';
+  capture(); build();
+  if (reduce) { rot(400); render(); msg.style.opacity = 1; msgText.textContent = MESSAGE; return; }
+  raf = requestAnimationFrame(frame);
+  status.textContent = 'A fault';
+  hum(6);
+  // bursts come closer together and hit harder
+  let t = 0;
+  for (let i = 0; i < 34; i++) {
+    const k = i / 33;
+    t += 520 - k * 430 + Math.random() * 120;
+    const at = t;
+    later(() => { intensity = k; burst(Math.min(1, k * 1.1 + Math.random() * .15)); if (k > .3 && k < .32) status.textContent = 'The page is breaking up'; if (k > .7 && k < .73) status.textContent = 'The words rot'; }, at);
+  }
+  const end = t + 260;
+  later(() => {
+    status.textContent = 'Signal lost';
+    powerDown();
+    blackout.style.opacity = 1;
+    const line = blackout.querySelector('.line');
+    anims.push(line.animate([{ transform: 'scaleY(80)', opacity: 1 }, { transform: 'scaleY(1) scaleX(1)', opacity: 1, offset: .4 }, { transform: 'scaleY(1) scaleX(0)', opacity: 0 }], { duration: 700, easing: 'ease-in', fill: 'forwards' }));
+    noiseOn = 0; strips.forEach(s => s.style.display = 'none'); blocks.innerHTML = '';
+  }, end);
+  later(() => {
+    status.textContent = 'Something is typing';
+    bootChirp();
+    rot(260); render();
+    intensity = .35; calm();
+    page.style.filter = 'brightness(.62) contrast(1.15)';
+    [rgbR, rgbC].forEach(l => l.style.filter = 'brightness(.8)');
+    anims.push(blackout.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }));
+    blackout.style.opacity = 0;
+    msg.style.opacity = 1;
+    let i = 0;
+    const type = () => {
+      if (!fired) return;
+      msgText.textContent = MESSAGE.slice(0, ++i) + (i < MESSAGE.length ? '▌' : '');
+      if (MESSAGE[i - 1] !== ' ') key();
+      if (i < MESSAGE.length) later(type, MESSAGE[i - 1] === '\n' ? 420 : rnd(45, 95));
+      else later(() => { status.textContent = 'Please continue reading'; loopGlitch(); }, 400);
+    };
+    later(type, 500);
+  }, end + 1500);
+}
+
+// small aftershocks once it has settled
+function loopGlitch() {
+  if (!fired) return;
+  burst(rnd(.15, .45));
+  later(loopGlitch, rnd(1200, 2600));
+}
+
+function reset() {
+  fired = false;
+  cancelAnimationFrame(raf); raf = 0;
+  timers.forEach(t => { clearTimeout(t); }); timers = [];
+  anims.forEach(a => a.cancel()); anims = [];
+  page.innerHTML = original || page.innerHTML; page.style.filter = ''; page.style.overflowY = '';
+  [rgbR, rgbC, stripsEl, blocks].forEach(l => { l.innerHTML = ''; l.style.cssText = ''; });
+  scan.style.opacity = 0; noiseOn = 0; noiseC.style.opacity = 0; blackout.style.opacity = 0; msg.style.opacity = 0; msgText.textContent = '';
+  stage.style.transform = ''; intensity = 0; strips = [];
+  page.scrollTop = 0;
+  io.disconnect(); const m = document.getElementById('glitch-marker'); if (m) io.observe(m);
+  status.textContent = 'Waiting for the reader to reach the marked line';
+}
+
+const io = new IntersectionObserver(entries => {
+  for (const e of entries) if (e.isIntersecting) play();
+}, { root: page, rootMargin: '0px 0px -35% 0px', threshold: 1 });
+io.observe(marker);
+
+document.getElementById('jump').addEventListener('click', () => {
+  if (fired) reset();
+  const m = document.getElementById('glitch-marker');
+  page.scrollTo({ top: m.offsetTop - page.clientHeight * .5, behavior: reduce ? 'auto' : 'smooth' });
+  later(() => { if (!fired) play(); }, 1100);
+});
+document.getElementById('replay').addEventListener('click', reset);
+soundBtn.addEventListener('click', async () => {
+  try {
+    if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') await audio.resume();
+    const on = soundBtn.getAttribute('aria-pressed') !== 'true';
+    soundBtn.setAttribute('aria-pressed', String(on));
+    soundBtn.textContent = on ? 'Sound: on' : 'Sound: off';
+    if (!on) { await audio.close(); audio = null; }
+  } catch (err) { soundBtn.textContent = 'Sound unavailable'; }
+});
+markBtn.addEventListener('click', () => {
+  const m = document.getElementById('glitch-marker');
+  if (!m) return;
+  const on = !m.classList.contains('show');
+  m.classList.toggle('show', on);
+  m.textContent = on ? 'glitch marker' : '';
+  markBtn.setAttribute('aria-pressed', String(on));
+  markBtn.textContent = on ? 'Hide marker' : 'Show marker';
+});
+}
+</script>
+</body>
+</html>

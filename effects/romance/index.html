@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DreamKit Romance Effect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=EB+Garamond:ital,wght@0,400;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tender, slow, warm; the opposite of the slash.
+   IDEA: a love-story page warmed by candlelight that slowly gives way to dark red petals, cinematic and quiet.
+   PICTURE: the page itself, large, with a moonlit balcony hidden underneath.
+   COLOUR and TYPE: ivory paper, deep crimson and wine, candle amber; Cormorant for titles, EB Garamond for story, Inter for UI.
+   LAYOUT: one centred book stage, controls under it, a short how-it-works band. */
+:root{color-scheme:light dark;--bg:light-dark(#ebe5df,#0f0b0c);--ink:light-dark(#2a1620,#f2e6ea);--muted:light-dark(#76606a,#b9a2ac);--paper:#f4ebe1;--rose:#7a1a2c;--wine:#0e0a0d;--gold:#c99a5b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+button{font:inherit;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--rose);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{max-width:760px;margin:0 auto;padding-bottom:0}
+.top h1{font:600 clamp(32px,5.4vw,48px)/1.02 'Cormorant Garamond',Georgia,serif;margin:0 0 8px;text-wrap:balance}
+.top p{margin:0;color:var(--muted);max-width:60ch}
+.sample{font-size:13px;color:var(--muted);margin-top:6px}
+</style>
+<header class="band top">
+  <h1>The page gives way when the story does</h1>
+  <p>Scroll through the story. At the marked line, candlelight warms the page and it pulses once like a held breath. Then it slowly comes apart into dark red petals and reveals the next scene underneath.</p>
+  <p class="sample">Sample story text for the demo.</p>
+</header>
+
+<style>
+.wrap{max-width:760px;margin:0 auto;padding-top:20px}
+.stage{position:relative;height:clamp(460px,70vh,620px);border-radius:4px}
+.under{position:absolute;inset:0;border-radius:4px;overflow:hidden;background:var(--wine);color:#fbeef2;display:grid;place-items:end start}
+.under svg{position:absolute;inset:0;width:100%;height:100%}
+.under .copy{position:relative;padding:clamp(22px,5vw,44px);max-width:34ch}
+.under h2{font:600 clamp(28px,4.8vw,40px)/1.05 'Cormorant Garamond',Georgia,serif;margin:0 0 10px}
+.under p{margin:0;font:18px/1.6 'EB Garamond',Georgia,serif;color:#e6c9d2}
+.page{position:absolute;inset:0;z-index:1;background:radial-gradient(120% 90% at 50% 35%,#f5efe6 0%,#ebe1d3 70%,#d6c6b1 100%);color:#241a16;border-radius:4px;overflow-y:auto;box-shadow:inset 0 0 80px rgba(120,60,40,.18),0 18px 40px -18px rgba(40,10,20,.5);padding:clamp(26px,6vw,64px) clamp(22px,7vw,72px) 46vh}
+.page .ch{font:500 13px/1 Inter,sans-serif;color:#8a6a5c;margin:0 0 18px}
+.page h2{font:600 clamp(28px,4.6vw,38px)/1.08 'Cormorant Garamond',Georgia,serif;margin:0 0 22px}
+.page p{font:18.5px/1.7 'EB Garamond',Georgia,serif;margin:0 0 1.1em;max-width:62ch}
+.moment{font-style:italic;font-size:21px;transition:color 2.4s ease,text-shadow 2.4s ease}
+.moment.lit{color:#5e0f1d;text-shadow:0 0 22px rgba(201,140,80,.35)}
+.fx{display:inline-block;width:1px;height:1em;vertical-align:middle}
+.fx.show{width:auto;height:auto;font:600 11.5px/1 Inter,sans-serif;font-style:normal;color:var(--rose);border:1px dashed var(--rose);border-radius:4px;padding:3px 6px;margin-left:6px}
+.blush{position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:4px;opacity:0;background:radial-gradient(85% 70% at 45% 60%,rgba(255,190,120,0) 25%,rgba(170,80,40,.22) 70%,rgba(60,10,10,.55) 100%);mix-blend-mode:multiply}
+canvas.petals{position:absolute;inset:-40px;z-index:4;width:calc(100% + 80px);height:calc(100% + 80px);pointer-events:none}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.controls .primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.status{font-size:14px;color:var(--muted);margin-left:auto}
+@media(max-width:600px){.status{margin-left:0;width:100%}}
+</style>
+<main class="band wrap">
+  <div class="stage" id="stage">
+    <div class="under">
+      <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#07090d"/><stop offset=".7" stop-color="#151017"/><stop offset="1" stop-color="#22110f"/></linearGradient>
+          <radialGradient id="lamp" cx="12%" cy="88%" r="70%"><stop offset="0" stop-color="#e09a55" stop-opacity=".55"/><stop offset=".45" stop-color="#7a3a1c" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+          <filter id="bokeh" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+          <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="5"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0"/></filter>
+        </defs>
+        <rect width="400" height="300" fill="url(#night)"/>
+        <g id="lights" filter="url(#bokeh)"></g>
+        <g id="rain"></g>
+        <g fill="#060507"><rect x="0" y="0" width="400" height="10"/><rect x="0" y="0" width="10" height="300"/><rect x="390" y="0" width="10" height="300"/><rect x="196" y="0" width="7" height="300"/><rect x="0" y="146" width="400" height="6"/><rect x="0" y="262" width="400" height="38"/></g>
+        <rect width="400" height="300" fill="url(#lamp)"/>
+        <rect width="400" height="300" filter="url(#grain)"/>
+      </svg>
+      <div class="copy">
+        <h2>Outside, the rain kept going without them</h2>
+        <p>Inside, the lamp burned low, and neither of them reached to turn it up.</p>
+      </div>
+    </div>
+
+    <article class="page" id="page" tabindex="0" aria-label="Story page, scroll to read">
+      <p class="ch">Chapter 9</p>
+      <h2>The Last Train Home</h2>
+      <p>The platform had emptied an hour ago. Elena stood at the edge of it anyway, holding the ticket she had already decided not to use.</p>
+      <p>"You missed it," Theo said behind her. He was out of breath, as if he had run the whole way from the other side of the city.</p>
+      <p>"I know," she said. "I was waiting for something."</p>
+      <p>He stopped a step away. The wind off the tracks pulled at her scarf, and neither of them moved to fix it. For a long moment the only sound was the station clock, counting down to nothing.</p>
+      <p>"For what?" he asked.</p>
+      <p class="moment" id="moment">She didn't answer. She stepped into the space between them, and he kissed her.<span class="fx" id="kiss-marker" data-effect="petals"></span></p>
+      <p>Somewhere above them, the city lights came on one by one.</p>
+    </article>
+
+    <div class="blush" id="blush"></div>
+    <canvas class="petals" id="petals" aria-hidden="true"></canvas>
+  </div>
+
+  <div class="controls">
+    <button class="primary" id="jump" type="button">Scroll to the kiss</button>
+    <button id="replay" type="button">Replay</button>
+    <button id="sound" type="button" aria-pressed="false">Sound: off</button>
+    <button id="mark" type="button" aria-pressed="false">Show marker</button>
+    <span class="status" id="status" role="status">Waiting for the reader to reach the marked line</span>
+  </div>
+</main>
+
+<style>
+.how{max-width:760px;margin:0 auto;padding-top:8px}
+.how h2{font:600 26px/1.2 'Cormorant Garamond',Georgia,serif;margin:0 0 12px}
+.how ol{margin:0 0 18px;padding-left:1.2em}
+.how li{margin-bottom:8px}
+pre{overflow-x:auto;background:light-dark(#fff,#1c1018);border:1px solid light-dark(#e2d2d6,#3a2531);border-radius:8px;padding:14px 16px;font:13.5px/1.6 ui-monospace,Menlo,monospace;margin:0}
+</style>
+<section class="band how">
+  <h2>How it works</h2>
+  <ol>
+    <li><strong>Marker.</strong> An invisible tag sits on the line where the kiss happens.</li>
+    <li><strong>Candlelight.</strong> When the reader reaches it, the line darkens to deep crimson and the page warms at the edges, with a faint flicker.</li>
+    <li><strong>A held breath.</strong> The page pulses once, barely, and a few dark petals begin to fall.</li>
+    <li><strong>The petals.</strong> The page slowly comes apart from right to left into crimson and ivory petals that drift away, revealing the next scene.</li>
+  </ol>
+  <pre><code>&lt;p&gt;…and he kissed her.&lt;span data-effect="petals"&gt;&lt;/span&gt;&lt;/p&gt;</code></pre>
+</section>
+
+<script>
+{
+const stage = document.getElementById('stage');
+const page = document.getElementById('page');
+const marker = document.getElementById('kiss-marker');
+const moment = document.getElementById('moment');
+const blush = document.getElementById('blush');
+const canvas = document.getElementById('petals');
+const ctx = canvas.getContext('2d');
+const status = document.getElementById('status');
+const soundBtn = document.getElementById('sound');
+const markBtn = document.getElementById('mark');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let fired = false, audio = null, anims = [], petals = [], raf = 0, last = 0, timers = [];
+let W = 0, H = 0, dpr = 1;
+const PAD = 40;
+
+// blurred city lights and rain on the glass for the hidden scene
+let seed = 9;
+const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+let lights = '';
+for (let i = 0; i < 34; i++) {
+  const hue = ['#e8a35c', '#c9473f', '#f2dcc0', '#9e2a2f', '#d9b27a'][i % 5];
+  lights += `<circle cx="${(rnd() * 400).toFixed(1)}" cy="${(40 + rnd() * 200).toFixed(1)}" r="${(4 + rnd() * 11).toFixed(1)}" fill="${hue}" opacity="${(.18 + rnd() * .4).toFixed(2)}"/>`;
+}
+document.getElementById('lights').innerHTML = lights;
+let rain = '';
+for (let i = 0; i < 70; i++) {
+  const x = rnd() * 400, y = rnd() * 260, r = .6 + rnd() * 1.6;
+  rain += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${r.toFixed(2)}" ry="${(r * 1.3).toFixed(2)}" fill="#cfd6df" opacity="${(.12 + rnd() * .25).toFixed(2)}"/>`;
+  if (i % 5 === 0) rain += `<path d="M${x.toFixed(1)} ${y.toFixed(1)} q${(rnd() * 3 - 1.5).toFixed(1)} ${(10 + rnd() * 26).toFixed(1)} ${(rnd() * 2 - 1).toFixed(1)} ${(22 + rnd() * 40).toFixed(1)}" stroke="#cfd6df" stroke-opacity=".14" stroke-width=".8" fill="none"/>`;
+}
+document.getElementById('rain').innerHTML = rain;
+
+const sizeCanvas = () => {
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = stage.clientWidth + PAD * 2; H = stage.clientHeight + PAD * 2;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+};
+const ro = new ResizeObserver(sizeCanvas);
+ro.observe(stage);
+
+const COLORS = [['#8e1a2e', '#3f0610'], ['#7a1426', '#2c040b'], ['#a3283a', '#4a0a15'], ['#6a0f1f', '#250308']];
+const PAPER = [['#efe5d8', '#cbb9a2'], ['#e6dacb', '#bba78f']];
+function addPetal(x, y, burst, paperish) {
+  const s = 11 + Math.random() * 12;
+  petals.push({
+    x, y, s,
+    vx: burst ? -(35 + Math.random() * 90) : (Math.random() - .5) * 18,
+    vy: burst ? -(15 + Math.random() * 40) : 14 + Math.random() * 18,
+    r: Math.random() * Math.PI * 2, vr: (Math.random() - .5) * 1.6,
+    flip: Math.random() * Math.PI * 2, vf: .8 + Math.random() * 1.6,
+    sway: Math.random() * Math.PI * 2,
+    c: paperish && Math.random() < .45 ? PAPER[Math.floor(Math.random() * 2)] : COLORS[Math.floor(Math.random() * COLORS.length)],
+    life: 0, max: 4.5 + Math.random() * 3
+  });
+}
+function drawPetal(p) {
+  const fade = Math.min(1, p.life / .25) * Math.min(1, (p.max - p.life) / .8);
+  if (fade <= 0) return;
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  ctx.rotate(p.r);
+  ctx.scale(1, Math.max(.15, Math.abs(Math.cos(p.flip))));
+  ctx.globalAlpha = fade;
+  const s = p.s;
+  ctx.beginPath();
+  ctx.moveTo(0, s * .9);
+  ctx.bezierCurveTo(-s * .95, s * .35, -s * .7, -s * .8, -s * .12, -s * .75);
+  ctx.quadraticCurveTo(0, -s * .55, s * .12, -s * .75);
+  ctx.bezierCurveTo(s * .7, -s * .8, s * .95, s * .35, 0, s * .9);
+  const g = ctx.createRadialGradient(-s * .25, -s * .2, s * .1, 0, s * .2, s * 1.1);
+  g.addColorStop(0, p.c[0]); g.addColorStop(1, p.c[1]);
+  ctx.fillStyle = g;
+  ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 3;
+  ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.globalAlpha = fade * .18;
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = .7;
+  ctx.beginPath(); ctx.moveTo(0, s * .7); ctx.quadraticCurveTo(-s * .1, 0, 0, -s * .55); ctx.stroke();
+  ctx.restore();
+}
+function tick(t) {
+  const dt = Math.min(.05, (t - (last || t)) / 1000);
+  last = t;
+  ctx.clearRect(0, 0, W, H);
+  for (const p of petals) {
+    p.life += dt;
+    p.sway += dt * 1.3;
+    p.vx += (-14 + Math.sin(p.sway) * 22) * dt;
+    p.vy += (12 + Math.cos(p.sway * .8) * 9) * dt;
+    p.x += p.vx * dt; p.y += p.vy * dt;
+    p.r += p.vr * dt; p.flip += p.vf * dt;
+    drawPetal(p);
+  }
+  petals = petals.filter(p => p.life < p.max);
+  raf = petals.length || fired === 'running' ? requestAnimationFrame(tick) : 0;
+}
+const startLoop = () => { if (!raf) { last = 0; raf = requestAnimationFrame(tick); } };
+
+// sound
+function heartbeat(at) {
+  if (!audio) return;
+  [0, .28].forEach((off, i) => {
+    const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + at + off;
+    o.type = 'sine';
+    o.frequency.setValueAtTime(70, t); o.frequency.exponentialRampToValueAtTime(42, t + .18);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(i ? .22 : .3, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + .25);
+    o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .3);
+  });
+}
+function harp(at) {
+  if (!audio) return;
+  const t = audio.currentTime + at, dur = 4.5;
+  const lp = audio.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900; lp.Q.value = .4;
+  const g = audio.createGain();
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.12, t + 1.6); g.gain.linearRampToValueAtTime(0, t + dur);
+  lp.connect(g).connect(audio.destination);
+  [110, 164.81, 220, 261.63, 329.63, 493.88].forEach(f => [-4, 4].forEach(c => {
+    const o = audio.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = c;
+    const og = audio.createGain(); og.gain.value = .05;
+    o.connect(og).connect(lp); o.start(t); o.stop(t + dur);
+  }));
+}
+function wind(at, dur) {
+  if (!audio) return;
+  const rate = audio.sampleRate, buf = audio.createBuffer(1, Math.floor(rate * dur), rate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const src = audio.createBufferSource(); src.buffer = buf;
+  const bp = audio.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = .7;
+  const g = audio.createGain(), t = audio.currentTime + at;
+  bp.frequency.setValueAtTime(500, t); bp.frequency.linearRampToValueAtTime(1400, t + dur * .5); bp.frequency.linearRampToValueAtTime(600, t + dur);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.1, t + dur * .4); g.gain.linearRampToValueAtTime(0, t + dur);
+  src.connect(bp).connect(g).connect(audio.destination); src.start(t);
+}
+
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+
+function dissolve() {
+  status.textContent = 'The page drifts away in petals';
+  harp(0); wind(0, 4);
+  const dur = 3400, t0 = performance.now();
+  const step = now => {
+    const k = Math.min(1, (now - t0) / dur), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
+    const p = -16 + e * 120;
+    const m = `linear-gradient(to left, transparent ${p}%, #000 ${p + 16}%)`;
+    page.style.webkitMaskImage = m; page.style.maskImage = m;
+    blush.style.webkitMaskImage = m; blush.style.maskImage = m;
+    const front = PAD + stage.clientWidth * (1 - (p + 8) / 100);
+    if (k < 1) {
+      for (let i = 0; i < 3; i++) addPetal(front + (Math.random() - .5) * 40, PAD + Math.random() * stage.clientHeight, true, true);
+      timers.push(requestAnimationFrame(step));
+    } else {
+      page.style.visibility = 'hidden'; blush.style.visibility = 'hidden';
+      fired = true;
+      status.textContent = 'The next scene is revealed underneath';
+    }
+  };
+  requestAnimationFrame(step);
+}
+
+function play() {
+  if (fired) return;
+  fired = 'running';
+  status.textContent = 'The page blushes';
+  if (reduce) {
+    moment.classList.add('lit');
+    anims.push(page.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 600, delay: 600, fill: 'forwards' }));
+    fired = true;
+    return;
+  }
+  moment.classList.add('lit');
+  anims.push(blush.animate([{ opacity: 0 }, { opacity: 1, offset: .6 }, { opacity: .86, offset: .75 }, { opacity: 1 }], { duration: 2600, easing: 'ease-out', fill: 'forwards' }));
+  startLoop();
+  const beat = [{ transform: 'scale(1)' }, { transform: 'scale(1.006)', offset: .14 }, { transform: 'scale(1)', offset: .34 }, { transform: 'scale(1.004)', offset: .46 }, { transform: 'scale(1)', offset: .7 }, { transform: 'scale(1)' }];
+  later(() => { status.textContent = 'A held breath'; heartbeat(0); anims.push(stage.animate(beat, { duration: 1300, easing: 'ease-out' })); }, 1100);
+  for (let i = 0; i < 6; i++) later(() => addPetal(PAD + Math.random() * stage.clientWidth, PAD - 10, false, false), 1200 + i * 260);
+  later(dissolve, 3000);
+}
+
+function reset() {
+  timers.forEach(t => { clearTimeout(t); cancelAnimationFrame(t); }); timers = [];
+  anims.forEach(a => a.cancel()); anims = [];
+  petals = [];
+  ctx.clearRect(0, 0, W, H);
+  ['webkitMaskImage', 'maskImage', 'visibility'].forEach(k => { page.style[k] = ''; blush.style[k] = ''; });
+  moment.classList.remove('lit');
+  page.scrollTop = 0;
+  fired = false;
+  status.textContent = 'Waiting for the reader to reach the marked line';
+}
+
+const io = new IntersectionObserver(entries => {
+  for (const e of entries) if (e.isIntersecting) play();
+}, { root: page, rootMargin: '0px 0px -35% 0px', threshold: 1 });
+io.observe(marker);
+
+document.getElementById('jump').addEventListener('click', () => {
+  if (fired) reset();
+  page.scrollTo({ top: marker.offsetTop - page.clientHeight * .45, behavior: reduce ? 'auto' : 'smooth' });
+  later(() => { if (!fired) play(); }, 1100);
+});
+document.getElementById('replay').addEventListener('click', reset);
+soundBtn.addEventListener('click', async () => {
+  try {
+    if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') await audio.resume();
+    const on = soundBtn.getAttribute('aria-pressed') !== 'true';
+    soundBtn.setAttribute('aria-pressed', String(on));
+    soundBtn.textContent = on ? 'Sound: on' : 'Sound: off';
+    if (!on) { await audio.close(); audio = null; }
+  } catch (err) { soundBtn.textContent = 'Sound unavailable'; }
+});
+markBtn.addEventListener('click', () => {
+  const on = !marker.classList.contains('show');
+  marker.classList.toggle('show', on);
+  marker.textContent = on ? 'petals marker' : '';
+  markBtn.setAttribute('aria-pressed', String(on));
+  markBtn.textContent = on ? 'Hide marker' : 'Show marker';
+});
+}
+</script>
+</body>
+</html>

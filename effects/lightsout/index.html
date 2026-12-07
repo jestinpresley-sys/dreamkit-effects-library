@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DreamKit Lights Out</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&family=Nothing+You+Could+Do&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet panic; the reader holds the only light.
+   IDEA: an aged book page plunged into darkness, searchable only with a small flashlight circle.
+   PICTURE: the page itself, black, with one warm beam that follows the finger and finds things that were not there before.
+   COLOUR and TYPE: aged paper, true black, warm torch yellow, dried red scrawl; EB Garamond for story, a scrawled hand for what is written in the dark, Inter for UI.
+   LAYOUT: one centred book stage, controls under it, a short how-it-works band. */
+:root{color-scheme:light dark;--bg:light-dark(#e6e1da,#0d0a0a);--ink:light-dark(#1f1715,#efe6e2);--muted:light-dark(#6f625c,#ab9d97);--accent:#6a0a10}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+button{font:inherit;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{max-width:760px;margin:0 auto;padding-bottom:0}
+.top h1{font:600 clamp(30px,5vw,44px)/1.05 'EB Garamond',Georgia,serif;margin:0 0 8px;text-wrap:balance}
+.top p{margin:0;color:var(--muted);max-width:60ch}
+.sample{font-size:13px;color:var(--muted);margin-top:6px}
+</style>
+<header class="band top">
+  <h1>The lights go out, and the reader holds the flashlight</h1>
+  <p>Scroll through the story. At the marked line the light flickers and dies. A small flashlight beam comes on and follows your finger or mouse, and in the dark the page is no longer the same.</p>
+  <p class="sample">Sample story text for the demo.</p>
+</header>
+
+<style>
+.wrap{max-width:760px;margin:0 auto;padding-top:20px}
+.stage{position:relative;height:clamp(460px,70vh,620px);border-radius:3px;overflow:hidden;background:#000;touch-action:pan-y}
+.stage.is-dark{touch-action:none;cursor:none}
+.page{position:absolute;inset:0;z-index:1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .2 0 0 0 0 .12 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(120% 90% at 50% 40%,#efe7d8 0%,#e1d5bf 70%,#c9b797 100%);background-color:#e9e0cf;color:#211a14;overflow-y:auto;box-shadow:inset 0 0 90px rgba(70,45,20,.3);padding:clamp(26px,6vw,64px) clamp(22px,7vw,72px) 46vh}
+.page .ch{font:500 13px/1 Inter,sans-serif;color:#7d6a55;margin:0 0 18px}
+.page h2{font:600 clamp(28px,4.6vw,38px)/1.08 'EB Garamond',Georgia,serif;margin:0 0 22px}
+.page p{font:18.5px/1.7 'EB Garamond',Georgia,serif;margin:0 0 1.1em;max-width:62ch}
+.page p.big{font-style:italic;font-size:21px}
+.fx{display:inline-block;width:1px;height:1em;vertical-align:middle}
+.fx.show{width:auto;height:auto;font:600 11.5px/1 Inter,sans-serif;font-style:normal;color:var(--accent);border:1px dashed var(--accent);border-radius:4px;padding:3px 6px;margin-left:6px}
+.secrets{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0}
+.scrawl{position:absolute;font:400 clamp(22px,4.2vw,34px)/1.05 'Nothing You Could Do',cursive;color:#5c0a0e;opacity:.85;white-space:nowrap}
+.secrets svg{position:absolute}
+.face{position:absolute;right:-26px;bottom:-60px;width:clamp(120px,24vw,180px);transform-origin:50% 100%}
+.tint{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;mix-blend-mode:multiply}
+.dark{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;background:#000}
+.hint{position:absolute;left:0;right:0;bottom:14px;z-index:5;text-align:center;font:500 13px/1.4 Inter,sans-serif;color:#9c8f80;opacity:0;pointer-events:none}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.controls .primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.status{font-size:14px;color:var(--muted);margin-left:auto}
+@media(max-width:600px){.status{margin-left:0;width:100%}}
+</style>
+<main class="band wrap">
+  <div class="stage" id="stage">
+    <article class="page" id="page" tabindex="0" aria-label="Story page, scroll to read">
+      <p class="ch">Chapter 8</p>
+      <h2>Power Cut</h2>
+      <p>The storm took the streetlights first. Then the house next door went dark, one window after another, as if someone were walking through it switching them off.</p>
+      <p>June kept reading. The lamp on her nightstand flickered but held. She had a flashlight in the drawer, and she had checked the locks twice.</p>
+      <p>She was almost at the end of the chapter when she heard the stairs. Not the creak of the house settling. The careful sound of someone trying not to be heard.</p>
+      <p>She told herself it was the wind. She turned the page.</p>
+      <p class="big">Then the lamp flickered once, twice, and went out.<span class="fx" id="dark-marker" data-effect="lights-out"></span></p>
+      <p>In the dark, the page was not the page she had been reading.</p>
+    </article>
+
+    <div class="secrets" id="secrets" aria-hidden="true">
+      <div class="scrawl" style="left:6%;top:9%;transform:rotate(-7deg)">it was never the wind</div>
+      <div class="scrawl" style="left:58%;top:30%;transform:rotate(9deg)">behind the door</div>
+      <div class="scrawl" style="left:10%;top:62%;transform:rotate(-4deg);font-size:clamp(30px,6vw,48px)">DON'T TURN AROUND</div>
+      <div class="scrawl" id="late" style="left:42%;top:80%;transform:rotate(5deg);opacity:0">too late</div>
+      <svg viewBox="0 0 80 60" style="left:70%;top:6%;width:80px" aria-hidden="true"><g stroke="#5c0a0e" stroke-width="3" stroke-linecap="round" opacity=".8"><path d="M8 6 L10 52"/><path d="M20 4 L21 54"/><path d="M32 6 L31 50"/><path d="M44 5 L46 53"/><path d="M2 40 L56 16"/></g></svg>
+      <svg viewBox="0 0 120 140" style="left:64%;top:48%;width:110px;transform:rotate(18deg)" aria-hidden="true"><g fill="#4d080b" opacity=".55"><ellipse cx="60" cy="92" rx="30" ry="34"/><rect x="26" y="14" width="13" height="62" rx="6.5" transform="rotate(-12 32 45)"/><rect x="44" y="4" width="13" height="66" rx="6.5" transform="rotate(-3 50 37)"/><rect x="62" y="6" width="13" height="64" rx="6.5" transform="rotate(5 68 38)"/><rect x="80" y="20" width="12" height="56" rx="6" transform="rotate(14 86 48)"/><rect x="88" y="70" width="12" height="40" rx="6" transform="rotate(48 94 90)"/></g></svg>
+      <svg class="face" id="face" viewBox="0 0 160 220" aria-hidden="true">
+        <defs>
+          <radialGradient id="skin" cx="48%" cy="38%" r="62%"><stop offset="0" stop-color="#c9c6b8"/><stop offset=".55" stop-color="#8f8b7d"/><stop offset=".85" stop-color="#4a463d"/><stop offset="1" stop-color="#1c1a16"/></radialGradient>
+          <radialGradient id="socket" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#000"/><stop offset=".6" stop-color="#0d0b09"/><stop offset="1" stop-color="#5a564b" stop-opacity="0"/></radialGradient>
+          <radialGradient id="mouth" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#000"/><stop offset=".7" stop-color="#120c0a"/><stop offset="1" stop-color="#3d3830" stop-opacity="0"/></radialGradient>
+          <filter id="mottle" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="3" seed="11"/><feColorMatrix values="0 0 0 0 .25 0 0 0 0 .24 0 0 0 0 .2 0 0 0 .55 -.1"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+          <filter id="soft"><feGaussianBlur stdDeviation=".9"/></filter>
+          <clipPath id="headclip"><path d="M80 8 C112 8 132 40 132 92 C132 140 116 196 80 212 C44 196 28 140 28 92 C28 40 48 8 80 8Z"/></clipPath>
+        </defs>
+        <g filter="url(#soft)">
+          <path d="M80 8 C112 8 132 40 132 92 C132 140 116 196 80 212 C44 196 28 140 28 92 C28 40 48 8 80 8Z" fill="url(#skin)"/>
+          <g clip-path="url(#headclip)">
+            <rect width="160" height="220" fill="#000" filter="url(#mottle)"/>
+            <ellipse cx="44" cy="128" rx="16" ry="30" fill="#1c1a16" opacity=".45"/><ellipse cx="116" cy="128" rx="16" ry="30" fill="#1c1a16" opacity=".45"/>
+            <ellipse cx="57" cy="88" rx="19" ry="17" fill="url(#socket)"/><ellipse cx="103" cy="90" rx="19" ry="16" fill="url(#socket)"/>
+            <circle cx="59" cy="90" r="1.3" fill="#e8e2c8"/><circle cx="101" cy="92" r="1" fill="#e8e2c8" opacity=".7"/>
+            <path d="M74 120 Q76 132 71 140 M86 120 Q84 132 89 140" stroke="#2a2620" stroke-width="1.6" fill="none" opacity=".8"/>
+            <ellipse cx="74" cy="141" rx="2.6" ry="1.4" fill="#0d0b09"/><ellipse cx="86" cy="141" rx="2.6" ry="1.4" fill="#0d0b09"/>
+            <path d="M64 164 Q80 158 96 164 Q92 196 80 198 Q68 196 64 164Z" fill="url(#mouth)"/>
+            <path d="M28 20 Q40 60 34 120 M40 8 Q52 70 46 150 M56 4 Q62 50 52 96 M118 10 Q110 70 120 150 M130 24 Q124 80 128 130 M100 4 Q96 40 106 70" stroke="#0b0907" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+            <path d="M46 6 Q58 60 50 124 M110 6 Q104 66 114 120" stroke="#0b0907" stroke-width="2" fill="none" opacity=".8"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+    <div class="tint" id="tint"></div>
+    <div class="dark" id="dark"></div>
+    <div class="hint" id="hint">Move your finger or mouse to look around</div>
+  </div>
+
+  <div class="controls">
+    <button class="primary" id="jump" type="button">Scroll to the blackout</button>
+    <button id="replay" type="button">Lights on</button>
+    <button id="sound" type="button" aria-pressed="false">Sound: off</button>
+    <button id="mark" type="button" aria-pressed="false">Show marker</button>
+    <span class="status" id="status" role="status">Waiting for the reader to reach the marked line</span>
+  </div>
+</main>
+
+<style>
+.how{max-width:760px;margin:0 auto;padding-top:8px}
+.how h2{font:600 26px/1.2 'EB Garamond',Georgia,serif;margin:0 0 12px}
+.how ol{margin:0 0 18px;padding-left:1.2em}
+.how li{margin-bottom:8px}
+pre{overflow-x:auto;background:light-dark(#fff,#191212);border:1px solid light-dark(#dcd3cb,#33282a);border-radius:8px;padding:14px 16px;font:13.5px/1.6 ui-monospace,Menlo,monospace;margin:0}
+</style>
+<section class="band how">
+  <h2>How it works</h2>
+  <ol>
+    <li><strong>Marker.</strong> An invisible tag sits on the line where the lamp goes out.</li>
+    <li><strong>Blackout.</strong> The light flickers, the bulb pops, and the screen goes completely black.</li>
+    <li><strong>The flashlight.</strong> A small, slightly shaky beam clicks on. It follows the reader's finger or mouse, and drifts on its own until they touch the screen.</li>
+    <li><strong>In the dark.</strong> The beam finds things that were not on the page with the lights on: writing in the margins, tally marks, a handprint.</li>
+    <li><strong>The face.</strong> In one corner, a pale face is waiting. When the beam lands on it, it lunges, the flashlight dies for a moment, and when it comes back the face is gone and two more words are written on the page.</li>
+  </ol>
+  <pre><code>&lt;p&gt;…and went out.&lt;span data-effect="lights-out"&gt;&lt;/span&gt;&lt;/p&gt;</code></pre>
+</section>
+
+<script>
+{
+const stage = document.getElementById('stage');
+const page = document.getElementById('page');
+const marker = document.getElementById('dark-marker');
+const dark = document.getElementById('dark');
+const tint = document.getElementById('tint');
+const secrets = document.getElementById('secrets');
+const face = document.getElementById('face');
+const late = document.getElementById('late');
+const hint = document.getElementById('hint');
+const status = document.getElementById('status');
+const soundBtn = document.getElementById('sound');
+const markBtn = document.getElementById('mark');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let fired = false, audio = null, anims = [], timers = [], raf = 0;
+let beamOn = false, radius = 0, targetR = 0, bx = 0, by = 0, tx = 0, ty = 0, manual = false, t0 = 0, faceDone = false, faceLock = 0, dead = 0;
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+
+// sound
+function noise(dur) {
+  const rate = audio.sampleRate, buf = audio.createBuffer(1, Math.floor(rate * dur), rate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const s = audio.createBufferSource(); s.buffer = buf; return s;
+}
+function buzz(at, dur) {
+  if (!audio) return;
+  const t = audio.currentTime + at, o = audio.createOscillator(), g = audio.createGain(), lp = audio.createBiquadFilter();
+  o.type = 'sawtooth'; o.frequency.value = 120; lp.type = 'lowpass'; lp.frequency.value = 900;
+  g.gain.setValueAtTime(0, t);
+  for (let i = 0; i < 10; i++) g.gain.setValueAtTime(Math.random() < .55 ? .05 : 0, t + dur * i / 10);
+  g.gain.setValueAtTime(0, t + dur);
+  o.connect(lp).connect(g).connect(audio.destination); o.start(t); o.stop(t + dur + .05);
+}
+function pop(at) {
+  if (!audio) return;
+  const t = audio.currentTime + at, n = noise(.25), hp = audio.createBiquadFilter(), g = audio.createGain();
+  hp.type = 'highpass'; hp.frequency.value = 1500; g.gain.setValueAtTime(.5, t); g.gain.exponentialRampToValueAtTime(.001, t + .25);
+  n.connect(hp).connect(g).connect(audio.destination); n.start(t);
+  for (let i = 0; i < 6; i++) { const o = audio.createOscillator(), og = audio.createGain(), tt = t + .05 + Math.random() * .3; o.frequency.value = 3000 + Math.random() * 4000; og.gain.setValueAtTime(.03, tt); og.gain.exponentialRampToValueAtTime(.0005, tt + .06); o.connect(og).connect(audio.destination); o.start(tt); o.stop(tt + .07); }
+}
+function click(at) {
+  if (!audio) return;
+  const t = audio.currentTime + at, n = noise(.04), bp = audio.createBiquadFilter(), g = audio.createGain();
+  bp.type = 'bandpass'; bp.frequency.value = 2500; g.gain.setValueAtTime(.4, t); g.gain.exponentialRampToValueAtTime(.001, t + .04);
+  n.connect(bp).connect(g).connect(audio.destination); n.start(t);
+}
+function room(at, dur) {
+  if (!audio) return;
+  const t = audio.currentTime + at, n = noise(dur), lp = audio.createBiquadFilter(), g = audio.createGain();
+  lp.type = 'lowpass'; lp.frequency.value = 180; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.12, t + 2); g.gain.linearRampToValueAtTime(0, t + dur);
+  n.connect(lp).connect(g).connect(audio.destination); n.start(t);
+}
+function sting(at) {
+  if (!audio) return;
+  const t = audio.currentTime + at;
+  [233.1, 246.9, 349.2, 493.9, 523.3].forEach(f => {
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t); o.frequency.linearRampToValueAtTime(f * 1.03, t + 1.2);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.07, t + .015); g.gain.exponentialRampToValueAtTime(.001, t + 1.5);
+    o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 1.6);
+  });
+  const n = noise(.4), lp = audio.createBiquadFilter(), g = audio.createGain();
+  lp.type = 'lowpass'; lp.frequency.value = 250; g.gain.setValueAtTime(.7, t); g.gain.exponentialRampToValueAtTime(.001, t + .4);
+  n.connect(lp).connect(g).connect(audio.destination); n.start(t);
+}
+
+// the beam: eased toward the finger with a little hand shake; drifts along a path until the reader takes over
+function autoPath(el, W, H) {
+  return [W * (.44 + .3 * Math.sin(el * .62) * Math.cos(el * .23)), H * (.36 + .3 * Math.sin(el * .41 + 1.9))];
+}
+function frame(now) {
+  const el = (now - t0) / 1000, W = stage.clientWidth, H = stage.clientHeight;
+  if (!manual) {
+    // scripted look-around that sweeps the writing, then finds the face
+    const s = el - 1.8;
+    let p;
+    if (s < 6.2) p = autoPath(s, W, H);
+    else { const k = Math.min(1, (s - 6.2) / 1.4), a = autoPath(6.2, W, H), b = [W - 70, H - 95]; p = [a[0] + (b[0] - a[0]) * k * k * (3 - 2 * k), a[1] + (b[1] - a[1]) * k * k * (3 - 2 * k)]; }
+    tx = p[0]; ty = p[1];
+  }
+  bx += (tx - bx) * .12; by += (ty - by) * .12;
+  const shake = Math.sin(el * 13) * 1.4 + Math.sin(el * 7.3) * 1.1;
+  const flick = dead > now ? 0 : (Math.random() < .03 ? .75 : 1);
+  radius += (targetR * flick - radius) * .25;
+  const x = bx + shake, y = by + shake * .6, R = Math.max(0, radius);
+  dark.style.background = `radial-gradient(circle at ${x.toFixed(1)}px ${y.toFixed(1)}px, rgba(0,0,0,0) 0, rgba(0,0,0,0) ${(R * .5).toFixed(1)}px, rgba(0,0,0,.7) ${(R * .82).toFixed(1)}px, rgba(0,0,0,.97) ${R.toFixed(1)}px, #000 ${(R * 1.25 + 1).toFixed(1)}px)`;
+  tint.style.background = `radial-gradient(circle at ${x.toFixed(1)}px ${y.toFixed(1)}px, #fffaf0 0, #f7ead0 ${(R * .45).toFixed(1)}px, #d9b47c ${R.toFixed(1)}px)`;
+  // the face reacts once the beam has been on it a moment
+  if (beamOn && !faceDone) {
+    const fr = face.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+    const fx = fr.left - sr.left + fr.width / 2, fy = fr.top - sr.top + fr.height * .45;
+    if (Math.hypot(x - fx, y - fy) < R * .7) { faceLock += 1 / 60; if (faceLock > .35) lunge(); } else faceLock = 0;
+  }
+  raf = requestAnimationFrame(frame);
+}
+
+function lunge() {
+  faceDone = true;
+  status.textContent = 'It was waiting in the corner';
+  sting(0);
+  anims.push(face.animate([
+    { transform: 'translate(0,0) scale(1)' },
+    { transform: 'translate(-40%,-30%) scale(2.1)', offset: .25 },
+    { transform: 'translate(-44%,-34%) scale(2.25)' }
+  ], { duration: 260, easing: 'cubic-bezier(.2,.9,.3,1)', fill: 'forwards' }));
+  anims.push(stage.animate([{ transform: 'none' }, { transform: 'translate(-6px,4px)' }, { transform: 'translate(5px,-3px)' }, { transform: 'none' }], { duration: 240 }));
+  later(() => { dead = performance.now() + 900; buzz(0, .6); }, 260);
+  later(() => { face.style.visibility = 'hidden'; late.style.opacity = .9; status.textContent = 'When the light comes back, it is gone'; click(0); }, 800);
+}
+
+function play() {
+  if (fired) return;
+  fired = true;
+  page.style.overflowY = 'hidden';
+  stage.classList.add('is-dark');
+  bx = tx = stage.clientWidth / 2; by = ty = stage.clientHeight * .45;
+  if (reduce) {
+    dark.style.opacity = 1; tint.style.opacity = 1; secrets.style.opacity = 1;
+    beamOn = true; targetR = radius = Math.min(stage.clientWidth, stage.clientHeight) * .24;
+    hint.style.opacity = 1;
+    t0 = performance.now(); raf = requestAnimationFrame(frame);
+    return;
+  }
+  status.textContent = 'The light flickers';
+  buzz(0, .9);
+  anims.push(dark.animate([{ opacity: 0 }, { opacity: .85 }, { opacity: .1 }, { opacity: .95 }, { opacity: .3 }, { opacity: 1 }, { opacity: .5 }, { opacity: 1 }], { duration: 1000, easing: 'steps(1, end)', fill: 'forwards' }));
+  later(() => { dark.style.opacity = 1; pop(0); room(0, 14); status.textContent = 'Total darkness'; secrets.style.opacity = 1; tint.style.opacity = 1; }, 1000);
+  later(() => {
+    click(0); beamOn = true; targetR = Math.min(stage.clientWidth, stage.clientHeight) * .24;
+    status.textContent = 'Move your finger or mouse to look around';
+    anims.push(hint.animate([{ opacity: 0 }, { opacity: 1, offset: .15 }, { opacity: 1, offset: .75 }, { opacity: 0 }], { duration: 4000, fill: 'forwards' }));
+  }, 1800);
+  t0 = performance.now();
+  raf = requestAnimationFrame(frame);
+}
+
+function reset() {
+  timers.forEach(clearTimeout); timers = [];
+  anims.forEach(a => a.cancel()); anims = [];
+  cancelAnimationFrame(raf); raf = 0;
+  beamOn = false; radius = targetR = 0; manual = false; faceDone = false; faceLock = 0; dead = 0;
+  dark.style.opacity = 0; dark.style.background = '#000'; tint.style.opacity = 0; secrets.style.opacity = 0;
+  face.style.visibility = ''; late.style.opacity = 0;
+  stage.classList.remove('is-dark');
+  page.style.overflowY = '';
+  page.scrollTop = 0;
+  fired = false;
+  status.textContent = 'Waiting for the reader to reach the marked line';
+}
+
+const follow = e => {
+  if (!fired) return;
+  const r = stage.getBoundingClientRect();
+  manual = true; tx = e.clientX - r.left; ty = e.clientY - r.top;
+};
+stage.addEventListener('pointermove', follow);
+stage.addEventListener('pointerdown', follow);
+
+const io = new IntersectionObserver(entries => {
+  for (const e of entries) if (e.isIntersecting) play();
+}, { root: page, rootMargin: '0px 0px -35% 0px', threshold: 1 });
+io.observe(marker);
+
+document.getElementById('jump').addEventListener('click', () => {
+  if (fired) reset();
+  page.scrollTo({ top: marker.offsetTop - page.clientHeight * .45, behavior: reduce ? 'auto' : 'smooth' });
+  later(() => { if (!fired) play(); }, 1100);
+});
+document.getElementById('replay').addEventListener('click', reset);
+soundBtn.addEventListener('click', async () => {
+  try {
+    if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') await audio.resume();
+    const on = soundBtn.getAttribute('aria-pressed') !== 'true';
+    soundBtn.setAttribute('aria-pressed', String(on));
+    soundBtn.textContent = on ? 'Sound: on' : 'Sound: off';
+    if (!on) { await audio.close(); audio = null; }
+  } catch (err) { soundBtn.textContent = 'Sound unavailable'; }
+});
+markBtn.addEventListener('click', () => {
+  const on = !marker.classList.contains('show');
+  marker.classList.toggle('show', on);
+  marker.textContent = on ? 'lights-out marker' : '';
+  markBtn.setAttribute('aria-pressed', String(on));
+  markBtn.textContent = on ? 'Hide marker' : 'Show marker';
+});
+}
+</script>
+</body>
+</html>

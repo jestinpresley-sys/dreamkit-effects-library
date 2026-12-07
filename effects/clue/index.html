@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DreamKit Clue Highlight</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet click of a detective's mind; the moment two things connect.
+   IDEA: the reader's eye is the detective's. When a detail repeats, it is circled in red pen, pinned, and a red string pulls tight back to where the same detail first appeared, with a scrawled note.
+   PICTURE: the page marked up like an evidence board.
+   COLOUR and TYPE: warm book paper and ink; detective's red pen and red yarn; brass pins; Source Serif story, Caveat for handwriting, Space Grotesk titles, Inter UI.
+   LAYOUT: one centred book stage, controls under it, a short how-it-works band. */
+:root{color-scheme:light dark;--bg:light-dark(#e8e5df,#0b0a09);--ink:light-dark(#1d1b18,#ecebe7);--muted:light-dark(#68625a,#a8a39b);--accent:#b8141c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+button{font:inherit;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{max-width:760px;margin:0 auto;padding-bottom:0}
+.top h1{font:700 clamp(28px,4.8vw,42px)/1.08 'Space Grotesk',sans-serif;margin:0 0 10px;text-wrap:balance}
+.top p{margin:0;color:var(--muted);max-width:60ch}
+.sample{font-size:13px;color:var(--muted);margin-top:6px}
+
+.wrap{max-width:760px;margin:0 auto;padding-top:20px}
+.stage{position:relative;height:clamp(460px,70vh,620px);border-radius:3px;overflow:hidden;background:#2a2622}
+.page{position:absolute;inset:0;z-index:1;overflow-y:auto;color:#2a241d;padding:clamp(26px,6vw,64px) clamp(22px,7vw,72px) 46vh;
+  background:radial-gradient(120% 80% at 0% 0%,rgba(120,90,40,.08),transparent 60%),linear-gradient(180deg,#f5efe2,#ede3cf)}
+.page .ch{font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.1em;color:#8a7b66;margin:0 0 18px}
+.page h2{font:700 clamp(26px,4.4vw,34px)/1.1 'Space Grotesk',sans-serif;margin:0 0 22px}
+.page p{font:18px/1.7 'Source Serif 4',Georgia,serif;margin:0 0 1.1em;max-width:62ch}
+.page p.big{font-style:italic}
+.fx{display:inline-block;width:1px;height:1em;vertical-align:middle}
+.fx.show{width:auto;height:auto;font:600 11.5px/1 Inter,sans-serif;font-style:normal;color:var(--accent);border:1px dashed var(--accent);border-radius:4px;padding:3px 6px;margin-left:6px}
+
+/* the markup layer lives inside the page so it scrolls with the words */
+svg.board{position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:2;overflow:visible}
+.pen{fill:none;stroke:#b8141c;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;opacity:.92}
+.yarn{fill:none;stroke:#a10f16;stroke-width:2.4;stroke-linecap:round}
+.yarn-hi{fill:none;stroke:#e0505a;stroke-width:.8;stroke-linecap:round;stroke-dasharray:2 3;opacity:.8}
+.yarn-sh{fill:none;stroke:rgba(40,20,10,.25);stroke-width:3;stroke-linecap:round;filter:blur(1.2px)}
+.note{font:700 24px/1 'Caveat',cursive;fill:#b8141c}
+
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.controls .primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.status{font-size:14px;color:var(--muted);margin-left:auto}
+@media(max-width:600px){.status{margin-left:0;width:100%}}
+
+.how{max-width:760px;margin:0 auto;padding-top:8px}
+.how h2{font:700 22px/1.2 'Space Grotesk',sans-serif;margin:0 0 12px}
+.how ol{margin:0 0 18px;padding-left:1.2em}
+.how li{margin-bottom:8px}
+pre.code{overflow-x:auto;background:light-dark(#fff,#111317);border:1px solid light-dark(#d6dae0,#262a31);border-radius:8px;padding:14px 16px;font:13.5px/1.6 ui-monospace,Menlo,monospace;margin:0}
+</style>
+</head>
+<body>
+
+<header class="band top">
+  <h1>A clue is circled and strung back to an earlier one</h1>
+  <p>Scroll through the story. When the same detail turns up a second time, it is circled in red pen and pinned, the page slides back to where it first appeared, and a red string pulls tight between the two, with a note scrawled beside it.</p>
+  <p class="sample">Sample story text for the demo.</p>
+</header>
+
+<main class="band wrap">
+  <div class="stage" id="stage">
+    <article class="page" id="page" tabindex="0" aria-label="Story page, scroll to read">
+      <p class="ch">CHAPTER 9</p>
+      <h2>The Stopped Clock</h2>
+      <p>The house on Hollis Lane was too tidy for a place where a man had disappeared. The bed was made. The kettle was cold. The newspaper on the step was two days old.</p>
+      <p>Only one thing was wrong. In the front hall, the grandfather clock had stopped at <span class="clue" id="clueA">nine seventeen</span>, its pendulum hanging dead still, as if someone had reached in and held it.</p>
+      <p>I made a note of it and moved on. Old clocks stop. That is what old clocks do.</p>
+      <p>Upstairs, in the pocket of a coat that still smelled of rain, I found a single train ticket: a one-way fare to the coast, already punched by the conductor.</p>
+      <p class="big">I turned it over. The punch mark was beside the departure time: <span class="clue" id="clueB">nine seventeen</span>.<span class="fx" id="clue-marker" data-effect="clue-link" data-link-from="clueA" data-link-to="clueB" data-effect-text="he stopped it himself"></span></p>
+      <p>A man does not stop his own clock by accident. He stops it so that someone, someday, will notice.</p>
+      <p>I put the ticket in my pocket and went back downstairs to look at the clock again.</p>
+    </article>
+  </div>
+
+  <div class="controls">
+    <button class="primary" id="jump" type="button">Scroll to the clue</button>
+    <button id="replay" type="button">Replay</button>
+    <button id="sound" type="button" aria-pressed="false">Sound: off</button>
+    <button id="mark" type="button" aria-pressed="false">Show marker</button>
+    <span class="status" id="status" role="status">Waiting for the reader to reach the marked line</span>
+  </div>
+</main>
+
+<section class="band how">
+  <h2>How it works</h2>
+  <ol>
+    <li><strong>Clues.</strong> The two matching details are tagged in the story, and the marker says which one links to which.</li>
+    <li><strong>Marker.</strong> An invisible tag sits right after the second clue.</li>
+    <li><strong>Circle and pin.</strong> The new clue is circled in red pen, and a brass pin drops onto it.</li>
+    <li><strong>Look back.</strong> The page slides up until both clues are on screen. The earlier one is circled and pinned too.</li>
+    <li><strong>String.</strong> A red string pulls tight from pin to pin, sagging slightly, and a scrap of paper is pinned beside it with a note scrawled in red. Everything stays on the page as the reader keeps going.</li>
+  </ol>
+  <pre class="code"><code>&lt;span class="clue" id="clueA"&gt;nine seventeen&lt;/span&gt;
+…
+&lt;span class="clue" id="clueB"&gt;nine seventeen&lt;/span&gt;&lt;span data-effect="clue-link"
+   data-link-from="clueA" data-link-to="clueB" data-effect-text="he stopped it himself"&gt;&lt;/span&gt;</code></pre>
+</section>
+
+<script>
+{
+const page = document.getElementById('page');
+const status = document.getElementById('status');
+const soundBtn = document.getElementById('sound'), markBtn = document.getElementById('mark');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const markerEl = () => document.getElementById('clue-marker');
+const NS = 'http://www.w3.org/2000/svg';
+let fired = false, audio = null, anims = [], timers = [], board = null;
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+const rnd = (a, b) => a + Math.random() * (b - a);
+const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); (parent || board).appendChild(e); return e; };
+
+// a word's box in the page's own coordinates
+function box(span) {
+  const pr = page.getBoundingClientRect(), r = span.getBoundingClientRect();
+  return { x: r.left - pr.left + page.scrollLeft, y: r.top - pr.top + page.scrollTop, w: r.width, h: r.height };
+}
+function makeBoard() {
+  board = document.createElementNS(NS, 'svg'); board.setAttribute('class', 'board');
+  board.setAttribute('height', page.scrollHeight); board.style.height = page.scrollHeight + 'px';
+  const defs = el('defs', {});
+  const g = el('radialGradient', { id: 'brass', cx: '35%', cy: '30%', r: '70%' }, defs);
+  el('stop', { offset: '0', 'stop-color': '#fff6cf' }, g); el('stop', { offset: '.35', 'stop-color': '#e0b54a' }, g); el('stop', { offset: '1', 'stop-color': '#7a5410' }, g);
+  page.appendChild(board);
+}
+
+function draw(path, ms) {
+  const len = path.getTotalLength();
+  path.style.strokeDasharray = len; path.style.strokeDashoffset = len;
+  anims.push(path.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: ms, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }));
+}
+
+// a hand-drawn loop: one and a bit turns, slightly uneven
+function circle(b) {
+  const cx = b.x + b.w / 2, cy = b.y + b.h / 2, rx = b.w / 2 + 12, ry = b.h / 2 + 6, pts = [];
+  for (let i = 0; i <= 46; i++) {
+    const a = -Math.PI * .7 + i / 40 * Math.PI * 2;
+    const k = 1 + Math.sin(i * .8) * .025 + (i > 40 ? .07 : 0);
+    pts.push(`${(cx + Math.cos(a) * rx * k).toFixed(1)},${(cy + Math.sin(a) * ry * k * (1 + i * .002)).toFixed(1)}`);
+  }
+  const p = el('path', { class: 'pen', d: 'M' + pts.join(' L') });
+  draw(p, 650); scribble(.65);
+  return { x: cx + rx * .72, y: cy - ry * .78 };
+}
+
+function pin(at) {
+  const g = el('g', {});
+  el('ellipse', { cx: at.x + 3, cy: at.y + 4, rx: 6, ry: 3.4, fill: 'rgba(40,20,0,.28)', filter: 'blur(1px)' }, g);
+  el('circle', { cx: at.x, cy: at.y, r: 6.5, fill: 'url(#brass)', stroke: '#6a4a0c', 'stroke-width': .8 }, g);
+  el('circle', { cx: at.x - 2, cy: at.y - 2.2, r: 1.6, fill: 'rgba(255,255,240,.9)' }, g);
+  g.style.transformOrigin = `${at.x}px ${at.y}px`;
+  anims.push(g.animate([{ transform: 'translate(-6px,-18px) scale(1.8)', opacity: 0 }, { transform: 'scale(.92)', opacity: 1, offset: .75 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'ease-in' }));
+  later(() => tock(), 200);
+  return g;
+}
+
+// red yarn sagging between two pins, pulled from the new pin back to the old one
+function yarn(a, b, note) {
+  const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, dist = Math.hypot(b.x - a.x, b.y - a.y);
+  const sag = Math.min(60, dist * .14);
+  const nx = -(b.y - a.y) / dist, ny = (b.x - a.x) / dist; // normal to the string
+  const side = nx > 0 ? 1 : -1;
+  const c = { x: mx + nx * sag * side, y: my + ny * sag * side + sag * .4 };
+  const d = `M${a.x},${a.y} Q${c.x},${c.y} ${b.x},${b.y}`;
+  const sh = el('path', { class: 'yarn-sh', d, transform: 'translate(2,3)' });
+  const y1 = el('path', { class: 'yarn', d });
+  const y2 = el('path', { class: 'yarn-hi', d });
+  [sh, y1].forEach(p => draw(p, 900));
+  y2.style.opacity = 0; later(() => anims.push(y2.animate([{ opacity: 0 }, { opacity: .8 }], { duration: 300, fill: 'forwards' })), 900);
+  // the string pulls tight with a little twang
+  later(() => {
+    const tight = `M${a.x},${a.y} Q${(mx + (c.x - mx) * .55).toFixed(1)},${(my + (c.y - my) * .55).toFixed(1)} ${b.x},${b.y}`;
+    [sh, y1, y2].forEach(p => anims.push(p.animate([{ d: `path("${d}")` }, { d: `path("${tight}")`, offset: .5 }, { d: `path("${`M${a.x},${a.y} Q${(mx + (c.x - mx) * .7).toFixed(1)},${(my + (c.y - my) * .7).toFixed(1)} ${b.x},${b.y}`}")` }], { duration: 380, easing: 'ease-out', fill: 'forwards' })));
+    twang();
+  }, 950);
+  // a note on a scrap of paper, pinned beside the middle of the string and kept inside the page
+  if (note) later(() => {
+    const g = el('g', {});
+    const t = el('text', { class: 'note', x: 0, y: 0 }, g);
+    t.textContent = note;
+    const tw = t.getComputedTextLength(), w = tw + 24, h = 40;
+    const W = page.clientWidth;
+    const x = Math.max(10, Math.min(W - w - 10, c.x + (c.x > mx ? 18 : -18 - w)));
+    const y = c.y - h / 2;
+    const card = el('rect', { x, y, width: w, height: h, rx: 2, fill: '#fbf3c4', stroke: 'rgba(120,90,20,.25)', 'stroke-width': .8 });
+    g.insertBefore(card, t);
+    g.insertBefore(el('rect', { x: x + 3, y: y + 4, width: w, height: h, rx: 2, fill: 'rgba(40,20,0,.18)', filter: 'blur(2px)' }), card);
+    t.setAttribute('x', x + 12); t.setAttribute('y', y + 28);
+    const rot = rnd(-5, -2).toFixed(1);
+    g.setAttribute('transform', `rotate(${rot} ${x + w / 2} ${y + h / 2})`);
+    board.appendChild(g);
+    const clipId = 'nc' + Math.random().toString(36).slice(2, 7);
+    const r = el('rect', { x: x + 8, y: y, width: 0, height: h }, el('clipPath', { id: clipId }, board.querySelector('defs')));
+    t.setAttribute('clip-path', `url(#${clipId})`);
+    anims.push(g.animate([{ opacity: 0, translate: '0 -10px' }, { opacity: 1, translate: '0 0' }], { duration: 260, easing: 'ease-out' }));
+    g.appendChild(pin({ x: x + w / 2, y: y + 6 }));
+    later(() => {
+      const t0 = performance.now();
+      const grow = now => { const k = Math.min(1, (now - t0) / 900); r.setAttribute('width', ((tw + 10) * k).toFixed(1)); if (k < 1 && fired) requestAnimationFrame(grow); };
+      requestAnimationFrame(grow);
+      scribble(.9);
+    }, 300);
+  }, 1500);
+}
+
+function scrollTo(target, ms) {
+  return new Promise(done => {
+    const from = page.scrollTop, t0 = performance.now();
+    const step = now => {
+      if (!fired) return done();
+      const k = Math.min(1, (now - t0) / ms), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+      page.scrollTop = from + (target - from) * e;
+      if (k < 1) requestAnimationFrame(step); else done();
+    };
+    requestAnimationFrame(step);
+  });
+}
+
+// sound
+function noiseBuf(sec, shape) { const n = Math.floor(audio.sampleRate * sec), b = audio.createBuffer(1, n, audio.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * shape(i / n); return b; }
+function scribble(sec) {
+  if (!audio) return;
+  const t = audio.currentTime, n = audio.createBufferSource(), bp = audio.createBiquadFilter(), g = audio.createGain();
+  n.buffer = noiseBuf(sec, x => .5 + .5 * Math.sin(x * sec * 50)); bp.type = 'bandpass'; bp.frequency.value = 4200; bp.Q.value = 2;
+  g.gain.setValueAtTime(.08, t); g.gain.linearRampToValueAtTime(0, t + sec);
+  n.connect(bp).connect(g).connect(audio.destination); n.start(t);
+}
+function tock() {
+  if (!audio) return;
+  const t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain();
+  o.frequency.setValueAtTime(900, t); o.frequency.exponentialRampToValueAtTime(300, t + .05);
+  g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + .08);
+  o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .09);
+}
+function twang() {
+  if (!audio) return;
+  const t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain();
+  o.type = 'triangle'; o.frequency.setValueAtTime(220, t); o.frequency.exponentialRampToValueAtTime(180, t + .5);
+  g.gain.setValueAtTime(.09, t); g.gain.exponentialRampToValueAtTime(.001, t + .6);
+  o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .62);
+}
+
+function play() {
+  if (fired) return;
+  fired = true;
+  const m = markerEl();
+  const A = document.getElementById(m.dataset.linkFrom), B = document.getElementById(m.dataset.linkTo);
+  const note = m.dataset.effectText || '';
+  makeBoard();
+  const bA = box(A), bB = box(B);
+  // keep both clues in view: centre on the midpoint when they fit, otherwise put the old clue near the top
+  const span = bB.y + bB.h - bA.y;
+  const target = span < page.clientHeight * .8 ? (bA.y + bB.y + bB.h) / 2 - page.clientHeight / 2 : bA.y - page.clientHeight * .12;
+  if (reduce) {
+    const pb = circle(bB), pa = circle(bA); pin(pb); pin(pa); yarn(pb, pa, note);
+    page.scrollTop = target; status.textContent = 'Linked'; return;
+  }
+  status.textContent = 'That again';
+  page.style.overflowY = 'hidden';
+  const pb = circle(bB);
+  later(() => pin(pb), 700);
+  later(async () => {
+    if (!fired) return;
+    status.textContent = 'Where have I seen that?';
+    await scrollTo(Math.max(0, target), 900);
+    if (!fired) return;
+    const pa = circle(bA);
+    later(() => pin(pa), 700);
+    later(() => { status.textContent = 'Linked'; yarn(pb, pa, note); }, 1100);
+    later(() => { page.style.overflowY = ''; status.textContent = 'Linked. Keep reading'; }, 3000);
+  }, 1300);
+}
+
+function reset() {
+  fired = false;
+  timers.forEach(clearTimeout); timers = [];
+  anims.forEach(a => a.cancel()); anims = [];
+  if (board) { board.remove(); board = null; }
+  page.style.overflowY = '';
+  page.scrollTop = 0;
+  io.disconnect(); const m = markerEl(); if (m) io.observe(m);
+  status.textContent = 'Waiting for the reader to reach the marked line';
+}
+
+const io = new IntersectionObserver(entries => {
+  for (const e of entries) if (e.isIntersecting) play();
+}, { root: page, rootMargin: '0px 0px -35% 0px', threshold: 1 });
+io.observe(markerEl());
+
+document.getElementById('jump').addEventListener('click', () => {
+  if (fired) reset();
+  const m = markerEl();
+  const top = m.getBoundingClientRect().top - page.getBoundingClientRect().top + page.scrollTop;
+  page.scrollTo({ top: top - page.clientHeight * .55, behavior: reduce ? 'auto' : 'smooth' });
+  later(() => { if (!fired) play(); }, 1100);
+});
+document.getElementById('replay').addEventListener('click', reset);
+soundBtn.addEventListener('click', async () => {
+  try {
+    if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') await audio.resume();
+    const on = soundBtn.getAttribute('aria-pressed') !== 'true';
+    soundBtn.setAttribute('aria-pressed', String(on));
+    soundBtn.textContent = on ? 'Sound: on' : 'Sound: off';
+    if (!on) { await audio.close(); audio = null; }
+  } catch (err) { soundBtn.textContent = 'Sound unavailable'; }
+});
+markBtn.addEventListener('click', () => {
+  const m = markerEl();
+  if (!m) return;
+  const on = !m.classList.contains('show');
+  m.classList.toggle('show', on);
+  m.textContent = on ? 'clue-link marker' : '';
+  markBtn.setAttribute('aria-pressed', String(on));
+  markBtn.textContent = on ? 'Hide marker' : 'Show marker';
+});
+}
+</script>
+</body>
+</html>

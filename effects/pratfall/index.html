@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DreamKit Text Pratfall</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: deadpan slapstick.
+   IDEA: the one word that should not fall, falls. "Gracefully" teeters on the edge of its line, its feet go out from under it, it bonks off the line below, and lands in a heap of letters at the bottom of the page with stars circling its head.
+   PICTURE: the page's own word, doing a pratfall.
+   COLOUR and TYPE: clean page and ink, nothing added but the fall itself and a little dust; Source Serif story, Space Grotesk titles, Inter UI.
+   LAYOUT: one centred book stage, controls under it, a short how-it-works band. */
+:root{color-scheme:light dark;--bg:light-dark(#e8e5df,#0b0a09);--ink:light-dark(#1d1b18,#ecebe7);--muted:light-dark(#68625a,#a8a39b);--accent:#d97706}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+button{font:inherit;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{max-width:760px;margin:0 auto;padding-bottom:0}
+.top h1{font:700 clamp(28px,4.8vw,42px)/1.08 'Space Grotesk',sans-serif;margin:0 0 10px;text-wrap:balance}
+.top p{margin:0;color:var(--muted);max-width:60ch}
+.sample{font-size:13px;color:var(--muted);margin-top:6px}
+
+.wrap{max-width:760px;margin:0 auto;padding-top:20px}
+.stage{position:relative;height:clamp(460px,70vh,620px);border-radius:3px;overflow:hidden;background:#f6f3ec}
+.page{position:absolute;inset:0;z-index:1;overflow-y:auto;color:#23262b;padding:clamp(26px,6vw,64px) clamp(22px,7vw,72px) 46vh;background:linear-gradient(180deg,#fcfbf7,#f3efe5)}
+.page .ch{font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.1em;color:#7d8189;margin:0 0 18px}
+.page h2{font:700 clamp(26px,4.4vw,34px)/1.1 'Space Grotesk',sans-serif;margin:0 0 22px}
+.page p{font:18px/1.7 'Source Serif 4',Georgia,serif;margin:0 0 1.1em;max-width:62ch}
+.page p.big{color:#14110d}
+.w{display:inline-block}
+.fall{display:inline-block}
+.fall .l{display:inline-block}
+.fx{display:inline-block;width:1px;height:1em;vertical-align:middle}
+.fx.show{width:auto;height:auto;font:600 11.5px/1 Inter,sans-serif;font-style:normal;color:var(--accent);border:1px dashed var(--accent);border-radius:4px;padding:3px 6px;margin-left:6px}
+
+.stunt{position:absolute;left:0;top:0;width:100%;height:0;z-index:3;pointer-events:none}
+.stunt .grp{position:absolute;left:0;top:0;transform-origin:0 0}
+.stunt .l{position:absolute;left:0;top:0;white-space:pre;transform-origin:50% 60%}
+.stunt .puff{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(150,140,120,.45),rgba(150,140,120,0));pointer-events:none}
+.stunt .star{position:absolute;font:700 14px/1 Inter,sans-serif;color:#e0a100;text-shadow:0 0 0 #000}
+.stunt .skid{position:absolute;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(60,55,50,0),rgba(60,55,50,.45));transform-origin:0 50%}
+
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.controls .primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.status{font-size:14px;color:var(--muted);margin-left:auto}
+@media(max-width:600px){.status{margin-left:0;width:100%}}
+
+.how{max-width:760px;margin:0 auto;padding-top:8px}
+.how h2{font:700 22px/1.2 'Space Grotesk',sans-serif;margin:0 0 12px}
+.how ol{margin:0 0 18px;padding-left:1.2em}
+.how li{margin-bottom:8px}
+pre.code{overflow-x:auto;background:light-dark(#fff,#111317);border:1px solid light-dark(#d6dae0,#262a31);border-radius:8px;padding:14px 16px;font:13.5px/1.6 ui-monospace,Menlo,monospace;margin:0}
+</style>
+</head>
+<body>
+
+<header class="band top">
+  <h1>One word slips and falls off the line</h1>
+  <p>Scroll through the story. At the marked line, the one word that should not fall teeters, its feet go out from under it, it bonks off the line below, and lands in a heap of letters at the bottom of the page with stars circling its head.</p>
+  <p class="sample">Sample story text for the demo.</p>
+</header>
+
+<main class="band wrap">
+  <div class="stage" id="stage">
+    <article class="page" id="page" tabindex="0" aria-label="Story page, scroll to read">
+      <p class="ch">CHAPTER 8 · THE GALA</p>
+      <h2>An Entrance</h2>
+      <p>Brenda had been planning her entrance for six weeks. She had a dress the color of a sunset and a pair of heels she had been practicing in every evening, up and down the hallway, while her neighbors listened through the wall.</p>
+      <p>She was going to appear at the top of the grand staircase. She was going to pause. She was going to make every head in the ballroom turn.</p>
+      <p>The doors opened. The string quartet looked up. The whole room went quiet.</p>
+      <p class="big">Brenda lifted her chin, took the first step, and descended the staircase <span class="fall" id="fallword">gracefully</span>.<span class="fx" id="fall-marker" data-effect="text-pratfall" data-target="fallword"></span></p>
+      <p>She landed at the bottom in a heap of silk, one shoe on, one shoe somewhere on the landing above.</p>
+      <p>There was a long silence. Then the cellist, very quietly, began to applaud, and after a moment so did everyone else.</p>
+      <p>"Thank you," said Brenda, from the floor. "I've been practicing."</p>
+    </article>
+  </div>
+
+  <div class="controls">
+    <button class="primary" id="jump" type="button">Scroll to the staircase</button>
+    <button id="replay" type="button">Replay</button>
+    <button id="sound" type="button" aria-pressed="false">Sound: off</button>
+    <button id="mark" type="button" aria-pressed="false">Show marker</button>
+    <span class="status" id="status" role="status">Waiting for the reader to reach the marked line</span>
+  </div>
+</main>
+
+<section class="band how">
+  <h2>How it works</h2>
+  <ol>
+    <li><strong>Target.</strong> The word that falls is tagged in the story, and the marker points at it.</li>
+    <li><strong>Teeter.</strong> The word leans over the edge of its line and windmills, its letters bobbing as it tries to keep its balance.</li>
+    <li><strong>Slip.</strong> Its feet shoot out, it flips back into the air with a little skid mark left on the line, and a puff of dust.</li>
+    <li><strong>Bonk.</strong> It falls, spinning, and bounces off the line below, knocking those words up as it hits.</li>
+    <li><strong>Heap.</strong> It hits the bottom of the page and breaks apart into a pile of letters that bounce and settle. Stars circle over the heap for a moment. The gap it left stays in the sentence, and the heap scrolls with the page.</li>
+  </ol>
+  <pre class="code"><code>&lt;p&gt;…descended the staircase &lt;span class="fall" id="fallword"&gt;gracefully&lt;/span&gt;.&lt;span
+   data-effect="text-pratfall" data-target="fallword"&gt;&lt;/span&gt;&lt;/p&gt;</code></pre>
+</section>
+
+<script>
+{
+const stage = document.getElementById('stage');
+const page = document.getElementById('page');
+const status = document.getElementById('status');
+const soundBtn = document.getElementById('sound'), markBtn = document.getElementById('mark');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const markerEl = () => document.getElementById('fall-marker');
+let fired = false, audio = null, anims = [], timers = [], raf = 0, layer = null;
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+// the other words get their own boxes so the ones below can be knocked about
+(function wrap(el) {
+  [...el.childNodes].forEach(n => {
+    if (n.nodeType === 3) {
+      const frag = document.createDocumentFragment();
+      n.textContent.split(/(\s+)/).forEach(part => {
+        if (!part) return;
+        if (/^\s+$/.test(part)) frag.appendChild(document.createTextNode(part));
+        else { const s = document.createElement('span'); s.className = 'w'; s.textContent = part; frag.appendChild(s); }
+      });
+      n.replaceWith(frag);
+    } else if (n.nodeType === 1 && !n.classList.contains('fx') && !n.classList.contains('fall')) wrap(n);
+  });
+})(page);
+const words = [...page.querySelectorAll('.w')];
+
+// page coordinates for anything, so the stunt scrolls with the text
+function pbox(el) {
+  const pr = page.getBoundingClientRect(), r = el.getBoundingClientRect();
+  return { x: r.left - pr.left, y: r.top - pr.top + page.scrollTop, w: r.width, h: r.height };
+}
+
+// sound: a cartoon slip, bonks, a clatter and a little birdsong of stars
+function tone(type, f0, f1, dur, v, delay = 0) {
+  if (!audio) return;
+  const t = audio.currentTime + delay, o = audio.createOscillator(), g = audio.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0005, t + dur);
+  o.connect(g).connect(audio.destination); o.start(t); o.stop(t + dur + .01);
+}
+const sfx = {
+  wobble: () => { for (let i = 0; i < 4; i++) tone('sine', 500, 700, .12, .05, i * .16); },
+  slip: () => tone('sine', 300, 1600, .3, .12),
+  bonk: () => { tone('sine', 220, 110, .18, .25); tone('triangle', 880, 440, .1, .08); },
+  clatter: () => { for (let i = 0; i < 9; i++) tone('triangle', rnd(900, 1800), rnd(500, 900), .06, .05, i * rnd(.03, .07)); tone('sine', 140, 60, .25, .25); },
+  tweet: () => { for (let i = 0; i < 6; i++) tone('sine', 2600, 3400, .07, .03, i * .22); }
+};
+
+function puff(x, y, n, spread) {
+  for (let i = 0; i < n; i++) {
+    const p = document.createElement('div'); p.className = 'puff';
+    const s = rnd(14, 30); Object.assign(p.style, { left: x - s / 2 + 'px', top: y - s / 2 + 'px', width: s + 'px', height: s + 'px' });
+    layer.appendChild(p);
+    const dx = rnd(-spread, spread), dy = rnd(-spread * .5, -4);
+    anims.push(p.animate([{ transform: 'scale(.4)', opacity: .9 }, { transform: `translate(${dx}px,${dy}px) scale(1.5)`, opacity: 0 }], { duration: rnd(450, 800), easing: 'ease-out', fill: 'forwards' }));
+  }
+}
+
+function play() {
+  if (fired) return;
+  fired = true;
+  page.scrollTo({ top: page.scrollTop, behavior: 'auto' });
+  const m = markerEl(), word = document.getElementById(m.dataset.target);
+  page.style.overflowY = 'hidden';
+
+  layer = document.createElement('div'); layer.className = 'stunt';
+  page.appendChild(layer);
+  const cs = getComputedStyle(word);
+  const wb = pbox(word);
+  // a stand-in made of single letters, placed exactly over the real word
+  const text = word.textContent;
+  word.innerHTML = [...text].map(c => `<span class="l">${c}</span>`).join('');
+  const letterBoxes = [...word.children].map(l => pbox(l));
+  const grp = document.createElement('div'); grp.className = 'grp';
+  Object.assign(grp.style, { left: wb.x + 'px', top: wb.y + 'px', width: wb.w + 'px', height: wb.h + 'px' });
+  const letters = [...text].map((c, i) => {
+    const l = document.createElement('span'); l.className = 'l'; l.textContent = c;
+    Object.assign(l.style, { font: cs.font, color: cs.color, left: (letterBoxes[i].x - wb.x) + 'px', top: (letterBoxes[i].y - wb.y) + 'px', lineHeight: letterBoxes[i].h + 'px' });
+    grp.appendChild(l);
+    return { el: l, b: letterBoxes[i] };
+  });
+  layer.appendChild(grp);
+  word.style.visibility = 'hidden';
+  word.textContent = text;
+
+  // where things are: the line below to bounce off, and the bottom of the visible page
+  const floor = page.scrollTop + page.clientHeight - 26;
+  const below = words.filter(w => { const b = pbox(w); return b.y > wb.y + wb.h * .6 && b.y < wb.y + wb.h * 2.6 && b.x + b.w > wb.x - 10 && b.x < wb.x + wb.w + 60; });
+  const lineBelow = below.length ? Math.min(...below.map(w => pbox(w).y)) : wb.y + wb.h * 1.7;
+
+  if (reduce) {
+    grp.style.transform = `translate(${20}px,${floor - wb.y - wb.h}px) rotate(-8deg)`;
+    status.textContent = 'It fell'; return;
+  }
+
+  // 1. teeter on the edge of the line, letters bobbing, windmilling
+  status.textContent = 'Teetering';
+  sfx.wobble();
+  grp.style.transformOrigin = `${wb.w}px ${wb.h * .85}px`;
+  anims.push(grp.animate([
+    { transform: 'rotate(0)' }, { transform: 'rotate(12deg)', offset: .18 }, { transform: 'rotate(3deg)', offset: .32 },
+    { transform: 'rotate(16deg)', offset: .5 }, { transform: 'rotate(6deg)', offset: .66 }, { transform: 'rotate(20deg)', offset: .85 }, { transform: 'rotate(14deg)' }
+  ], { duration: 1000, easing: 'ease-in-out', fill: 'forwards' }));
+  letters.forEach((L, i) => anims.push(L.el.animate([{ transform: 'translateY(0)' }, { transform: `translateY(${i % 2 ? -3 : 2}px) rotate(${i % 2 ? 8 : -8}deg)` }, { transform: 'translateY(0)' }], { duration: 220, delay: i * 25, iterations: 4, easing: 'ease-in-out' })));
+
+  // 2. feet go out: flip back into the air, leaving a skid mark and a puff
+  later(() => {
+    if (!fired) return;
+    status.textContent = 'Whoops';
+    sfx.slip();
+    grp.getAnimations().forEach(a => a.cancel());
+    const skid = document.createElement('div'); skid.className = 'skid';
+    Object.assign(skid.style, { left: wb.x + 'px', top: (wb.y + wb.h * .82) + 'px', width: '0px' });
+    layer.appendChild(skid);
+    anims.push(skid.animate([{ width: '0px' }, { width: (wb.w * .9) + 'px' }], { duration: 160, fill: 'forwards' }));
+    puff(wb.x + wb.w * .2, wb.y + wb.h * .8, 5, 26);
+    fall();
+  }, 1000);
+
+  // 3. physics: the word as one stiff body until it hits the floor
+  function fall() {
+    const cx0 = wb.x + wb.w / 2, cy0 = wb.y + wb.h / 2;
+    grp.style.transformOrigin = '50% 50%';
+    let x = 0, y = 0, vx = rnd(30, 60), vy = -330, a = 14, va = -520, bonked = false, last = performance.now();
+    const step = now => {
+      if (!fired) return;
+      const dt = Math.min(.033, (now - last) / 1000); last = now;
+      vy += 1700 * dt; x += vx * dt; y += vy * dt; a += va * dt;
+      // bonk off the line below
+      if (!bonked && vy > 0 && cy0 + y + wb.h * .4 > lineBelow) {
+        bonked = true; vy = -vy * .42; va = -va * .6 + 200; vx += 30;
+        sfx.bonk(); status.textContent = 'Bonk';
+        below.forEach(w => { const d = Math.abs(pbox(w).x + pbox(w).w / 2 - (cx0 + x)); if (d < wb.w) anims.push(w.animate([{ transform: 'none' }, { transform: `translateY(${-6 * (1 - d / wb.w) - 2}px) rotate(${rnd(-6, 6)}deg)` }, { transform: 'none' }], { duration: 380, easing: 'ease-out' })); });
+        anims.push(page.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(2px)' }, { transform: 'none' }], { duration: 160 }));
+      }
+      grp.style.transform = `translate(${x}px,${y}px) rotate(${a}deg)`;
+      if (cy0 + y + wb.h * .5 >= floor) { breakApart(); return; }
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+  }
+
+  // 4. hit the floor: the letters come apart and settle into a heap
+  function breakApart() {
+    status.textContent = 'Heap';
+    sfx.clatter();
+    anims.push(stage.animate([{ transform: 'translateY(3px)' }, { transform: 'translateY(-1px)' }, { transform: 'none' }], { duration: 200 }));
+    const pr = page.getBoundingClientRect();
+    const bodies = letters.map(L => {
+      const r = L.el.getBoundingClientRect();
+      const bx = r.left - pr.left + r.width / 2, by = r.top - pr.top + page.scrollTop + r.height / 2;
+      const ang = parseFloat((grp.style.transform.match(/rotate\(([-\d.]+)deg/) || [0, 0])[1]);
+      layer.appendChild(L.el);
+      const w = L.b.w, h = L.b.h;
+      Object.assign(L.el.style, { left: (bx - w / 2) + 'px', top: (by - h / 2) + 'px', lineHeight: h + 'px', width: w + 'px', height: h + 'px' });
+      return { el: L.el, x: 0, y: 0, ox: bx, oy: by, w, h, vx: rnd(-230, 250), vy: rnd(-420, -180), a: ang, va: rnd(-700, 700) };
+    });
+    grp.remove();
+    puff(bodies[0].ox + 30, floor, 8, 50);
+    let last = performance.now(), settleT = 0;
+    const step = now => {
+      if (!fired) return;
+      const dt = Math.min(.033, (now - last) / 1000); last = now;
+      let moving = false;
+      bodies.forEach(b => {
+        b.vy += 1700 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.a += b.va * dt;
+        const bottom = b.oy + b.y + b.h * .35;
+        if (bottom > floor) { b.y -= bottom - floor; if (Math.abs(b.vy) > 60) b.vy = -b.vy * .35; else b.vy = 0; b.vx *= .7; b.va *= .55; b.a += (Math.round(b.a / 90) * 90 - b.a) * .2; }
+        const minX = 8 - b.ox, maxX = page.clientWidth - 8 - b.ox - b.w;
+        if (b.x < minX) { b.x = minX; b.vx = Math.abs(b.vx) * .4; } if (b.x > maxX) { b.x = maxX; b.vx = -Math.abs(b.vx) * .4; }
+        if (Math.abs(b.vx) > 4 || Math.abs(b.vy) > 4 || Math.abs(b.va) > 8) moving = true;
+        b.el.style.transform = `translate(${b.x}px,${b.y}px) rotate(${b.a}deg)`;
+      });
+      settleT += dt;
+      if (moving && settleT < 2.2) raf = requestAnimationFrame(step); else stars(bodies);
+    };
+    raf = requestAnimationFrame(step);
+  }
+
+  // 5. stars circling over the heap
+  function stars(bodies) {
+    status.textContent = 'Seeing stars';
+    sfx.tweet();
+    const cx = bodies.reduce((s, b) => s + b.ox + b.x, 0) / bodies.length + 10;
+    const cy = floor - 34;
+    for (let i = 0; i < 4; i++) {
+      const s = document.createElement('div'); s.className = 'star'; s.textContent = '★';
+      Object.assign(s.style, { left: cx + 'px', top: cy + 'px' });
+      layer.appendChild(s);
+      const frames = [];
+      for (let k = 0; k <= 24; k++) { const t = k / 24 * Math.PI * 2 + i / 4 * Math.PI * 2; frames.push({ transform: `translate(${Math.cos(t) * 26}px,${Math.sin(t) * 7}px) scale(${.8 + .3 * Math.sin(t)})`, opacity: k > 20 ? 1 - (k - 20) / 4 : 1 }); }
+      anims.push(s.animate(frames, { duration: 1300, iterations: 2, fill: 'forwards' }));
+    }
+    later(() => { page.style.overflowY = ''; status.textContent = 'Keep reading'; }, 2600);
+  }
+}
+
+function reset() {
+  fired = false;
+  cancelAnimationFrame(raf); raf = 0;
+  timers.forEach(clearTimeout); timers = [];
+  anims.forEach(a => a.cancel()); anims = [];
+  if (layer) { layer.remove(); layer = null; }
+  const w = document.getElementById(markerEl().dataset.target); w.style.visibility = '';
+  page.style.overflowY = '';
+  page.scrollTop = 0;
+  io.disconnect(); const m = markerEl(); if (m) io.observe(m);
+  status.textContent = 'Waiting for the reader to reach the marked line';
+}
+
+const io = new IntersectionObserver(entries => {
+  for (const e of entries) if (e.isIntersecting) play();
+}, { root: page, rootMargin: '0px 0px -35% 0px', threshold: 1 });
+io.observe(markerEl());
+
+document.getElementById('jump').addEventListener('click', () => {
+  if (fired) reset();
+  const m = markerEl();
+  const top = m.getBoundingClientRect().top - page.getBoundingClientRect().top + page.scrollTop;
+  const from = page.scrollTop, to = top - page.clientHeight * .4, t1 = performance.now();
+  if (reduce) { page.scrollTop = to; play(); return; }
+  const step = now => { const k = Math.min(1, (now - t1) / 800), e = 1 - Math.pow(1 - k, 3); if (!fired) page.scrollTop = from + (to - from) * e; if (k < 1 && !fired) requestAnimationFrame(step); else if (!fired) play(); };
+  requestAnimationFrame(step);
+});
+document.getElementById('replay').addEventListener('click', reset);
+soundBtn.addEventListener('click', async () => {
+  try {
+    if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') await audio.resume();
+    const on = soundBtn.getAttribute('aria-pressed') !== 'true';
+    soundBtn.setAttribute('aria-pressed', String(on));
+    soundBtn.textContent = on ? 'Sound: on' : 'Sound: off';
+    if (!on) { await audio.close(); audio = null; }
+  } catch (err) { soundBtn.textContent = 'Sound unavailable'; }
+});
+markBtn.addEventListener('click', () => {
+  const m = markerEl();
+  if (!m) return;
+  const on = !m.classList.contains('show');
+  m.classList.toggle('show', on);
+  m.textContent = on ? 'text-pratfall marker' : '';
+  markBtn.setAttribute('aria-pressed', String(on));
+  markBtn.textContent = on ? 'Hide marker' : 'Show marker';
+});
+}
+</script>
+</body>
+</html>
